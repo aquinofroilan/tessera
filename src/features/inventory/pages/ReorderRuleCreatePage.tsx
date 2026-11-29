@@ -42,9 +42,6 @@ const reorderRuleSchema = z.object({
     ),
 });
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function ReorderRuleCreatePage() {
   const navigate = useNavigate();
   const createMutation = useCreateReorderRule();
@@ -164,7 +161,7 @@ export function ReorderRuleCreatePage() {
                           onValueChange={field.handleChange}
                           disabled={isPending || selectionsLoading || selectionsUnavailable}
                         >
-                          <SelectTrigger className={inputClass}>
+                          <SelectTrigger>
                             <SelectValue placeholder="Select an active product" />
                           </SelectTrigger>
                           <SelectContent>
@@ -194,7 +191,7 @@ export function ReorderRuleCreatePage() {
                           onValueChange={field.handleChange}
                           disabled={isPending || selectionsLoading || selectionsUnavailable}
                         >
-                          <SelectTrigger className={inputClass}>
+                          <SelectTrigger>
                             <SelectValue placeholder="Select an active warehouse" />
                           </SelectTrigger>
                           <SelectContent>
@@ -230,7 +227,6 @@ export function ReorderRuleCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           placeholder="25"
                           disabled={isPending}
                         />
@@ -255,7 +251,6 @@ export function ReorderRuleCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           placeholder="10"
                           disabled={isPending}
                         />

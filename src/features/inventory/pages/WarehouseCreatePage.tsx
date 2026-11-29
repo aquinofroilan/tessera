@@ -43,8 +43,6 @@ const defaultValues: WarehouseFormValues = {
   allowNegativeStock: false,
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 export function WarehouseCreatePage() {
@@ -135,7 +133,7 @@ export function WarehouseCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={`${inputClass} font-mono`}
+                          className="font-mono"
                           placeholder="MAIN"
                           required
                           disabled={isPending}
@@ -160,7 +158,6 @@ export function WarehouseCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           placeholder="Main Warehouse"
                           required
                           disabled={isPending}
@@ -201,7 +198,6 @@ export function WarehouseCreatePage() {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         placeholder="100 Example Street"
                         disabled={isPending}
                       />
@@ -218,7 +214,6 @@ export function WarehouseCreatePage() {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         placeholder="Manila"
                         disabled={isPending}
                       />
@@ -235,7 +230,6 @@ export function WarehouseCreatePage() {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         placeholder="PH"
                         disabled={isPending}
                       />

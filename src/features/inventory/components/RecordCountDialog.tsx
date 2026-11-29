@@ -30,9 +30,6 @@ type RecordCountDialogProps = Readonly<{
   onOpenChange: (open: boolean) => void;
 }>;
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function RecordCountDialog({ countId, line, onOpenChange }: RecordCountDialogProps) {
   const mutation = useRecordCount(countId);
   const form = useForm({
@@ -112,7 +109,6 @@ export function RecordCountDialog({ countId, line, onOpenChange }: RecordCountDi
                     onBlur={field.handleBlur}
                     onChange={(event) => field.handleChange(event.target.value)}
                     aria-invalid={isInvalid}
-                    className={inputClass}
                     disabled={mutation.isPending}
                   />
                   {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}

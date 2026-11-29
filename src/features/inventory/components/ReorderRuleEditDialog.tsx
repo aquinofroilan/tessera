@@ -34,9 +34,6 @@ type ReorderRuleEditDialogProps = Readonly<{
   onOpenChange: (open: boolean) => void;
 }>;
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function ReorderRuleEditDialog({ rule, onOpenChange }: ReorderRuleEditDialogProps) {
   const updateMutation = useUpdateReorderRule(rule.id);
 
@@ -114,7 +111,6 @@ export function ReorderRuleEditDialog({ rule, onOpenChange }: ReorderRuleEditDia
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
                       aria-invalid={isInvalid}
-                      className={inputClass}
                       disabled={updateMutation.isPending}
                     />
                     {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
@@ -137,7 +133,6 @@ export function ReorderRuleEditDialog({ rule, onOpenChange }: ReorderRuleEditDia
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
                       aria-invalid={isInvalid}
-                      className={inputClass}
                       disabled={updateMutation.isPending}
                     />
                     {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}

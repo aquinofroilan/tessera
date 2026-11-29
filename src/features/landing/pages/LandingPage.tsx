@@ -69,7 +69,7 @@ const customerNames = [
 ];
 const container = 'mx-auto w-[calc(100%-56px)] max-w-screen-2xl max-sm:w-[calc(100%-36px)]';
 const buttonBase =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-(--ink) focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)';
+  'inline-flex min-h-10 items-center justify-center rounded-full text-sm font-medium transition hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-(--ink) focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)';
 const buttonDark = `${buttonBase} bg-(--ink) text-(--paper) hover:bg-(--accent)`;
 const kicker =
   'flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-(--accent) uppercase before:h-px before:w-[22px] before:bg-current';

@@ -48,8 +48,6 @@ type ProductFormValues = {
   isActive: boolean;
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 function getInitialValues(product: ProductResponse): ProductFormValues {
@@ -205,7 +203,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     id="product-edit-sku"
                     value={values.sku}
                     onChange={(event) => updateValue('sku', event.target.value)}
-                    className={inputClass}
                     maxLength={64}
                     required
                     disabled={isPending}
@@ -219,7 +216,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     id="product-edit-name"
                     value={values.name}
                     onChange={(event) => updateValue('name', event.target.value)}
-                    className={inputClass}
                     maxLength={255}
                     required
                     disabled={isPending}
@@ -237,11 +233,7 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     }
                     disabled={isPending || categoriesQuery.isPending || categoriesQuery.isError}
                   >
-                    <SelectTrigger
-                      id="product-edit-category"
-                      className={inputClass}
-                      aria-label="Product category"
-                    >
+                    <SelectTrigger id="product-edit-category" aria-label="Product category">
                       <SelectValue
                         placeholder={
                           categoriesQuery.isPending ? 'Loading categories…' : 'Select a category'
@@ -277,7 +269,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     type="url"
                     value={values.imageUrl}
                     onChange={(event) => updateValue('imageUrl', event.target.value)}
-                    className={inputClass}
                     maxLength={2048}
                     placeholder="https://example.com/product.png"
                     disabled={isPending}
@@ -310,7 +301,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     step="any"
                     value={values.listPrice}
                     onChange={(event) => updateValue('listPrice', event.target.value)}
-                    className={inputClass}
                     required
                     disabled={isPending}
                   />
@@ -321,7 +311,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                     id="product-edit-currency"
                     value={values.priceCurrency}
                     onChange={(event) => updateValue('priceCurrency', event.target.value)}
-                    className={inputClass}
                     maxLength={3}
                     placeholder="USD"
                     disabled={isPending}
@@ -335,7 +324,6 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
                   id="product-edit-tax-group"
                   value={values.taxGroupId}
                   onValueChange={(value) => updateValue('taxGroupId', value)}
-                  className={inputClass}
                   disabled={isPending}
                 />
               </Field>

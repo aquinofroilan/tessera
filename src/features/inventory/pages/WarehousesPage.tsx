@@ -29,9 +29,6 @@ import type {
 } from '@/src/features/inventory/types/warehouses';
 import { toastApiError } from '@/src/lib/api-error';
 
-const inputClass =
-  'h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 function getWarehouseAddress(warehouse: WarehouseResponse) {
   return (
     [warehouse.addressLine, warehouse.city, warehouse.country].filter(Boolean).join(', ') || '—'
@@ -255,7 +252,7 @@ export function WarehousesPage({
                 id="inventory-warehouse-search"
                 value={searchInput}
                 onChange={(event) => handleSearchChange(event.target.value)}
-                className={`${inputClass} pl-9`}
+                className="pl-9"
                 placeholder="Search code or name"
               />
             </div>
@@ -273,7 +270,7 @@ export function WarehousesPage({
                 updateSearchParams({ activeFilter: value === 'false' ? 'false' : 'true' })
               }
             >
-              <SelectTrigger id="inventory-warehouse-status" className={inputClass}>
+              <SelectTrigger id="inventory-warehouse-status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -28,9 +28,6 @@ const countSchema = z.object({
   notes: z.string(),
 });
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function CountSessionCreatePage() {
   const navigate = useNavigate();
   const createMutation = useCreateCountSession();
@@ -115,7 +112,7 @@ export function CountSessionCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={`${inputClass} font-mono`}
+                          className="font-mono"
                           placeholder="COUNT-2026-001"
                           disabled={isPending}
                         />
@@ -139,7 +136,7 @@ export function CountSessionCreatePage() {
                             isPending || warehousesQuery.isPending || warehousesQuery.isError
                           }
                         >
-                          <SelectTrigger className={inputClass}>
+                          <SelectTrigger>
                             <SelectValue placeholder="Select an active warehouse" />
                           </SelectTrigger>
                           <SelectContent>
@@ -166,7 +163,6 @@ export function CountSessionCreatePage() {
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
-                      className={inputClass}
                       disabled={isPending}
                     />
                   </Field>

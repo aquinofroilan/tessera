@@ -39,8 +39,6 @@ type FormValues = {
   isActive: boolean;
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 function getInitialValues(variant: ProductVariantResponse): FormValues {
@@ -187,13 +185,7 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
             <div className="flex-1 space-y-5 p-6">
               <Field className={fieldClass}>
                 <FieldLabel htmlFor="variant-edit-code">Code</FieldLabel>
-                <Input
-                  id="variant-edit-code"
-                  value={variant.code}
-                  className={inputClass}
-                  readOnly
-                  aria-readonly="true"
-                />
+                <Input id="variant-edit-code" value={variant.code} readOnly aria-readonly="true" />
                 <FieldDescription>Variant code cannot be changed.</FieldDescription>
               </Field>
 
@@ -205,7 +197,6 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
                   id="variant-edit-name"
                   value={values.name}
                   onChange={(event) => updateValue('name', event.target.value)}
-                  className={inputClass}
                   maxLength={255}
                   required
                   disabled={isPending}
@@ -218,7 +209,6 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
                   id="variant-edit-sku-suffix"
                   value={values.skuSuffix}
                   onChange={(event) => updateValue('skuSuffix', event.target.value)}
-                  className={inputClass}
                   maxLength={64}
                   placeholder="-BL-L"
                   disabled={isPending}
@@ -272,7 +262,6 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
                           aria-label={`Attribute ${index + 1} name`}
                           value={row.key}
                           onChange={(event) => updateAttribute(row.id, 'key', event.target.value)}
-                          className={inputClass}
                           placeholder="color"
                           disabled={isPending}
                         />
@@ -280,7 +269,6 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
                           aria-label={`Attribute ${index + 1} value`}
                           value={row.value}
                           onChange={(event) => updateAttribute(row.id, 'value', event.target.value)}
-                          className={inputClass}
                           placeholder="blue"
                           disabled={isPending}
                         />

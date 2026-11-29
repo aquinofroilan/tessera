@@ -68,7 +68,7 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
         type="button"
         variant="pill-ghost"
         size="icon"
-        className="flex size-[34px] items-center justify-center gap-2 rounded-lg border border-(--rule) bg-(--paper-2) px-0 text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:w-auto sm:min-w-[280px] sm:px-3"
+        className="flex size-[34px] items-center justify-center rounded-lg border border-(--rule) bg-(--paper-2) text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:w-auto sm:min-w-[280px] sm:gap-[11px] sm:px-2.5"
         aria-label="Search workspace"
       >
         <IconSearch size={16} aria-hidden="true" />
@@ -96,7 +96,7 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
         type="button"
         variant="pill-ghost"
         size="sm"
-        className="inline-flex items-center gap-1.5 rounded-lg bg-(--ink) px-2.5 py-2 text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:px-3"
+        className="inline-flex items-center rounded-lg bg-(--ink) text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
       >
         <IconPlus size={16} strokeWidth={2.2} aria-hidden="true" />
         <span>New</span>
