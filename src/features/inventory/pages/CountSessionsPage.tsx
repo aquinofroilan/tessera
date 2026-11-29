@@ -72,7 +72,7 @@ export function CountSessionsPage() {
                   setStatus(value === 'ALL' ? undefined : (value as CountSessionStatus));
                 }}
               >
-                <SelectTrigger className="h-10 rounded-[10px] border-(--rule) bg-(--card)">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

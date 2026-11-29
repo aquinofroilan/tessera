@@ -36,9 +36,6 @@ const defaultValues: TaxGroupFormValues = {
   taxRateIds: [],
 };
 
-const textInputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function TaxGroupCreateForm() {
   const navigate = useNavigate();
   const createMutation = useCreateTaxGroup();
@@ -144,7 +141,6 @@ export function TaxGroupCreateForm() {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         placeholder="Standard VAT"
                         disabled={isPending}
                       />
@@ -168,7 +164,7 @@ export function TaxGroupCreateForm() {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={`${textInputClass} font-mono`}
+                        className="font-mono"
                         placeholder="VAT-STD"
                         disabled={isPending}
                       />

@@ -40,8 +40,6 @@ const reportLabels: readonly { value: ReportType; label: string }[] = [
   { value: 'expiry', label: 'Expiring lots' },
 ];
 
-const inputClass = 'h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm';
-
 const formatValue = (value: number) =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(value);
 
@@ -134,7 +132,7 @@ export function InventoryReportsPage() {
             <div className="grid gap-1.5">
               <label className="text-xs font-medium text-(--ink-soft)">Report</label>
               <Select value={report} onValueChange={(value) => setReport(value as ReportType)}>
-                <SelectTrigger className={inputClass}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -155,7 +153,7 @@ export function InventoryReportsPage() {
                     value={productId || 'ALL'}
                     onValueChange={(value) => setProductId(value === 'ALL' ? '' : value)}
                   >
-                    <SelectTrigger className={inputClass}>
+                    <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -174,7 +172,7 @@ export function InventoryReportsPage() {
                     value={warehouseId || 'ALL'}
                     onValueChange={(value) => setWarehouseId(value === 'ALL' ? '' : value)}
                   >
-                    <SelectTrigger className={inputClass}>
+                    <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -197,7 +195,6 @@ export function InventoryReportsPage() {
                   type="datetime-local"
                   value={asOfDate}
                   onChange={(event) => setAsOfDate(event.target.value)}
-                  className={inputClass}
                 />
               </div>
             ) : null}
@@ -210,7 +207,6 @@ export function InventoryReportsPage() {
                     type="datetime-local"
                     value={from}
                     onChange={(event) => setFrom(event.target.value)}
-                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-1.5">
@@ -219,7 +215,6 @@ export function InventoryReportsPage() {
                     type="datetime-local"
                     value={to}
                     onChange={(event) => setTo(event.target.value)}
-                    className={inputClass}
                   />
                 </div>
               </>
@@ -237,7 +232,6 @@ export function InventoryReportsPage() {
                     const next = Number(event.target.value);
                     if (Number.isFinite(next) && next >= 0) setDaysUntilExpiry(Math.trunc(next));
                   }}
-                  className={inputClass}
                 />
               </div>
             ) : null}

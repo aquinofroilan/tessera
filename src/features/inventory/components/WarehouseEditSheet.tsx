@@ -35,8 +35,6 @@ const warehouseSchema = z.object({
 
 type WarehouseFormValues = z.infer<typeof warehouseSchema>;
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
@@ -137,7 +135,7 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
                 <Input
                   id="warehouse-edit-code"
                   value={warehouse.code}
-                  className={`${inputClass} font-mono`}
+                  className="font-mono"
                   disabled
                   readOnly
                 />
@@ -159,7 +157,6 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={inputClass}
                         required
                         disabled={isPending}
                       />
@@ -197,7 +194,6 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         disabled={isPending}
                       />
                     </Field>
@@ -213,7 +209,6 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         disabled={isPending}
                       />
                     </Field>
@@ -229,7 +224,6 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
-                        className={inputClass}
                         placeholder="PH"
                         disabled={isPending}
                       />

@@ -42,9 +42,9 @@ export const DashboardNavItem = ({
   return (
     <Button
       variant="pill-ghost"
-      size="sm"
+      size="nav"
       type="button"
-      className={`group flex h-auto w-full items-center justify-start gap-[11px] rounded-lg px-2.5 py-2 text-left text-[13.5px] tracking-[-0.003em] text-(--ink-soft) transition-colors duration-150 hover:bg-(--paper) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) ${stateClassName}`}
+      className={`group flex w-full items-center justify-start rounded-lg text-left text-[13.5px] tracking-[-0.003em] text-(--ink-soft) transition-colors duration-150 hover:bg-(--paper) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) ${stateClassName}`}
       aria-current={ariaCurrent ?? (active ? 'page' : undefined)}
       aria-expanded={hasSubmenu ? expanded : undefined}
       aria-controls={hasSubmenu && expanded ? ariaControls : undefined}

@@ -139,8 +139,8 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
             <Button
               type="button"
               variant="pill-ghost"
-              size="sm"
-              className="mb-[18px] flex h-auto w-full items-center justify-start gap-2.5 rounded-[10px] border border-(--rule) bg-(--paper) px-2.5 py-1 text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+              size="nav"
+              className="mb-[18px] flex w-full items-center justify-start rounded-[10px] border border-(--rule) bg-(--paper) text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
               aria-label="Choose workspace"
             >
               <span
@@ -412,8 +412,8 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
             <Button
               type="button"
               variant="pill-ghost"
-              size="sm"
-              className="flex h-auto w-full items-center justify-start gap-2.5 rounded-[10px] border border-(--rule) bg-(--paper) px-2.5 py-1 text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+              size="nav"
+              className="flex w-full items-center justify-start rounded-[10px] border border-(--rule) bg-(--paper) text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
               aria-label={`Account menu for ${displayName}`}
             >
               <span

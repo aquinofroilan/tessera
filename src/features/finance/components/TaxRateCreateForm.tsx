@@ -41,9 +41,6 @@ const defaultValues: TaxRateFormValues = {
   authority: '',
 };
 
-const textInputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function TaxRateCreateForm() {
   const navigate = useNavigate();
   const createMutation = useCreateTaxRate();
@@ -144,7 +141,6 @@ export function TaxRateCreateForm() {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         placeholder="State Sales Tax"
                         disabled={isPending}
                       />
@@ -168,7 +164,7 @@ export function TaxRateCreateForm() {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={`${textInputClass} font-mono`}
+                        className="font-mono"
                         placeholder="STATE-SALES"
                         disabled={isPending}
                       />
@@ -197,7 +193,7 @@ export function TaxRateCreateForm() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={`${textInputClass} pr-10`}
+                          className="pr-10"
                           placeholder="6.5"
                           disabled={isPending}
                         />
@@ -229,7 +225,6 @@ export function TaxRateCreateForm() {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         placeholder="State Revenue Department"
                         disabled={isPending}
                       />

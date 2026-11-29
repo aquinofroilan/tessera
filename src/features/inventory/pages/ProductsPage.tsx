@@ -29,9 +29,6 @@ import type { ProductResponse } from '@/src/features/inventory/types/products';
 import { formatPrice } from '@/src/features/inventory/utils/formatPrice';
 import { toastApiError } from '@/src/lib/api-error';
 
-const inputClass =
-  'h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 function getTrackingLabels(product: ProductResponse) {
   const labels = [];
   if (product.isLotTracked) labels.push('Lots');
@@ -306,7 +303,7 @@ export const ProductsPage = ({
             asChild
             variant="pill-ghost"
             size="sm"
-            className="mt-[18px] inline-flex items-center gap-1.5 rounded-lg bg-(--ink) px-3 py-2 text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
+            className="mt-[18px] inline-flex items-center rounded-lg bg-(--ink) text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
           >
             <Link to="/inventory/products/new">
               <PackagePlus size={16} aria-hidden="true" />
@@ -332,7 +329,7 @@ export const ProductsPage = ({
                 id="inventory-product-search"
                 value={searchInput}
                 onChange={(event) => handleSearchChange(event.target.value)}
-                className={`${inputClass} pl-9`}
+                className="pl-9"
                 placeholder="Search products"
               />
             </div>
@@ -354,10 +351,7 @@ export const ProductsPage = ({
               }
               disabled={categoriesQuery.isPending || categoriesQuery.isError}
             >
-              <SelectTrigger
-                id="inventory-category-filter"
-                className="h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm"
-              >
+              <SelectTrigger id="inventory-category-filter">
                 <SelectValue
                   placeholder={categoriesQuery.isPending ? 'Loading categories…' : 'All categories'}
                 />
@@ -387,10 +381,7 @@ export const ProductsPage = ({
                 updateSearchParams({ activeFilter: value === 'false' ? 'false' : 'true' })
               }
             >
-              <SelectTrigger
-                id="inventory-status-filter"
-                className="h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm"
-              >
+              <SelectTrigger id="inventory-status-filter">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
   Table,
@@ -40,15 +41,17 @@ export function ProductVariantsTable({ productId }: Readonly<{ productId: string
             },
           )}
         </p>
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={() => {
             void variantsQuery.refetch();
           }}
           className="rounded-sm text-sm font-medium text-(--ink) underline underline-offset-4 hover:text-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
         >
           Retry
-        </button>
+        </Button>
       </div>
     );
   } else if (variantsQuery.data?.length) {

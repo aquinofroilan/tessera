@@ -223,10 +223,7 @@ export function TaxGroupSettingsPage() {
                     setStatusFilter(value);
                 }}
               >
-                <SelectTrigger
-                  id="tax-group-status-filter"
-                  className="h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm"
-                >
+                <SelectTrigger id="tax-group-status-filter">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

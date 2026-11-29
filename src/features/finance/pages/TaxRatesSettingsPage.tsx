@@ -209,10 +209,7 @@ export function TaxRatesSettingsPage() {
                     setStatusFilter(value);
                 }}
               >
-                <SelectTrigger
-                  id="tax-rate-status-filter"
-                  className="h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm"
-                >
+                <SelectTrigger id="tax-rate-status-filter">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
