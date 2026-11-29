@@ -32,8 +32,6 @@ type FormValues = {
   skuSuffix: string;
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 export function ProductVariantCreateSheet({ productId }: ProductVariantCreateSheetProps) {
@@ -162,7 +160,6 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
                     id="variant-create-code"
                     value={values.code}
                     onChange={(event) => updateValue('code', event.target.value)}
-                    className={inputClass}
                     maxLength={64}
                     placeholder="BLUE-L"
                     required
@@ -177,7 +174,6 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
                     id="variant-create-name"
                     value={values.name}
                     onChange={(event) => updateValue('name', event.target.value)}
-                    className={inputClass}
                     maxLength={255}
                     placeholder="Blue, Large"
                     required
@@ -192,7 +188,6 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
                   id="variant-create-sku-suffix"
                   value={values.skuSuffix}
                   onChange={(event) => updateValue('skuSuffix', event.target.value)}
-                  className={inputClass}
                   maxLength={64}
                   placeholder="-BL-L"
                   disabled={isPending}
@@ -243,7 +238,6 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
                           aria-label={`Attribute ${index + 1} name`}
                           value={row.key}
                           onChange={(event) => updateAttribute(row.id, 'key', event.target.value)}
-                          className={inputClass}
                           placeholder="color"
                           disabled={isPending}
                         />
@@ -251,7 +245,6 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
                           aria-label={`Attribute ${index + 1} value`}
                           value={row.value}
                           onChange={(event) => updateAttribute(row.id, 'value', event.target.value)}
-                          className={inputClass}
                           placeholder="blue"
                           disabled={isPending}
                         />

@@ -39,9 +39,6 @@ type WarehouseLocationManageSheetProps = Readonly<{
 }>;
 
 const locationTypes: readonly WarehouseLocationType[] = ['ZONE', 'AISLE', 'RACK', 'SHELF', 'BIN'];
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export function WarehouseLocationManageSheet({
   locationId,
   locations,
@@ -226,7 +223,6 @@ export function WarehouseLocationManageSheet({
                   id="location-edit-code"
                   value={code}
                   onChange={(event) => setCode(event.target.value)}
-                  className={inputClass}
                   disabled={isPending}
                   required
                 />
@@ -238,7 +234,7 @@ export function WarehouseLocationManageSheet({
                   onValueChange={(value) => setType(value as WarehouseLocationType)}
                   disabled={isPending}
                 >
-                  <SelectTrigger id="location-edit-type" className={inputClass}>
+                  <SelectTrigger id="location-edit-type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -257,7 +253,7 @@ export function WarehouseLocationManageSheet({
                   onValueChange={(value) => setParentLocationId(value === '__none__' ? '' : value)}
                   disabled={isPending}
                 >
-                  <SelectTrigger id="location-edit-parent" className={inputClass}>
+                  <SelectTrigger id="location-edit-parent">
                     <SelectValue placeholder="No parent" />
                   </SelectTrigger>
                   <SelectContent>
@@ -285,7 +281,6 @@ export function WarehouseLocationManageSheet({
                   id="location-edit-barcode"
                   value={barcode}
                   onChange={(event) => setBarcode(event.target.value)}
-                  className={inputClass}
                   disabled={isPending}
                 />
                 <FieldDescription>

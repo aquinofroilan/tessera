@@ -50,12 +50,17 @@ import type {
 import { stockMovementTypes } from '@/src/features/inventory/types/stockMovements';
 import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
 
-const inputClass = 'h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm';
 const typeLabel = (type: StockMovementType) =>
   type
     .replaceAll('_', ' ')
     .toLowerCase()
     .replace(/^\w/, (value) => value.toUpperCase());
+const inwardMovementTypes: ReadonlySet<StockMovementType> = new Set([
+  'RECEIPT',
+  'TRANSFER',
+  'OPENING_BALANCE',
+  'WIP_RECEIPT',
+]);
 
 export function StockMovementsPage() {
   const productsQuery = useProducts();
@@ -129,7 +134,7 @@ export function StockMovementsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger id="movement-product-filter" className={inputClass}>
+                  <SelectTrigger id="movement-product-filter">
                     <SelectValue placeholder="All products" />
                   </SelectTrigger>
                   <SelectContent>
@@ -153,7 +158,7 @@ export function StockMovementsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger id="movement-warehouse-filter" className={inputClass}>
+                  <SelectTrigger id="movement-warehouse-filter">
                     <SelectValue placeholder="All warehouses" />
                   </SelectTrigger>
                   <SelectContent>
@@ -177,7 +182,7 @@ export function StockMovementsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger id="movement-type-filter" className={inputClass}>
+                  <SelectTrigger id="movement-type-filter">
                     <SelectValue placeholder="All types" />
                   </SelectTrigger>
                   <SelectContent>
@@ -195,7 +200,6 @@ export function StockMovementsPage() {
                 <Input
                   id="movement-from-filter"
                   type="date"
-                  className={inputClass}
                   value={filters.from ?? ''}
                   onChange={(event) =>
                     setFilters((previous) => ({
@@ -210,7 +214,6 @@ export function StockMovementsPage() {
                 <Input
                   id="movement-to-filter"
                   type="date"
-                  className={inputClass}
                   value={filters.to ?? ''}
                   onChange={(event) =>
                     setFilters((previous) => ({ ...previous, to: event.target.value || undefined }))
@@ -221,7 +224,6 @@ export function StockMovementsPage() {
                 <FieldLabel htmlFor="movement-lot-filter">Lot number</FieldLabel>
                 <Input
                   id="movement-lot-filter"
-                  className={inputClass}
                   value={filters.lotNumber ?? ''}
                   onChange={(event) =>
                     setFilters((previous) => ({
@@ -434,7 +436,7 @@ function StockAvailabilityPanel() {
               value={productId || '__none__'}
               onValueChange={(value) => setProductId(value === '__none__' ? '' : value)}
             >
-              <SelectTrigger id="availability-product" className={inputClass}>
+              <SelectTrigger id="availability-product">
                 <SelectValue placeholder="Select product" />
               </SelectTrigger>
               <SelectContent>
@@ -453,7 +455,7 @@ function StockAvailabilityPanel() {
               value={warehouseId || '__none__'}
               onValueChange={(value) => setWarehouseId(value === '__none__' ? '' : value)}
             >
-              <SelectTrigger id="availability-warehouse" className={inputClass}>
+              <SelectTrigger id="availability-warehouse">
                 <SelectValue placeholder="Select warehouse" />
               </SelectTrigger>
               <SelectContent>
@@ -470,7 +472,6 @@ function StockAvailabilityPanel() {
             <FieldLabel htmlFor="availability-lot">Optional lot filter</FieldLabel>
             <Input
               id="availability-lot"
-              className={inputClass}
               value={lotFilter}
               onChange={(event) => setLotFilter(event.target.value)}
               placeholder="All lots"
@@ -585,7 +586,6 @@ function StockAvailabilityPanel() {
               <div className="flex gap-2">
                 <Input
                   id="genealogy-lot"
-                  className={inputClass}
                   value={genealogyLot}
                   onChange={(event) => setGenealogyLot(event.target.value)}
                   placeholder="Enter lot number"
@@ -642,7 +642,6 @@ function StockAvailabilityPanel() {
               <div className="flex gap-2">
                 <Input
                   id="picking-quantity"
-                  className={inputClass}
                   type="number"
                   min="0.001"
                   step="any"
@@ -772,6 +771,21 @@ function CreateMovementSheet() {
       .split(',')
       .map((value) => value.trim())
       .filter(Boolean);
+    const selectedProduct = productsQuery.data?.find((product) => product.id === productId);
+    if (
+      selectedProduct?.isSerialized &&
+      inwardMovementTypes.has(type) &&
+      parsedSerialNumbers.length !== numericQuantity
+    ) {
+      setValidationError(
+        'For inward movements of serialized products, enter one serial number for each unit in the quantity.',
+      );
+      return;
+    }
+    if (new Set(parsedSerialNumbers).size !== parsedSerialNumbers.length) {
+      setValidationError('Serial numbers must be unique. Remove duplicate values before posting.');
+      return;
+    }
     if (parsedUnitCost !== undefined && !Number.isFinite(parsedUnitCost)) {
       setValidationError('Enter a valid unit cost or leave the field empty.');
       return;
@@ -893,7 +907,7 @@ function CreateMovementSheet() {
               }}
               disabled={mutation.isPending}
             >
-              <SelectTrigger id="movement-type" className={inputClass}>
+              <SelectTrigger id="movement-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -908,7 +922,7 @@ function CreateMovementSheet() {
           <Field>
             <FieldLabel htmlFor="movement-product">Product *</FieldLabel>
             <Select value={productId} onValueChange={setProductId} disabled={mutation.isPending}>
-              <SelectTrigger id="movement-product" className={inputClass}>
+              <SelectTrigger id="movement-product">
                 <SelectValue placeholder="Select product" />
               </SelectTrigger>
               <SelectContent>
@@ -931,7 +945,7 @@ function CreateMovementSheet() {
               }}
               disabled={mutation.isPending}
             >
-              <SelectTrigger id="movement-warehouse" className={inputClass}>
+              <SelectTrigger id="movement-warehouse">
                 <SelectValue placeholder="Select warehouse" />
               </SelectTrigger>
               <SelectContent>
@@ -954,7 +968,7 @@ function CreateMovementSheet() {
                 }}
                 disabled={mutation.isPending}
               >
-                <SelectTrigger id="movement-transfer-warehouse" className={inputClass}>
+                <SelectTrigger id="movement-transfer-warehouse">
                   <SelectValue placeholder="Select destination" />
                 </SelectTrigger>
                 <SelectContent>
@@ -977,7 +991,6 @@ function CreateMovementSheet() {
               step="any"
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
               required
             />
@@ -989,12 +1002,12 @@ function CreateMovementSheet() {
               onValueChange={(value) => setSourceLocationId(value === '__none__' ? '' : value)}
               disabled={mutation.isPending || !warehouseId}
             >
-              <SelectTrigger id="movement-source-location" className={inputClass}>
+              <SelectTrigger id="movement-source-location">
                 <SelectValue placeholder="No location" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">No location</SelectItem>
-                {(sourceLocationsQuery.data ?? []).map((location) => (
+                {(sourceLocationsQuery.data?.content ?? []).map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.code} · {location.type}
                   </SelectItem>
@@ -1011,12 +1024,12 @@ function CreateMovementSheet() {
                 mutation.isPending || !(type === 'TRANSFER' ? transferToWarehouseId : warehouseId)
               }
             >
-              <SelectTrigger id="movement-destination-location" className={inputClass}>
+              <SelectTrigger id="movement-destination-location">
                 <SelectValue placeholder="No location" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">No location</SelectItem>
-                {(destinationLocationsQuery.data ?? []).map((location) => (
+                {(destinationLocationsQuery.data?.content ?? []).map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.code} · {location.type}
                   </SelectItem>
@@ -1052,7 +1065,6 @@ function CreateMovementSheet() {
               id="movement-lot"
               value={lotNumber}
               onChange={(event) => setLotNumber(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>
@@ -1062,7 +1074,6 @@ function CreateMovementSheet() {
               id="movement-serials"
               value={serialNumbers}
               onChange={(event) => setSerialNumbers(event.target.value)}
-              className={inputClass}
               placeholder="Comma-separated"
               disabled={mutation.isPending}
             />
@@ -1075,7 +1086,6 @@ function CreateMovementSheet() {
               step="any"
               value={unitCost}
               onChange={(event) => setUnitCost(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>
@@ -1085,7 +1095,6 @@ function CreateMovementSheet() {
               id="movement-reference"
               value={reference}
               onChange={(event) => setReference(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>
@@ -1096,7 +1105,6 @@ function CreateMovementSheet() {
               type="datetime-local"
               value={occurredAt}
               onChange={(event) => setOccurredAt(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>
@@ -1107,7 +1115,6 @@ function CreateMovementSheet() {
               type="date"
               value={expiryDate}
               onChange={(event) => setExpiryDate(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>
@@ -1117,7 +1124,6 @@ function CreateMovementSheet() {
               id="movement-notes"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className={inputClass}
               disabled={mutation.isPending}
             />
           </Field>

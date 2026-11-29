@@ -39,7 +39,7 @@ export function TaxGroupSelector({
 }: TaxGroupSelectorProps) {
   const [open, setOpen] = useState(false);
   const taxGroupsQuery = useTaxGroups();
-  const taxGroups = taxGroupsQuery.data ?? [];
+  const taxGroups = (taxGroupsQuery.data ?? []).filter((taxGroup) => taxGroup.isActive);
   const selectedGroup = taxGroups.find((taxGroup) => taxGroup.id === value);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export function TaxGroupSelector({
             onBlur={onBlur}
             variant="outline"
             className={cn(
-              'w-full justify-between rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-left text-sm font-normal text-(--ink) hover:border-(--ink) hover:bg-(--card) hover:text-(--ink)',
+              'w-full justify-between rounded-[10px] border-(--rule) bg-(--card) text-left text-sm font-normal text-(--ink) hover:border-(--ink) hover:bg-(--card) hover:text-(--ink)',
               className,
             )}
           >

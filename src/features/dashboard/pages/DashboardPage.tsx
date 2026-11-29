@@ -42,7 +42,7 @@ export const DashboardPage = () => {
           type="button"
           variant="pill-ghost"
           size="sm"
-          className="mt-[18px] inline-flex items-center gap-1.5 self-end rounded-lg bg-(--ink) px-2.5 py-2 text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
+          className="mt-[18px] inline-flex items-center self-end rounded-lg bg-(--ink) text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
         >
           <IconPlus size={16} strokeWidth={2.2} aria-hidden="true" />
           Create something

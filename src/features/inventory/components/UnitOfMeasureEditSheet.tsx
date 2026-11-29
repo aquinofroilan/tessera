@@ -57,8 +57,6 @@ const unitSchema = z
 
 type UnitFormValues = z.infer<typeof unitSchema>;
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 function getDescendantUnitIds(unitId: string, units: UnitOfMeasureResponse[]) {
@@ -204,13 +202,7 @@ export function UnitOfMeasureEditSheet({ unit }: UnitOfMeasureEditSheetProps) {
             <div className="flex-1 space-y-5 p-6">
               <Field className={fieldClass}>
                 <FieldLabel htmlFor="uom-edit-code">Code</FieldLabel>
-                <Input
-                  id="uom-edit-code"
-                  value={unit.code}
-                  className={inputClass}
-                  disabled
-                  readOnly
-                />
+                <Input id="uom-edit-code" value={unit.code} disabled readOnly />
                 <FieldDescription>The code is set when the unit is created.</FieldDescription>
               </Field>
 
@@ -229,7 +221,6 @@ export function UnitOfMeasureEditSheet({ unit }: UnitOfMeasureEditSheetProps) {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={inputClass}
                         required
                         disabled={isPending}
                       />
@@ -270,11 +261,7 @@ export function UnitOfMeasureEditSheet({ unit }: UnitOfMeasureEditSheetProps) {
                         }}
                         disabled={isPending || unitsQuery.isPending || unitsQuery.isError}
                       >
-                        <SelectTrigger
-                          id="uom-edit-base-unit"
-                          className={inputClass}
-                          aria-label="Base unit"
-                        >
+                        <SelectTrigger id="uom-edit-base-unit" aria-label="Base unit">
                           <SelectValue
                             placeholder={
                               unitsQuery.isPending ? 'Loading units…' : 'Select a base unit'
@@ -315,7 +302,6 @@ export function UnitOfMeasureEditSheet({ unit }: UnitOfMeasureEditSheetProps) {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           disabled={isPending || !hasBaseUnit}
                         />
                         <FieldDescription>

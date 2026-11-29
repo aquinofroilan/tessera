@@ -42,8 +42,6 @@ const initialValues: UnitConversionFormValues = {
   toUomId: '',
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 export function UnitConversionCard() {
@@ -163,7 +161,6 @@ export function UnitConversionCard() {
                           field.handleChange(event.target.value);
                         }}
                         aria-invalid={isInvalid}
-                        className={inputClass}
                         disabled={isPending}
                       />
                       {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
@@ -186,11 +183,7 @@ export function UnitConversionCard() {
                         }}
                         disabled={isPending}
                       >
-                        <SelectTrigger
-                          id="uom-convert-from"
-                          className={inputClass}
-                          aria-label="From unit"
-                        >
+                        <SelectTrigger id="uom-convert-from" aria-label="From unit">
                           <SelectValue placeholder="Select source unit" />
                         </SelectTrigger>
                         <SelectContent>
@@ -224,11 +217,7 @@ export function UnitConversionCard() {
                         }}
                         disabled={isPending}
                       >
-                        <SelectTrigger
-                          id="uom-convert-to"
-                          className={inputClass}
-                          aria-label="To unit"
-                        >
+                        <SelectTrigger id="uom-convert-to" aria-label="To unit">
                           <SelectValue placeholder="Select destination unit" />
                         </SelectTrigger>
                         <SelectContent>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Plus } from '@/components/ui/hugeicons';
+import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
@@ -20,6 +20,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { TaxGroupDeactivateDialog } from '@/src/features/finance/components/TaxGroupDeactivateDialog';
+import { TaxGroupEditDialog } from '@/src/features/finance/components/TaxGroupEditDialog';
 import { useTaxGroups } from '@/src/features/finance/api/taxGroups';
 import type { TaxGroupResponse } from '@/src/features/finance/types/taxGroups';
 import { getApiErrorMessage } from '@/src/lib/api-error';
@@ -48,6 +50,8 @@ function getTaxGroupsErrorMessage(error: unknown) {
 
 export function TaxGroupSettingsPage() {
   const [statusFilter, setStatusFilter] = useState<TaxGroupStatusFilter>('all');
+  const [editingGroup, setEditingGroup] = useState<TaxGroupResponse | null>(null);
+  const [deactivatingGroup, setDeactivatingGroup] = useState<TaxGroupResponse | null>(null);
   const groupsQuery = useTaxGroups({ activeOnly: false });
 
   const isLoading = groupsQuery.isPending;
@@ -115,6 +119,7 @@ export function TaxGroupSettingsPage() {
             <TableHead>Tax rates</TableHead>
             <TableHead className="text-right">Combined rate</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -157,6 +162,33 @@ export function TaxGroupSettingsPage() {
                   {group.isActive ? 'Active' : 'Inactive'}
                 </span>
               </TableCell>
+              <TableCell>
+                <div className="flex justify-end gap-1">
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    size="sm"
+                    onClick={() => setEditingGroup(group)}
+                    aria-label={`Edit ${group.name}`}
+                  >
+                    <Pencil size={14} />
+                    Edit
+                  </Button>
+                  {group.isActive ? (
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      size="sm"
+                      className="text-(--accent-deep) hover:bg-(--accent-soft)"
+                      onClick={() => setDeactivatingGroup(group)}
+                      aria-label={`Deactivate ${group.name}`}
+                    >
+                      <Trash2 size={14} />
+                      Deactivate
+                    </Button>
+                  ) : null}
+                </div>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -191,10 +223,7 @@ export function TaxGroupSettingsPage() {
                     setStatusFilter(value);
                 }}
               >
-                <SelectTrigger
-                  id="tax-group-status-filter"
-                  className="h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm"
-                >
+                <SelectTrigger id="tax-group-status-filter">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,6 +265,24 @@ export function TaxGroupSettingsPage() {
           </Card>
         </section>
       </div>
+      {editingGroup ? (
+        <TaxGroupEditDialog
+          key={editingGroup.id}
+          group={editingGroup}
+          onOpenChange={(open) => {
+            if (!open) setEditingGroup(null);
+          }}
+        />
+      ) : null}
+      {deactivatingGroup ? (
+        <TaxGroupDeactivateDialog
+          key={deactivatingGroup.id}
+          group={deactivatingGroup}
+          onOpenChange={(open) => {
+            if (!open) setDeactivatingGroup(null);
+          }}
+        />
+      ) : null}
     </DashboardShell>
   );
 }

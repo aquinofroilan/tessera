@@ -61,8 +61,6 @@ const initialValues: UnitFormValues = {
   conversionFactor: '1',
 };
 
-const inputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
 export function UnitOfMeasureCreatePage() {
@@ -171,7 +169,6 @@ export function UnitOfMeasureCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           placeholder="BOX"
                           required
                           disabled={isPending}
@@ -196,7 +193,6 @@ export function UnitOfMeasureCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           placeholder="Box"
                           required
                           disabled={isPending}
@@ -240,11 +236,7 @@ export function UnitOfMeasureCreatePage() {
                         }}
                         disabled={isPending || unitsQuery.isPending || unitsQuery.isError}
                       >
-                        <SelectTrigger
-                          id="uom-base-unit"
-                          className={inputClass}
-                          aria-label="Base unit"
-                        >
+                        <SelectTrigger id="uom-base-unit" aria-label="Base unit">
                           <SelectValue
                             placeholder={
                               unitsQuery.isPending ? 'Loading units…' : 'Select a base unit'
@@ -282,7 +274,6 @@ export function UnitOfMeasureCreatePage() {
                           onBlur={field.handleBlur}
                           onChange={(event) => field.handleChange(event.target.value)}
                           aria-invalid={isInvalid}
-                          className={inputClass}
                           disabled={isPending || !hasBaseUnit}
                         />
                         <FieldDescription>
@@ -299,6 +290,7 @@ export function UnitOfMeasureCreatePage() {
                 <Button
                   type="submit"
                   variant="pill-ghost"
+                  size="nav"
                   className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
                   disabled={isPending}
                 >

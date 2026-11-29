@@ -86,9 +86,6 @@ const defaultValues: ProductFormValues = {
   hasExpiry: false,
 };
 
-const textInputClass =
-  'h-11 rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
-
 export const ProductCreateForm = () => {
   const mutation = useCreateProduct();
   const categoriesQuery = useProductCategories();
@@ -236,7 +233,6 @@ export const ProductCreateForm = () => {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         placeholder="WIDGET-001"
                         maxLength={64}
                         disabled={mutation.isPending}
@@ -261,7 +257,6 @@ export const ProductCreateForm = () => {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         placeholder="Standard Widget"
                         maxLength={255}
                         disabled={mutation.isPending}
@@ -290,7 +285,6 @@ export const ProductCreateForm = () => {
                           id={field.name}
                           aria-label="Product category"
                           aria-invalid={isInvalid}
-                          className={textInputClass}
                         >
                           <SelectValue
                             placeholder={
@@ -345,7 +339,6 @@ export const ProductCreateForm = () => {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         type="url"
                         placeholder="https://example.com/widget.png"
                         maxLength={2048}
@@ -411,7 +404,6 @@ export const ProductCreateForm = () => {
                         onBlur={field.handleBlur}
                         onChange={(event) => field.handleChange(event.target.value)}
                         aria-invalid={isInvalid}
-                        className={textInputClass}
                         type="number"
                         inputMode="decimal"
                         min="0"
@@ -434,7 +426,6 @@ export const ProductCreateForm = () => {
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
-                      className={textInputClass}
                       placeholder="USD"
                       disabled={mutation.isPending}
                     />
@@ -453,7 +444,6 @@ export const ProductCreateForm = () => {
                         onBlur={field.handleBlur}
                         onValueChange={field.handleChange}
                         invalid={isInvalid}
-                        className={textInputClass}
                         disabled={mutation.isPending}
                       />
                       {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}

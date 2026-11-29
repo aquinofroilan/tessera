@@ -36,8 +36,6 @@ const locationSchema = z.object({
 
 type LocationFormValues = z.infer<typeof locationSchema>;
 
-const inputClass =
-  'h-10 rounded-[10px] border-(--rule) bg-(--card) text-sm placeholder:text-(--muted-2) focus-visible:border-(--ink) focus-visible:ring-(--ink)/10';
 const defaultValues: LocationFormValues = {
   code: '',
   type: 'BIN',
@@ -108,7 +106,6 @@ export function WarehouseLocationCreateForm({
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={isInvalid}
-                  className={inputClass}
                   placeholder="A-01-01"
                   required
                   disabled={mutation.isPending}
@@ -130,7 +127,7 @@ export function WarehouseLocationCreateForm({
                 onValueChange={(value) => field.handleChange(value as WarehouseLocationType)}
                 disabled={mutation.isPending}
               >
-                <SelectTrigger id="warehouse-location-type" className={inputClass}>
+                <SelectTrigger id="warehouse-location-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -157,7 +154,7 @@ export function WarehouseLocationCreateForm({
                 onValueChange={(value) => field.handleChange(value === '__none__' ? '' : value)}
                 disabled={mutation.isPending}
               >
-                <SelectTrigger id="warehouse-location-parent" className={inputClass}>
+                <SelectTrigger id="warehouse-location-parent">
                   <SelectValue placeholder="No parent" />
                 </SelectTrigger>
                 <SelectContent>
@@ -186,7 +183,6 @@ export function WarehouseLocationCreateForm({
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
-                className={inputClass}
                 placeholder="Optional"
                 disabled={mutation.isPending}
               />

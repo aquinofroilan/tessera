@@ -67,7 +67,7 @@ export function TaxRateCombobox({
           disabled={disabled}
           onBlur={onBlur}
           variant="outline"
-          className="h-11 w-full justify-between rounded-[10px] border-(--rule) bg-(--card) px-3.5 text-left text-sm font-normal text-(--ink) hover:border-(--ink) hover:bg-(--card) hover:text-(--ink)"
+          className="w-full justify-between rounded-[10px] border-(--rule) bg-(--card) text-left text-sm font-normal text-(--ink) hover:border-(--ink) hover:bg-(--card) hover:text-(--ink)"
         >
           <span className="truncate">{selectedLabel}</span>
           <ArrowDown01Icon className="ml-2 size-4 shrink-0 text-(--muted)" aria-hidden="true" />
