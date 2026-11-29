@@ -56,6 +56,12 @@ const typeLabel = (type: StockMovementType) =>
     .replaceAll('_', ' ')
     .toLowerCase()
     .replace(/^\w/, (value) => value.toUpperCase());
+const inwardMovementTypes: ReadonlySet<StockMovementType> = new Set([
+  'RECEIPT',
+  'TRANSFER',
+  'OPENING_BALANCE',
+  'WIP_RECEIPT',
+]);
 
 export function StockMovementsPage() {
   const productsQuery = useProducts();
@@ -772,6 +778,21 @@ function CreateMovementSheet() {
       .split(',')
       .map((value) => value.trim())
       .filter(Boolean);
+    const selectedProduct = productsQuery.data?.find((product) => product.id === productId);
+    if (
+      selectedProduct?.isSerialized &&
+      inwardMovementTypes.has(type) &&
+      parsedSerialNumbers.length !== numericQuantity
+    ) {
+      setValidationError(
+        'For inward movements of serialized products, enter one serial number for each unit in the quantity.',
+      );
+      return;
+    }
+    if (new Set(parsedSerialNumbers).size !== parsedSerialNumbers.length) {
+      setValidationError('Serial numbers must be unique. Remove duplicate values before posting.');
+      return;
+    }
     if (parsedUnitCost !== undefined && !Number.isFinite(parsedUnitCost)) {
       setValidationError('Enter a valid unit cost or leave the field empty.');
       return;
@@ -994,7 +1015,7 @@ function CreateMovementSheet() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">No location</SelectItem>
-                {(sourceLocationsQuery.data ?? []).map((location) => (
+                {(sourceLocationsQuery.data?.content ?? []).map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.code} · {location.type}
                   </SelectItem>
@@ -1016,7 +1037,7 @@ function CreateMovementSheet() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">No location</SelectItem>
-                {(destinationLocationsQuery.data ?? []).map((location) => (
+                {(destinationLocationsQuery.data?.content ?? []).map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.code} · {location.type}
                   </SelectItem>

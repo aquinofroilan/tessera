@@ -78,6 +78,7 @@ const isInventoryWarehouseRoute = (pathname: string) =>
 const isInventoryReorderRuleRoute = (pathname: string) =>
   isRouteWithin(pathname, '/inventory/reorder-rules');
 const isInventoryCountRoute = (pathname: string) => isRouteWithin(pathname, '/inventory/counts');
+const isInventoryReportRoute = (pathname: string) => isRouteWithin(pathname, '/inventory/reports');
 const isInventoryStockRoute = (pathname: string) =>
   isRouteWithin(pathname, '/inventory/stock-movements');
 
@@ -323,6 +324,20 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       onClick={() => {
                         onClose();
                         navigate({ to: '/inventory/stock-movements' });
+                      }}
+                    />
+                    <DashboardNavItem
+                      label="Reports"
+                      icon={<Analytics01Icon size={17} />}
+                      active={isInventoryReportRoute(pathname)}
+                      ariaCurrent={
+                        isInventoryReportRoute(pathname)
+                          ? getItemAriaCurrent(pathname, '/inventory/reports')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/inventory/reports' });
                       }}
                     />
                   </div>

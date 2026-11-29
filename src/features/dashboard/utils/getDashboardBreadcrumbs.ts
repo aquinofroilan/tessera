@@ -4,6 +4,9 @@ type StaticBreadcrumbRoute =
   | '/inventory/products'
   | '/inventory/variants'
   | '/inventory/stock-movements'
+  | '/inventory/reports'
+  | '/inventory/reorder-rules'
+  | '/inventory/counts'
   | '/inventory/settings/uoms'
   | '/inventory/warehouses'
   | '/finance'
@@ -54,6 +57,21 @@ const stockMovementsBreadcrumb: DashboardBreadcrumb = {
   target: { to: '/inventory/stock-movements' },
 };
 
+const reportsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Reports',
+  target: { to: '/inventory/reports' },
+};
+
+const reorderRulesBreadcrumb: DashboardBreadcrumb = {
+  label: 'Reorder rules',
+  target: { to: '/inventory/reorder-rules' },
+};
+
+const countsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Inventory counts',
+  target: { to: '/inventory/counts' },
+};
+
 const financeBreadcrumb: DashboardBreadcrumb = {
   label: 'Finance & Accounting',
   target: { to: '/finance' },
@@ -92,6 +110,44 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
 
   if (pathname === '/inventory/stock-movements') {
     return [workspaceBreadcrumb, inventoryBreadcrumb, stockMovementsBreadcrumb];
+  }
+
+  if (pathname === '/inventory/reports') {
+    return [workspaceBreadcrumb, inventoryBreadcrumb, reportsBreadcrumb];
+  }
+
+  if (pathname === '/inventory/reorder-rules') {
+    return [workspaceBreadcrumb, inventoryBreadcrumb, reorderRulesBreadcrumb];
+  }
+
+  if (pathname === '/inventory/reorder-rules/new') {
+    return [
+      workspaceBreadcrumb,
+      inventoryBreadcrumb,
+      reorderRulesBreadcrumb,
+      { label: 'New reorder rule' },
+    ];
+  }
+
+  if (/^\/inventory\/reorder-rules\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      inventoryBreadcrumb,
+      reorderRulesBreadcrumb,
+      { label: 'Reorder rule details' },
+    ];
+  }
+
+  if (pathname === '/inventory/counts') {
+    return [workspaceBreadcrumb, inventoryBreadcrumb, countsBreadcrumb];
+  }
+
+  if (pathname === '/inventory/counts/new') {
+    return [workspaceBreadcrumb, inventoryBreadcrumb, countsBreadcrumb, { label: 'New count' }];
+  }
+
+  if (/^\/inventory\/counts\/[^/]+$/.test(pathname)) {
+    return [workspaceBreadcrumb, inventoryBreadcrumb, countsBreadcrumb, { label: 'Count details' }];
   }
 
   if (pathname === '/inventory/products/new') {

@@ -8,6 +8,8 @@ import {
 } from '@tanstack/react-router';
 import { z } from 'zod';
 import { ProtectedRoute } from '@/src/components/router/ProtectedRoute';
+import { Spinner } from '@/components/ui/spinner';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { loginRoute } from '@/src/features/auth/routes/login';
 import { signupRoute } from '@/src/features/auth/routes/signup';
 import { forgotPasswordRoute } from '@/src/features/auth/routes/forgotPassword';
@@ -105,6 +107,10 @@ const CountSessionDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/CountSessionDetailPage'),
   'CountSessionDetailPage',
 );
+const InventoryReportsPage = lazyRouteComponent(
+  () => import('@/src/features/inventory/pages/InventoryReportsPage'),
+  'InventoryReportsPage',
+);
 const FinanceHomePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/FinanceHomePage'),
   'FinanceHomePage',
@@ -140,7 +146,22 @@ export const protectedLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'protected',
   component: () => <ProtectedRoute />,
+  pendingComponent: ProtectedRoutePending,
 });
+
+function ProtectedRoutePending() {
+  return (
+    <DashboardShell>
+      <div
+        className="flex items-center justify-center gap-2 p-12 text-sm text-(--muted)"
+        aria-live="polite"
+      >
+        <Spinner className="size-4 text-(--accent)" aria-label="Loading..." />
+        <span>Loading...</span>
+      </div>
+    </DashboardShell>
+  );
+}
 
 // The dashboard/index route, which is protected
 export const dashboardRoute = createRoute({
@@ -258,6 +279,12 @@ function CountSessionDetailRouteComponent() {
   const { countId } = countDetailRoute.useParams();
   return <CountSessionDetailPage countId={countId} />;
 }
+
+const inventoryReportsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/inventory/reports',
+  component: InventoryReportsPage,
+});
 
 function UnitOfMeasureDetailRouteComponent() {
   const { uomId } = unitOfMeasureDetailRoute.useParams();
@@ -429,6 +456,7 @@ const routeTree = rootRoute.addChildren([
     countsRoute,
     countCreateRoute,
     countDetailRoute,
+    inventoryReportsRoute,
     productCreateRoute,
     productDetailRoute,
     productVariantDetailRoute,
