@@ -60,7 +60,7 @@ axios.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    config.headers.Accept = 'application/json';
+    if (!config.headers.Accept) config.headers.Accept = 'application/json';
 
     const pendingToast: PendingRequestToast = {
       hasShownToast: false,

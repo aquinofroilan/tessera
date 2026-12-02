@@ -135,6 +135,22 @@ const TaxRateCreatePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxRateCreatePage'),
   'TaxRateCreatePage',
 );
+const VendorsPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorsPage'),
+  'VendorsPage',
+);
+const VendorCreatePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorCreatePage'),
+  'VendorCreatePage',
+);
+const VendorDetailPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorDetailPage'),
+  'VendorDetailPage',
+);
+const VendorEditPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorEditPage'),
+  'VendorEditPage',
+);
 
 // Root route acts as the main layout wrapper
 export const rootRoute = createRootRoute({
@@ -175,6 +191,40 @@ const financeHomeRoute = createRoute({
   path: '/finance',
   component: FinanceHomePage,
 });
+
+const vendorsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors',
+  component: VendorsPage,
+});
+
+const vendorCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/new',
+  component: VendorCreatePage,
+});
+
+const vendorDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/$vendorId',
+  component: VendorDetailRouteComponent,
+});
+
+function VendorDetailRouteComponent() {
+  const { vendorId } = vendorDetailRoute.useParams();
+  return <VendorDetailPage vendorId={vendorId} />;
+}
+
+const vendorEditRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/$vendorId/edit',
+  component: VendorEditRouteComponent,
+});
+
+function VendorEditRouteComponent() {
+  const { vendorId } = vendorEditRoute.useParams();
+  return <VendorEditPage vendorId={vendorId} />;
+}
 
 const productCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -443,6 +493,10 @@ const routeTree = rootRoute.addChildren([
   protectedLayoutRoute.addChildren([
     dashboardRoute,
     financeHomeRoute,
+    vendorsRoute,
+    vendorCreateRoute,
+    vendorDetailRoute,
+    vendorEditRoute,
     inventoryRoute,
     productsRoute,
     inventoryVariantsRoute,
