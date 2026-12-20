@@ -21,17 +21,13 @@ import {
   usePurchaseOrderAction,
 } from '@/src/features/procurement/api/purchaseOrders';
 import { toastApiError } from '@/src/lib/api-error';
+import { formatCurrencyAmount } from '@/src/lib/format-currency';
 
 type PurchaseOrderDetailPageProps = Readonly<{
   purchaseOrderId: string;
 }>;
 
 type ConfirmAction = 'close' | 'cancel';
-
-const formatAmount = (amount: number) =>
-  new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    amount,
-  );
 
 function DetailItem({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
   return (
@@ -265,10 +261,10 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                             {line.billedQuantity}
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
-                            {formatAmount(line.unitCost)}
+                            {formatCurrencyAmount(line.unitCost, order.currencyCode)}
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
-                            {formatAmount(line.lineTotal)}
+                            {formatCurrencyAmount(line.lineTotal, order.currencyCode)}
                           </TableCell>
                         </TableRow>
                       ))}
@@ -277,7 +273,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                           Order total
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
-                          {formatAmount(order.totalAmount)}
+                          {formatCurrencyAmount(order.totalAmount, order.currencyCode)}
                         </TableCell>
                       </TableRow>
                     </TableBody>

@@ -27,11 +27,7 @@ import { useVendors } from '@/src/features/procurement/api/vendors';
 import type { PurchaseOrderStatus } from '@/src/features/procurement/types/purchaseOrders';
 import { purchaseOrderStatuses } from '@/src/features/procurement/types/purchaseOrders';
 import { toastApiError } from '@/src/lib/api-error';
-
-const formatAmount = (amount: number) =>
-  new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    amount,
-  );
+import { formatCurrencyAmount } from '@/src/lib/format-currency';
 
 export function PurchaseOrdersPage() {
   const [status, setStatus] = useState<PurchaseOrderStatus | undefined>();
@@ -233,33 +229,47 @@ export function PurchaseOrdersPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orders.map((order) => (
-                      <TableRow key={order.id}>
-                        <TableCell>
-                          <Link
-                            to="/procurement/purchase-orders/$purchaseOrderId"
-                            params={{ purchaseOrderId: order.id }}
-                            className="font-medium text-(--ink) underline decoration-transparent underline-offset-4 hover:text-(--accent) hover:decoration-current"
-                          >
-                            {order.poNumber}
-                          </Link>
-                        </TableCell>
-                        <TableCell>{order.vendorName}</TableCell>
-                        <TableCell className="font-mono text-xs text-(--muted)">
-                          {warehousesById.get(order.warehouseId)?.name ?? order.warehouseId}
-                        </TableCell>
-                        <TableCell>{order.orderDate}</TableCell>
-                        <TableCell>{order.expectedDate ?? '—'}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatAmount(order.totalAmount)}
-                        </TableCell>
-                        <TableCell>
-                          <span className="inline-flex rounded-full bg-(--paper-2) px-2.5 py-1 text-[11px] font-medium text-(--ink-soft)">
-                            {order.status.replaceAll('_', ' ')}
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {orders.map((order) => {
+                      const lineDescriptions = order.lines
+                        .map((line) => line.description?.trim())
+                        .filter((description): description is string => Boolean(description));
+
+                      return (
+                        <TableRow key={order.id}>
+                          <TableCell>
+                            <Link
+                              to="/procurement/purchase-orders/$purchaseOrderId"
+                              params={{ purchaseOrderId: order.id }}
+                              className="font-medium text-(--ink) underline decoration-transparent underline-offset-4 hover:text-(--accent) hover:decoration-current"
+                            >
+                              {order.poNumber}
+                            </Link>
+                            {lineDescriptions.length > 0 ? (
+                              <span
+                                className="mt-1 block max-w-[32ch] truncate text-xs text-(--muted)"
+                                title={lineDescriptions.join(' · ')}
+                              >
+                                {lineDescriptions.join(' · ')}
+                              </span>
+                            ) : null}
+                          </TableCell>
+                          <TableCell>{order.vendorName}</TableCell>
+                          <TableCell className="font-mono text-xs text-(--muted)">
+                            {warehousesById.get(order.warehouseId)?.name ?? order.warehouseId}
+                          </TableCell>
+                          <TableCell>{order.orderDate}</TableCell>
+                          <TableCell>{order.expectedDate ?? '—'}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatCurrencyAmount(order.totalAmount, order.currencyCode)}
+                          </TableCell>
+                          <TableCell>
+                            <span className="inline-flex rounded-full bg-(--paper-2) px-2.5 py-1 text-[11px] font-medium text-(--ink-soft)">
+                              {order.status.replaceAll('_', ' ')}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
