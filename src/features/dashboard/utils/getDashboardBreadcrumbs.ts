@@ -10,6 +10,7 @@ type StaticBreadcrumbRoute =
   | '/inventory/settings/uoms'
   | '/inventory/warehouses'
   | '/finance'
+  | '/finance/accounts'
   | '/finance/tax/groups'
   | '/finance/tax/rates'
   | '/procurement/vendors'
@@ -77,6 +78,11 @@ const countsBreadcrumb: DashboardBreadcrumb = {
 const financeBreadcrumb: DashboardBreadcrumb = {
   label: 'Finance & Accounting',
   target: { to: '/finance' },
+};
+
+const accountsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Accounts',
+  target: { to: '/finance/accounts' },
 };
 
 const taxGroupsBreadcrumb: DashboardBreadcrumb = {
@@ -277,6 +283,23 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
       procurementBreadcrumb,
       purchaseOrdersBreadcrumb,
       { label: 'Purchase order details' },
+    ];
+  }
+
+  if (pathname === '/finance/accounts') {
+    return [workspaceBreadcrumb, financeBreadcrumb, { label: 'Accounts' }];
+  }
+
+  if (pathname === '/finance/accounts/new') {
+    return [workspaceBreadcrumb, financeBreadcrumb, accountsBreadcrumb, { label: 'New account' }];
+  }
+
+  if (/^\/finance\/accounts\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      financeBreadcrumb,
+      accountsBreadcrumb,
+      { label: 'Account details' },
     ];
   }
 
