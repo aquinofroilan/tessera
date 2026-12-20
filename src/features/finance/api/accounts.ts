@@ -13,6 +13,7 @@ const ACCOUNTS_ENDPOINT = '/api/v1/finance/accounts';
 const ACCOUNTS_QUERY_KEY = ['finance', 'accounts'] as const;
 
 export type AccountListParams = Readonly<{
+  activeOnly?: boolean;
   type?: AccountType;
   parentId?: string;
 }>;

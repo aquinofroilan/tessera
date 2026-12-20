@@ -43,7 +43,7 @@ const isAccountType = (value: string): value is AccountType =>
 export function AccountCreateForm() {
   const navigate = useNavigate();
   const createMutation = useCreateAccount();
-  const accountsQuery = useAccounts();
+  const accountsQuery = useAccounts({ activeOnly: true });
   const isPending = createMutation.isPending;
   const accounts = accountsQuery.data ?? [];
 

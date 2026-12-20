@@ -25,24 +25,29 @@ import { accountTypes, type AccountType } from '@/src/features/finance/types/acc
 import { getApiErrorMessage } from '@/src/lib/api-error';
 
 type AccountTypeFilter = 'all' | AccountType;
+type AccountStatusFilter = 'all' | 'active' | 'inactive';
 
 const isAccountType = (value: string): value is AccountType =>
   accountTypes.some((type) => type === value);
 
 export function AccountsSettingsPage() {
+  const [statusFilter, setStatusFilter] = useState<AccountStatusFilter>('all');
   const [typeFilter, setTypeFilter] = useState<AccountTypeFilter>('all');
   const [parentFilter, setParentFilter] = useState('all');
-  const accountsQuery = useAccounts();
+  const allAccountsQuery = useAccounts();
+  const accountsQuery = useAccounts({
+    activeOnly: statusFilter === 'all' ? undefined : statusFilter === 'active',
+    type: typeFilter === 'all' ? undefined : typeFilter,
+    parentId: parentFilter === 'all' ? undefined : parentFilter,
+  });
   const accounts = [...(accountsQuery.data ?? [])].sort((first, second) =>
     first.code.localeCompare(second.code, undefined, { numeric: true }),
   );
-  const accountsById = new Map(accounts.map((account) => [account.id, account]));
-  const filteredAccounts = accounts.filter(
-    (account) =>
-      (typeFilter === 'all' || account.type === typeFilter) &&
-      (parentFilter === 'all' || account.parentId === parentFilter),
+  const allAccounts = [...(allAccountsQuery.data ?? [])].sort((first, second) =>
+    first.code.localeCompare(second.code, undefined, { numeric: true }),
   );
-  const hasFilters = typeFilter !== 'all' || parentFilter !== 'all';
+  const accountsById = new Map(allAccounts.map((account) => [account.id, account]));
+  const hasFilters = statusFilter !== 'all' || typeFilter !== 'all' || parentFilter !== 'all';
 
   return (
     <DashboardShell>
@@ -83,10 +88,35 @@ export function AccountsSettingsPage() {
                     ? 'Loading accounts…'
                     : accountsQuery.isError
                       ? 'Account count is unavailable.'
-                      : `${accounts.length} active ${accounts.length === 1 ? 'account' : 'accounts'}.`}
+                      : `${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'} match the selected filters.`}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
+                <div className="grid gap-1.5">
+                  <label
+                    htmlFor="account-status-filter"
+                    className="text-xs font-medium text-(--ink-soft)"
+                  >
+                    Status
+                  </label>
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(value) => {
+                      if (value === 'all' || value === 'active' || value === 'inactive') {
+                        setStatusFilter(value);
+                      }
+                    }}
+                  >
+                    <SelectTrigger id="account-status-filter" className="min-w-36">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All statuses</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="grid gap-1.5">
                   <label
                     htmlFor="account-type-filter"
@@ -127,7 +157,7 @@ export function AccountsSettingsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All parent accounts</SelectItem>
-                      {accounts.map((account) => (
+                      {allAccounts.map((account) => (
                         <SelectItem key={account.id} value={account.id}>
                           {account.code} · {account.name}
                         </SelectItem>
@@ -136,6 +166,17 @@ export function AccountsSettingsPage() {
                   </Select>
                 </div>
               </div>
+              {allAccountsQuery.isError ? (
+                <p className="basis-full text-sm text-(--accent-deep)" role="alert">
+                  {getApiErrorMessage(
+                    allAccountsQuery.error,
+                    'Parent account options could not be loaded.',
+                    {
+                      403: 'You do not have permission to read account filters. Ask an administrator for account:read access.',
+                    },
+                  )}
+                </p>
+              ) : null}
             </CardHeader>
             <CardContent className="p-0">
               {accountsQuery.isError ? (
@@ -168,7 +209,7 @@ export function AccountsSettingsPage() {
                   <Spinner className="size-4 text-(--accent)" aria-label="Loading accounts" />
                   <span>Loading accounts…</span>
                 </div>
-              ) : filteredAccounts.length ? (
+              ) : accounts.length ? (
                 <Table className="min-w-[700px]">
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
@@ -180,7 +221,7 @@ export function AccountsSettingsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredAccounts.map((account) => {
+                    {accounts.map((account) => {
                       const parent = account.parentId
                         ? accountsById.get(account.parentId)
                         : undefined;
@@ -222,7 +263,7 @@ export function AccountsSettingsPage() {
                           <TableCell>
                             <div className="flex flex-wrap gap-1.5">
                               <span className="inline-flex rounded-full bg-(--moss-soft) px-2.5 py-1 text-[11px] font-medium text-(--moss)">
-                                Active
+                                {account.isActive ? 'Active' : 'Inactive'}
                               </span>
                               {account.isSystemAccount ? (
                                 <span className="inline-flex rounded-full bg-(--paper-2) px-2.5 py-1 text-[11px] font-medium text-(--ink-soft)">
@@ -269,6 +310,7 @@ export function AccountsSettingsPage() {
                       size="sm"
                       className="mt-4 border border-(--rule)"
                       onClick={() => {
+                        setStatusFilter('all');
                         setTypeFilter('all');
                         setParentFilter('all');
                       }}
