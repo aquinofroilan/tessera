@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { useAccounts } from '@/src/features/finance/api/accounts';
 import { useProducts } from '@/src/features/inventory/api/products';
 import { useWarehouses } from '@/src/features/inventory/api/warehouses';
 import { useCreatePurchaseOrder } from '@/src/features/procurement/api/purchaseOrders';
@@ -25,6 +26,7 @@ import { toastApiError } from '@/src/lib/api-error';
 
 type PurchaseOrderFormLine = {
   productId: string;
+  accountId: string;
   quantity: string;
   unitCost: string;
   description: string;
@@ -52,6 +54,12 @@ const purchaseOrderFormSchema = z.object({
     .array(
       z.object({
         productId: z.string().uuid('Choose a product.'),
+        accountId: z
+          .string()
+          .refine(
+            (value) => !value || z.string().uuid().safeParse(value).success,
+            'Choose an account or leave it blank to use defaults.',
+          ),
         quantity: z
           .string()
           .trim()
@@ -80,13 +88,23 @@ const getToday = () => {
   return localDate.toISOString().slice(0, 10);
 };
 
+const sanitizeDecimalInput = (value: string) => {
+  const numericValue = value.replace(',', '.').replace(/[^\d.]/g, '');
+  const decimalIndex = numericValue.indexOf('.');
+  if (decimalIndex === -1) return numericValue;
+
+  return `${numericValue.slice(0, decimalIndex + 1)}${numericValue
+    .slice(decimalIndex + 1)
+    .replaceAll('.', '')}`;
+};
+
 const initialFormValues = (): PurchaseOrderFormValues => ({
   vendorId: '',
   warehouseId: '',
   orderDate: getToday(),
   expectedDate: '',
   referenceNumber: '',
-  lines: [{ productId: '', quantity: '1', unitCost: '', description: '' }],
+  lines: [{ productId: '', accountId: '', quantity: '1', unitCost: '', description: '' }],
 });
 
 function reportSelectionError(
@@ -117,6 +135,7 @@ function reportSelectionError(
 export function PurchaseOrderCreatePage() {
   const navigate = useNavigate();
   const createMutation = useCreatePurchaseOrder();
+  const accountsQuery = useAccounts();
   const vendorsQuery = useVendors();
   const warehousesQuery = useWarehouses({ isActive: true });
   const productsQuery = useProducts({ isActive: true });
@@ -131,6 +150,14 @@ export function PurchaseOrderCreatePage() {
     isError: productsIsError,
     refetch: refetchProducts,
   } = productsQuery;
+  const {
+    error: accountsError,
+    isError: accountsIsError,
+    refetch: refetchAccounts,
+  } = accountsQuery;
+  const accountOptions = (accountsQuery.data ?? []).filter(
+    (account) => account.isActive && (account.type === 'ASSET' || account.type === 'EXPENSE'),
+  );
   const [values, setValues] = useState(initialFormValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const selectionsLoading =
@@ -174,6 +201,18 @@ export function PurchaseOrderCreatePage() {
       ),
     [productsError, productsIsError, refetchProducts],
   );
+  useEffect(
+    () =>
+      reportSelectionError(
+        accountsError,
+        accountsIsError,
+        refetchAccounts,
+        'purchase-order-create-accounts',
+        'Accounts',
+        'account:read',
+      ),
+    [accountsError, accountsIsError, refetchAccounts],
+  );
 
   const setField = <K extends keyof PurchaseOrderFormValues>(
     key: K,
@@ -216,6 +255,7 @@ export function PurchaseOrderCreatePage() {
       lines: values.lines.map(
         (line): CreatePurchaseOrderLineRequest => ({
           productId: line.productId,
+          accountId: line.accountId || undefined,
           quantity: Number(line.quantity),
           unitCost: Number(line.unitCost),
           description: line.description.trim() || undefined,
@@ -385,7 +425,13 @@ export function PurchaseOrderCreatePage() {
                 onClick={() =>
                   setField('lines', [
                     ...values.lines,
-                    { productId: '', quantity: '1', unitCost: '', description: '' },
+                    {
+                      productId: '',
+                      accountId: '',
+                      quantity: '1',
+                      unitCost: '',
+                      description: '',
+                    },
                   ])
                 }
                 disabled={createMutation.isPending}
@@ -399,7 +445,7 @@ export function PurchaseOrderCreatePage() {
               {values.lines.map((line, index) => (
                 <div
                   key={index}
-                  className="grid gap-3 rounded-xl border border-(--rule) p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_1fr_1fr_minmax(160px,1.5fr)_auto]"
+                  className="grid gap-3 rounded-xl border border-(--rule) p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_1fr_1fr_minmax(160px,1.5fr)_minmax(180px,1.5fr)_auto]"
                 >
                   <Field data-invalid={Boolean(errors[`lines.${index}.productId`])}>
                     <FieldLabel>Product</FieldLabel>
@@ -425,15 +471,46 @@ export function PurchaseOrderCreatePage() {
                       <FieldError>{errors[`lines.${index}.productId`]}</FieldError>
                     ) : null}
                   </Field>
+                  <Field data-invalid={Boolean(errors[`lines.${index}.accountId`])}>
+                    <FieldLabel>Account</FieldLabel>
+                    <Select
+                      value={line.accountId || 'none'}
+                      onValueChange={(value) =>
+                        updateLine(index, { accountId: value === 'none' ? '' : value })
+                      }
+                      disabled={
+                        createMutation.isPending || accountsQuery.isPending || accountsQuery.isError
+                      }
+                    >
+                      <SelectTrigger
+                        aria-label={`Account for line ${index + 1}`}
+                        aria-invalid={Boolean(errors[`lines.${index}.accountId`])}
+                      >
+                        <SelectValue placeholder="Use product/vendor default" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Use product/vendor default</SelectItem>
+                        {accountOptions.map((account) => (
+                          <SelectItem key={account.id} value={account.id}>
+                            {account.code} · {account.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {errors[`lines.${index}.accountId`] ? (
+                      <FieldError>{errors[`lines.${index}.accountId`]}</FieldError>
+                    ) : null}
+                  </Field>
                   <Field data-invalid={Boolean(errors[`lines.${index}.quantity`])}>
                     <FieldLabel htmlFor={`po-line-${index}-quantity`}>Quantity</FieldLabel>
                     <Input
                       id={`po-line-${index}-quantity`}
-                      type="number"
-                      min="0.000001"
-                      step="any"
+                      type="text"
+                      inputMode="decimal"
                       value={line.quantity}
-                      onChange={(event) => updateLine(index, { quantity: event.target.value })}
+                      onChange={(event) =>
+                        updateLine(index, { quantity: sanitizeDecimalInput(event.target.value) })
+                      }
                       aria-invalid={Boolean(errors[`lines.${index}.quantity`])}
                       disabled={createMutation.isPending}
                     />
@@ -445,11 +522,12 @@ export function PurchaseOrderCreatePage() {
                     <FieldLabel htmlFor={`po-line-${index}-cost`}>Unit cost</FieldLabel>
                     <Input
                       id={`po-line-${index}-cost`}
-                      type="number"
-                      min="0"
-                      step="any"
+                      type="text"
+                      inputMode="decimal"
                       value={line.unitCost}
-                      onChange={(event) => updateLine(index, { unitCost: event.target.value })}
+                      onChange={(event) =>
+                        updateLine(index, { unitCost: sanitizeDecimalInput(event.target.value) })
+                      }
                       aria-invalid={Boolean(errors[`lines.${index}.unitCost`])}
                       disabled={createMutation.isPending}
                     />

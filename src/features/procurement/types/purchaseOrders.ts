@@ -49,6 +49,7 @@ export type PurchaseOrderResponse = Readonly<{
 
 export type CreatePurchaseOrderLineRequest = Readonly<{
   productId: string;
+  accountId?: string;
   quantity: number;
   unitCost: number;
   description?: string;
