@@ -115,6 +115,18 @@ const FinanceHomePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/FinanceHomePage'),
   'FinanceHomePage',
 );
+const AccountsSettingsPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountsSettingsPage'),
+  'AccountsSettingsPage',
+);
+const AccountCreatePage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountCreatePage'),
+  'AccountCreatePage',
+);
+const AccountDetailPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountDetailPage'),
+  'AccountDetailPage',
+);
 const TaxGroupSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupSettingsPage'),
   'TaxGroupSettingsPage',
@@ -191,6 +203,29 @@ const financeHomeRoute = createRoute({
   path: '/finance',
   component: FinanceHomePage,
 });
+
+const accountsSettingsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts',
+  component: AccountsSettingsPage,
+});
+
+const accountCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts/new',
+  component: AccountCreatePage,
+});
+
+const accountDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts/$accountId',
+  component: AccountDetailRouteComponent,
+});
+
+function AccountDetailRouteComponent() {
+  const { accountId } = accountDetailRoute.useParams();
+  return <AccountDetailPage accountId={accountId} />;
+}
 
 const vendorsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -493,6 +528,9 @@ const routeTree = rootRoute.addChildren([
   protectedLayoutRoute.addChildren([
     dashboardRoute,
     financeHomeRoute,
+    accountsSettingsRoute,
+    accountCreateRoute,
+    accountDetailRoute,
     vendorsRoute,
     vendorCreateRoute,
     vendorDetailRoute,
