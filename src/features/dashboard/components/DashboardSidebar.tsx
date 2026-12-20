@@ -365,6 +365,20 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       }}
                     />
                     <DashboardNavItem
+                      label="Accounts"
+                      icon={<Wallet01Icon size={17} />}
+                      active={isRouteWithin(pathname, '/finance/accounts')}
+                      ariaCurrent={
+                        isRouteWithin(pathname, '/finance/accounts')
+                          ? getItemAriaCurrent(pathname, '/finance/accounts')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/finance/accounts' });
+                      }}
+                    />
+                    <DashboardNavItem
                       label="Tax groups"
                       icon={<Tag size={17} />}
                       active={isRouteWithin(pathname, '/finance/tax/groups')}
