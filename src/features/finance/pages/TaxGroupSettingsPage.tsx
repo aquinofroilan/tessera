@@ -236,6 +236,7 @@ export function TaxGroupSettingsPage() {
             <Button
               asChild
               variant="pill-ghost"
+              size="lg"
               className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
             >
               <Link to="/finance/tax/groups/new">

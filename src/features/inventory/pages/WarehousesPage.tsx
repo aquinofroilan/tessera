@@ -225,7 +225,7 @@ export function WarehousesPage({
           <Button
             asChild
             variant="pill-ghost"
-            size="sm"
+            size="default"
             className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
           >
             <Link to="/inventory/warehouses/new">

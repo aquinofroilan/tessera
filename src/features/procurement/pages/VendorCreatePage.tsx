@@ -17,19 +17,16 @@ export function VendorCreatePage() {
   return (
     <DashboardShell>
       <div className="w-full max-w-4xl">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-rule pb-6">
+        <header className="border-rule mb-7 flex flex-wrap items-end justify-between gap-5 border-b pb-6">
           <div>
-            <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
-              Procurement / Vendors
-            </p>
             <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
               Add a vendor
             </h1>
-            <p className="mt-2.5 text-[15px] text-ink-soft">
+            <p className="text-ink-soft mt-2.5 text-[15px]">
               Add a supplier for purchase requests and orders.
             </p>
           </div>
-          <Button asChild variant="pill-ghost" className="border border-rule">
+          <Button asChild variant="pill-ghost" className="border-rule border">
             <Link to="/procurement/vendors">Back to vendors</Link>
           </Button>
         </header>

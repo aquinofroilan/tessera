@@ -151,6 +151,22 @@ const VendorEditPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorEditPage'),
   'VendorEditPage',
 );
+const PurchaseOrdersPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrdersPage'),
+  'PurchaseOrdersPage',
+);
+const PurchaseOrderCreatePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderCreatePage'),
+  'PurchaseOrderCreatePage',
+);
+const PurchaseOrderConvertPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderConvertPage'),
+  'PurchaseOrderConvertPage',
+);
+const PurchaseOrderDetailPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderDetailPage'),
+  'PurchaseOrderDetailPage',
+);
 
 // Root route acts as the main layout wrapper
 export const rootRoute = createRootRoute({
@@ -224,6 +240,35 @@ const vendorEditRoute = createRoute({
 function VendorEditRouteComponent() {
   const { vendorId } = vendorEditRoute.useParams();
   return <VendorEditPage vendorId={vendorId} />;
+}
+
+const purchaseOrdersRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders',
+  component: PurchaseOrdersPage,
+});
+
+const purchaseOrderCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/new',
+  component: PurchaseOrderCreatePage,
+});
+
+const purchaseOrderConvertRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/convert',
+  component: PurchaseOrderConvertPage,
+});
+
+const purchaseOrderDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/$purchaseOrderId',
+  component: PurchaseOrderDetailRouteComponent,
+});
+
+function PurchaseOrderDetailRouteComponent() {
+  const { purchaseOrderId } = purchaseOrderDetailRoute.useParams();
+  return <PurchaseOrderDetailPage purchaseOrderId={purchaseOrderId} />;
 }
 
 const productCreateRoute = createRoute({
@@ -497,6 +542,10 @@ const routeTree = rootRoute.addChildren([
     vendorCreateRoute,
     vendorDetailRoute,
     vendorEditRoute,
+    purchaseOrdersRoute,
+    purchaseOrderCreateRoute,
+    purchaseOrderConvertRoute,
+    purchaseOrderDetailRoute,
     inventoryRoute,
     productsRoute,
     inventoryVariantsRoute,

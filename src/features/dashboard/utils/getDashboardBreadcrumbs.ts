@@ -11,7 +11,9 @@ type StaticBreadcrumbRoute =
   | '/inventory/warehouses'
   | '/finance'
   | '/finance/tax/groups'
-  | '/finance/tax/rates';
+  | '/finance/tax/rates'
+  | '/procurement/vendors'
+  | '/procurement/purchase-orders';
 
 type BreadcrumbTarget =
   | Readonly<{ to: StaticBreadcrumbRoute }>
@@ -85,6 +87,21 @@ const taxGroupsBreadcrumb: DashboardBreadcrumb = {
 const taxRatesBreadcrumb: DashboardBreadcrumb = {
   label: 'Tax rates',
   target: { to: '/finance/tax/rates' },
+};
+
+const procurementBreadcrumb: DashboardBreadcrumb = {
+  label: 'Procurement',
+  target: { to: '/procurement/vendors' },
+};
+
+const vendorsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Vendors',
+  target: { to: '/procurement/vendors' },
+};
+
+const purchaseOrdersBreadcrumb: DashboardBreadcrumb = {
+  label: 'Purchase orders',
+  target: { to: '/procurement/purchase-orders' },
 };
 
 function formatRouteLabel(segment: string) {
@@ -204,6 +221,63 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
 
   if (pathname === '/finance') {
     return [workspaceBreadcrumb, financeBreadcrumb, { label: 'Overview' }];
+  }
+
+  if (pathname === '/procurement/vendors') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, { label: 'Vendors' }];
+  }
+
+  if (pathname === '/procurement/vendors/new') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, vendorsBreadcrumb, { label: 'New vendor' }];
+  }
+
+  if (/^\/procurement\/vendors\/[^/]+\/edit$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      vendorsBreadcrumb,
+      { label: 'Edit vendor' },
+    ];
+  }
+
+  if (/^\/procurement\/vendors\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      vendorsBreadcrumb,
+      { label: 'Vendor details' },
+    ];
+  }
+
+  if (pathname === '/procurement/purchase-orders') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, purchaseOrdersBreadcrumb];
+  }
+
+  if (pathname === '/procurement/purchase-orders/new') {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'New purchase order' },
+    ];
+  }
+
+  if (pathname === '/procurement/purchase-orders/convert') {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Convert request' },
+    ];
+  }
+
+  if (/^\/procurement\/purchase-orders\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Purchase order details' },
+    ];
   }
 
   const variantMatch = pathname.match(/^\/inventory\/item\/([^/]+)\/variant\/[^/]+$/);

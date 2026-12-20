@@ -1,0 +1,519 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { z } from 'zod';
+import { toast } from 'sonner';
+import { Plus, Trash2 } from '@/components/ui/hugeicons';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { useProducts } from '@/src/features/inventory/api/products';
+import { useWarehouses } from '@/src/features/inventory/api/warehouses';
+import { useCreatePurchaseOrder } from '@/src/features/procurement/api/purchaseOrders';
+import { useVendors } from '@/src/features/procurement/api/vendors';
+import type { CreatePurchaseOrderLineRequest } from '@/src/features/procurement/types/purchaseOrders';
+import { toastApiError } from '@/src/lib/api-error';
+
+type PurchaseOrderFormLine = {
+  productId: string;
+  quantity: string;
+  unitCost: string;
+  description: string;
+};
+
+type PurchaseOrderFormValues = {
+  vendorId: string;
+  warehouseId: string;
+  orderDate: string;
+  expectedDate: string;
+  referenceNumber: string;
+  lines: PurchaseOrderFormLine[];
+};
+
+const dateSchema = z.string().refine((value) => z.iso.date().safeParse(value).success);
+const purchaseOrderFormSchema = z.object({
+  vendorId: z.string().uuid('Choose an active vendor.'),
+  warehouseId: z.string().uuid('Choose an active warehouse.'),
+  orderDate: dateSchema,
+  expectedDate: z.string().refine((value) => !value || z.iso.date().safeParse(value).success, {
+    message: 'Enter a valid expected date.',
+  }),
+  referenceNumber: z.string(),
+  lines: z
+    .array(
+      z.object({
+        productId: z.string().uuid('Choose a product.'),
+        quantity: z
+          .string()
+          .trim()
+          .refine((value) => Number.isFinite(Number(value)) && Number(value) > 0, {
+            message: 'Quantity must be greater than zero.',
+          }),
+        unitCost: z
+          .string()
+          .trim()
+          .min(1, 'Unit cost is required.')
+          .refine(
+            (value) => value.length > 0 && Number.isFinite(Number(value)) && Number(value) >= 0,
+            {
+              message: 'Unit cost must be zero or greater.',
+            },
+          ),
+        description: z.string(),
+      }),
+    )
+    .min(1, 'Add at least one product line.'),
+});
+
+const getToday = () => {
+  const date = new Date();
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 10);
+};
+
+const initialFormValues = (): PurchaseOrderFormValues => ({
+  vendorId: '',
+  warehouseId: '',
+  orderDate: getToday(),
+  expectedDate: '',
+  referenceNumber: '',
+  lines: [{ productId: '', quantity: '1', unitCost: '', description: '' }],
+});
+
+function reportSelectionError(
+  error: unknown,
+  isError: boolean,
+  refetch: () => unknown,
+  toastId: string,
+  label: string,
+  permission: string,
+) {
+  if (isError) {
+    toastApiError(
+      error,
+      `${label} could not be loaded. Check your connection and try again.`,
+      {
+        403: `You do not have permission to view ${label.toLowerCase()}. Ask an administrator for ${permission} access.`,
+      },
+      {
+        id: toastId,
+        action: { label: 'Retry', onClick: () => void refetch() },
+      },
+    );
+  } else {
+    toast.dismiss(toastId);
+  }
+}
+
+export function PurchaseOrderCreatePage() {
+  const navigate = useNavigate();
+  const createMutation = useCreatePurchaseOrder();
+  const vendorsQuery = useVendors();
+  const warehousesQuery = useWarehouses({ isActive: true });
+  const productsQuery = useProducts({ isActive: true });
+  const { error: vendorsError, isError: vendorsIsError, refetch: refetchVendors } = vendorsQuery;
+  const {
+    error: warehousesError,
+    isError: warehousesIsError,
+    refetch: refetchWarehouses,
+  } = warehousesQuery;
+  const {
+    error: productsError,
+    isError: productsIsError,
+    refetch: refetchProducts,
+  } = productsQuery;
+  const [values, setValues] = useState(initialFormValues);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const selectionsLoading =
+    vendorsQuery.isPending || warehousesQuery.isPending || productsQuery.isPending;
+  const selectionsUnavailable =
+    vendorsQuery.isError || warehousesQuery.isError || productsQuery.isError;
+
+  useEffect(
+    () =>
+      reportSelectionError(
+        vendorsError,
+        vendorsIsError,
+        refetchVendors,
+        'purchase-order-create-vendors',
+        'Vendors',
+        'ap:read',
+      ),
+    [refetchVendors, vendorsError, vendorsIsError],
+  );
+  useEffect(
+    () =>
+      reportSelectionError(
+        warehousesError,
+        warehousesIsError,
+        refetchWarehouses,
+        'purchase-order-create-warehouses',
+        'Warehouses',
+        'inventory:read',
+      ),
+    [refetchWarehouses, warehousesError, warehousesIsError],
+  );
+  useEffect(
+    () =>
+      reportSelectionError(
+        productsError,
+        productsIsError,
+        refetchProducts,
+        'purchase-order-create-products',
+        'Products',
+        'inventory:read',
+      ),
+    [productsError, productsIsError, refetchProducts],
+  );
+
+  const setField = <K extends keyof PurchaseOrderFormValues>(
+    key: K,
+    value: PurchaseOrderFormValues[K],
+  ) => {
+    setValues((previous) => ({ ...previous, [key]: value }));
+    setErrors({});
+  };
+
+  const updateLine = (index: number, patch: Partial<PurchaseOrderFormLine>) => {
+    setValues((previous) => ({
+      ...previous,
+      lines: previous.lines.map((line, lineIndex) =>
+        lineIndex === index ? { ...line, ...patch } : line,
+      ),
+    }));
+    setErrors({});
+  };
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const result = purchaseOrderFormSchema.safeParse(values);
+
+    if (!result.success) {
+      const nextErrors: Record<string, string> = {};
+      result.error.issues.forEach((issue) => {
+        nextErrors[issue.path.join('.')] = issue.message;
+      });
+      setErrors(nextErrors);
+      return;
+    }
+
+    if (createMutation.isPending || selectionsUnavailable) return;
+    const body = {
+      vendorId: values.vendorId,
+      warehouseId: values.warehouseId,
+      orderDate: values.orderDate,
+      expectedDate: values.expectedDate || undefined,
+      referenceNumber: values.referenceNumber.trim() || undefined,
+      lines: values.lines.map(
+        (line): CreatePurchaseOrderLineRequest => ({
+          productId: line.productId,
+          quantity: Number(line.quantity),
+          unitCost: Number(line.unitCost),
+          description: line.description.trim() || undefined,
+        }),
+      ),
+    };
+
+    createMutation.mutate(body, {
+      onSuccess: (order) => {
+        toast.success('Purchase order created', {
+          description: `${order.poNumber} is ready for review.`,
+        });
+        void navigate({
+          to: '/procurement/purchase-orders/$purchaseOrderId',
+          params: { purchaseOrderId: order.id },
+        });
+      },
+      onError: (error) =>
+        toastApiError(
+          error,
+          'The purchase order could not be created. Your entries are still available to retry.',
+          {
+            403: 'You do not have permission to create purchase orders. Ask an administrator for procurement:write access.',
+          },
+        ),
+    });
+  };
+
+  return (
+    <DashboardShell>
+      <div className="w-full max-w-5xl">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
+          <div>
+            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
+              Create purchase order
+            </h1>
+            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
+              Add an active vendor, warehouse, dates, and one or more product lines.
+            </p>
+          </div>
+          <Button asChild variant="pill-ghost" className="border border-(--rule)">
+            <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
+          </Button>
+        </header>
+
+        <form onSubmit={submit} className="grid gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order information</CardTitle>
+              <CardDescription>
+                New purchase orders are created as drafts and can be approved afterward.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup className="grid gap-5 sm:grid-cols-2">
+                <Field data-invalid={Boolean(errors.vendorId)}>
+                  <FieldLabel>
+                    Vendor <span className="text-(--accent)">*</span>
+                  </FieldLabel>
+                  <Select
+                    value={values.vendorId || undefined}
+                    onValueChange={(value) => setField('vendorId', value)}
+                    disabled={
+                      createMutation.isPending || selectionsLoading || selectionsUnavailable
+                    }
+                  >
+                    <SelectTrigger aria-label="Vendor" aria-invalid={Boolean(errors.vendorId)}>
+                      <SelectValue placeholder="Select an active vendor" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(vendorsQuery.data ?? [])
+                        .filter((vendor) => vendor.status === 'ACTIVE')
+                        .map((vendor) => (
+                          <SelectItem key={vendor.id} value={vendor.id}>
+                            {vendor.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.vendorId ? <FieldError>{errors.vendorId}</FieldError> : null}
+                </Field>
+                <Field data-invalid={Boolean(errors.warehouseId)}>
+                  <FieldLabel>
+                    Warehouse <span className="text-(--accent)">*</span>
+                  </FieldLabel>
+                  <Select
+                    value={values.warehouseId || undefined}
+                    onValueChange={(value) => setField('warehouseId', value)}
+                    disabled={
+                      createMutation.isPending || selectionsLoading || selectionsUnavailable
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Warehouse"
+                      aria-invalid={Boolean(errors.warehouseId)}
+                    >
+                      <SelectValue placeholder="Select an active warehouse" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(warehousesQuery.data ?? []).map((warehouse) => (
+                        <SelectItem key={warehouse.id} value={warehouse.id}>
+                          {warehouse.name} · {warehouse.code}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.warehouseId ? <FieldError>{errors.warehouseId}</FieldError> : null}
+                </Field>
+                <Field data-invalid={Boolean(errors.orderDate)}>
+                  <FieldLabel htmlFor="purchase-order-date">
+                    Order date <span className="text-(--accent)">*</span>
+                  </FieldLabel>
+                  <Input
+                    id="purchase-order-date"
+                    type="date"
+                    value={values.orderDate}
+                    onChange={(event) => setField('orderDate', event.target.value)}
+                    aria-invalid={Boolean(errors.orderDate)}
+                    disabled={createMutation.isPending}
+                  />
+                  {errors.orderDate ? <FieldError>{errors.orderDate}</FieldError> : null}
+                </Field>
+                <Field data-invalid={Boolean(errors.expectedDate)}>
+                  <FieldLabel htmlFor="purchase-order-expected-date">Expected date</FieldLabel>
+                  <Input
+                    id="purchase-order-expected-date"
+                    type="date"
+                    value={values.expectedDate}
+                    onChange={(event) => setField('expectedDate', event.target.value)}
+                    aria-invalid={Boolean(errors.expectedDate)}
+                    disabled={createMutation.isPending}
+                  />
+                  {errors.expectedDate ? <FieldError>{errors.expectedDate}</FieldError> : null}
+                </Field>
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor="purchase-order-reference">Reference number</FieldLabel>
+                  <Input
+                    id="purchase-order-reference"
+                    value={values.referenceNumber}
+                    onChange={(event) => setField('referenceNumber', event.target.value)}
+                    disabled={createMutation.isPending}
+                    maxLength={120}
+                  />
+                </Field>
+              </FieldGroup>
+              {selectionsUnavailable ? (
+                <p className="mt-4 text-sm text-(--accent-deep)" role="alert">
+                  Vendor, warehouse, or product data is unavailable. Retry from the notification
+                  before creating the order.
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle>Product lines</CardTitle>
+                <CardDescription>
+                  Each line requires a product, positive quantity, and unit cost.
+                </CardDescription>
+              </div>
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="border border-(--rule)"
+                onClick={() =>
+                  setField('lines', [
+                    ...values.lines,
+                    { productId: '', quantity: '1', unitCost: '', description: '' },
+                  ])
+                }
+                disabled={createMutation.isPending}
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add line
+              </Button>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              {errors.lines ? <FieldError>{errors.lines}</FieldError> : null}
+              {values.lines.map((line, index) => (
+                <div
+                  key={index}
+                  className="grid gap-3 rounded-xl border border-(--rule) p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_1fr_1fr_minmax(160px,1.5fr)_auto]"
+                >
+                  <Field data-invalid={Boolean(errors[`lines.${index}.productId`])}>
+                    <FieldLabel>Product</FieldLabel>
+                    <Select
+                      value={line.productId || undefined}
+                      onValueChange={(value) => updateLine(index, { productId: value })}
+                      disabled={
+                        createMutation.isPending || productsQuery.isPending || productsQuery.isError
+                      }
+                    >
+                      <SelectTrigger aria-label={`Product for line ${index + 1}`}>
+                        <SelectValue placeholder="Select product" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(productsQuery.data ?? []).map((product) => (
+                          <SelectItem key={product.id} value={product.id}>
+                            {product.sku} · {product.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {errors[`lines.${index}.productId`] ? (
+                      <FieldError>{errors[`lines.${index}.productId`]}</FieldError>
+                    ) : null}
+                  </Field>
+                  <Field data-invalid={Boolean(errors[`lines.${index}.quantity`])}>
+                    <FieldLabel htmlFor={`po-line-${index}-quantity`}>Quantity</FieldLabel>
+                    <Input
+                      id={`po-line-${index}-quantity`}
+                      type="number"
+                      min="0.000001"
+                      step="any"
+                      value={line.quantity}
+                      onChange={(event) => updateLine(index, { quantity: event.target.value })}
+                      aria-invalid={Boolean(errors[`lines.${index}.quantity`])}
+                      disabled={createMutation.isPending}
+                    />
+                    {errors[`lines.${index}.quantity`] ? (
+                      <FieldError>{errors[`lines.${index}.quantity`]}</FieldError>
+                    ) : null}
+                  </Field>
+                  <Field data-invalid={Boolean(errors[`lines.${index}.unitCost`])}>
+                    <FieldLabel htmlFor={`po-line-${index}-cost`}>Unit cost</FieldLabel>
+                    <Input
+                      id={`po-line-${index}-cost`}
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={line.unitCost}
+                      onChange={(event) => updateLine(index, { unitCost: event.target.value })}
+                      aria-invalid={Boolean(errors[`lines.${index}.unitCost`])}
+                      disabled={createMutation.isPending}
+                    />
+                    {errors[`lines.${index}.unitCost`] ? (
+                      <FieldError>{errors[`lines.${index}.unitCost`]}</FieldError>
+                    ) : null}
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor={`po-line-${index}-description`}>Description</FieldLabel>
+                    <Input
+                      id={`po-line-${index}-description`}
+                      value={line.description}
+                      onChange={(event) => updateLine(index, { description: event.target.value })}
+                      disabled={createMutation.isPending}
+                    />
+                  </Field>
+                  <div className="flex items-end justify-end">
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      size="icon-sm"
+                      className="text-(--accent-deep)"
+                      aria-label={`Remove line ${index + 1}`}
+                      onClick={() =>
+                        setField(
+                          'lines',
+                          values.lines.filter((_, lineIndex) => lineIndex !== index),
+                        )
+                      }
+                      disabled={createMutation.isPending || values.lines.length === 1}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              asChild
+              variant="pill-ghost"
+              className="border border-(--rule)"
+              disabled={createMutation.isPending}
+            >
+              <Link to="/procurement/purchase-orders">Cancel</Link>
+            </Button>
+            <Button
+              type="submit"
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              disabled={createMutation.isPending || selectionsLoading || selectionsUnavailable}
+            >
+              {createMutation.isPending ? (
+                <Spinner className="size-4 text-current" aria-label="Creating purchase order" />
+              ) : (
+                <Plus size={15} aria-hidden="true" />
+              )}
+              {createMutation.isPending ? 'Creating…' : 'Create draft order'}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </DashboardShell>
+  );
+}

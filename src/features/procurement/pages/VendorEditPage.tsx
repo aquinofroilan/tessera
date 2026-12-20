@@ -71,24 +71,10 @@ export function VendorEditPage({ vendorId }: VendorEditPageProps) {
               <Link to="/procurement/vendors">View vendors</Link>
             </Button>
           </div>
-        ) : !vendor.isActive ? (
-          <div className="rounded-xl border border-(--rule) bg-(--card) p-8 text-center">
-            <p className="text-sm text-(--muted)">
-              Inactive vendors cannot be updated. Reactivation is not available in the current API.
-            </p>
-            <Button asChild variant="pill-ghost" className="mt-4 border border-(--rule)">
-              <Link to="/procurement/vendors/$vendorId" params={{ vendorId: vendor.id }}>
-                View vendor
-              </Link>
-            </Button>
-          </div>
         ) : (
           <>
             <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
               <div>
-                <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-                  Procurement / Vendors
-                </p>
                 <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
                   Edit vendor
                 </h1>

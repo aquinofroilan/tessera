@@ -40,7 +40,7 @@ export function ProductDeactivateDialog({ productId, productName }: ProductDeact
       <Button
         type="button"
         variant="pill-ghost"
-        size="sm"
+        size="default"
         className="mt-5 rounded-lg text-(--accent-deep) hover:bg-(--accent-soft) sm:mt-0"
         onClick={() => {
           mutation.reset();
