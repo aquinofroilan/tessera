@@ -15,6 +15,9 @@ export type PurchaseOrderLineResponse = Readonly<{
   productId: string;
   productSku: string;
   productName: string;
+  isLotTracked: boolean;
+  isSerialized: boolean;
+  hasExpiry: boolean;
   accountId: string | null;
   costCenterId: string | null;
   quantity: number;
@@ -122,4 +125,14 @@ export type ConvertPurchaseRequestRequest = Readonly<{
     lineId: string;
     unitCost: number;
   }>;
+}>;
+
+export type ReceivePurchaseOrderRequest = Readonly<{
+  lines: {
+    lineId: string;
+    quantity: number;
+    lotNumber?: string;
+    serialNumbers?: string[];
+    expiryDate?: string;
+  }[];
 }>;

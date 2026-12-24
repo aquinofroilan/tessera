@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { ReceivePurchaseOrderDialog } from '@/src/features/procurement/components/ReceivePurchaseOrderDialog';
 import { useWarehouse } from '@/src/features/inventory/api/warehouses';
 import {
   usePurchaseOrder,
@@ -55,6 +56,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
     refetch: refetchWarehouse,
   } = warehouseQuery;
   const actionMutation = usePurchaseOrderAction();
+  const [receivingId, setReceivingId] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
 
   useEffect(() => {
@@ -94,6 +96,11 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
       toast.dismiss(toastId);
     }
   }, [purchaseOrderId, refetchWarehouse, warehouseError, warehouseIsError]);
+
+  const canReceive =
+    (order?.status === 'APPROVED' || order?.status === 'PARTIALLY_RECEIVED') &&
+    order.lines.some((line) => line.quantity > line.receivedQuantity);
+  const receiptDisabled = orderQuery.isFetching || orderQuery.isError || actionMutation.isPending;
 
   const canCancel =
     order !== undefined &&
@@ -202,6 +209,24 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                   Approve
                 </Button>
               ) : null}
+              {canReceive && (
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                  disabled={receiptDisabled}
+                  onClick={() => setReceivingId(order.id)}
+                >
+                  Receive items
+                </Button>
+              )}
+              {receivingId === order.id && (
+                <ReceivePurchaseOrderDialog
+                  order={order}
+                  disabled={!canReceive || receiptDisabled}
+                  onClose={() => setReceivingId(null)}
+                />
+              )}
               {order.status === 'RECEIVED' ? (
                 <Button
                   type="button"

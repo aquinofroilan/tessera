@@ -11,7 +11,7 @@ import type {
 } from '@/src/features/inventory/types/reports';
 
 const REPORTS_ENDPOINT = '/api/v1/inventory/reports';
-const REPORTS_QUERY_KEY = ['inventory', 'reports'] as const;
+export const REPORTS_QUERY_KEY = ['inventory', 'reports'] as const;
 
 export const getInventoryValuation = (): Promise<InventoryValuationReport> =>
   axios.get(`${REPORTS_ENDPOINT}/valuation`);
