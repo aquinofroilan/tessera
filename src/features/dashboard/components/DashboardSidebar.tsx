@@ -88,6 +88,7 @@ const getItemAriaCurrent = (pathname: string, route: string): 'page' | 'location
 const getModuleSubnavId = (label: string) => {
   if (label === 'Inventory') return 'inventory-module-subnav';
   if (label === 'Finance & Accounting') return 'finance-module-subnav';
+  if (label === 'Procurement') return 'procurement-module-subnav';
   return undefined;
 };
 
@@ -107,6 +108,7 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
     : 'TA';
   const isInventoryRoute = isRouteWithin(pathname, '/inventory');
   const isFinanceRoute = isRouteWithin(pathname, '/finance');
+  const isProcurementRoute = isRouteWithin(pathname, '/procurement');
 
   const handleLogout = () => {
     logout();
@@ -117,9 +119,8 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
     <>
       <Button
         variant="pill-ghost"
-        size="icon"
         type="button"
-        className={`fixed inset-0 z-[19] bg-(--ink)/30 transition-opacity duration-200 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        className={`fixed inset-0 z-[19] size-auto bg-(--ink)/30 p-0 transition-opacity duration-200 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
         aria-label="Close navigation"
         onClick={onClose}
       />
@@ -189,14 +190,20 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                   active={item.label === 'Overview' && pathname === '/dashboard'}
                   expanded={
                     (item.label === 'Inventory' && isInventoryRoute) ||
-                    (item.label === 'Finance & Accounting' && isFinanceRoute)
+                    (item.label === 'Finance & Accounting' && isFinanceRoute) ||
+                    (item.label === 'Procurement' && isProcurementRoute)
                   }
-                  hasSubmenu={item.label === 'Inventory' || item.label === 'Finance & Accounting'}
+                  hasSubmenu={
+                    item.label === 'Inventory' ||
+                    item.label === 'Finance & Accounting' ||
+                    item.label === 'Procurement'
+                  }
                   ariaControls={getModuleSubnavId(item.label)}
                   onClick={() => {
                     onClose();
                     if (item.label === 'Inventory') navigate({ to: '/inventory' });
                     if (item.label === 'Finance & Accounting') navigate({ to: '/finance' });
+                    if (item.label === 'Procurement') navigate({ to: '/procurement/vendors' });
                   }}
                 />
                 {item.label === 'Inventory' && isInventoryRoute ? (
@@ -357,6 +364,20 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       }}
                     />
                     <DashboardNavItem
+                      label="Accounts"
+                      icon={<Wallet01Icon size={17} />}
+                      active={isRouteWithin(pathname, '/finance/accounts')}
+                      ariaCurrent={
+                        isRouteWithin(pathname, '/finance/accounts')
+                          ? getItemAriaCurrent(pathname, '/finance/accounts')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/finance/accounts' });
+                      }}
+                    />
+                    <DashboardNavItem
                       label="Tax groups"
                       icon={<Tag size={17} />}
                       active={isRouteWithin(pathname, '/finance/tax/groups')}
@@ -382,6 +403,41 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       onClick={() => {
                         onClose();
                         navigate({ to: '/finance/tax/rates' });
+                      }}
+                    />
+                  </div>
+                ) : null}
+                {item.label === 'Procurement' && isProcurementRoute ? (
+                  <div
+                    id="procurement-module-subnav"
+                    className="border-rule ml-5 grid border-l pl-2"
+                  >
+                    <DashboardNavItem
+                      label="Vendors"
+                      icon={<UserGroupIcon size={17} />}
+                      active={isRouteWithin(pathname, '/procurement/vendors')}
+                      ariaCurrent={
+                        isRouteWithin(pathname, '/procurement/vendors')
+                          ? getItemAriaCurrent(pathname, '/procurement/vendors')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/procurement/vendors' });
+                      }}
+                    />
+                    <DashboardNavItem
+                      label="Purchase orders"
+                      icon={<ShoppingCart01Icon size={17} />}
+                      active={isRouteWithin(pathname, '/procurement/purchase-orders')}
+                      ariaCurrent={
+                        isRouteWithin(pathname, '/procurement/purchase-orders')
+                          ? getItemAriaCurrent(pathname, '/procurement/purchase-orders')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/procurement/purchase-orders' });
                       }}
                     />
                   </div>

@@ -1,0 +1,72 @@
+export type VendorStatus = 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+export type VendorPaymentMethod = 'BANK_TRANSFER' | 'CHECK' | 'CARD';
+
+export type VendorResponse = {
+  id: string;
+  name: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  paymentTermDays: number;
+  defaultExpenseAccountId: string | null;
+  organizationId: string;
+  status: VendorStatus;
+  currencyId: string | null;
+  taxId: string | null;
+  billingStreet: string | null;
+  billingCity: string | null;
+  billingCountry: string | null;
+  billingPostalCode: string | null;
+  paymentMethod: VendorPaymentMethod | null;
+  bankName: string | null;
+  bankAccountName: string | null;
+  bankAccountNumber: string | null;
+  bankIban: string | null;
+  bankSwiftBic: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type CreateVendorRequest = {
+  name: string;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  paymentTermDays?: number;
+  defaultExpenseAccountId?: string | null;
+  status?: VendorStatus;
+  currencyId?: string | null;
+  taxId?: string | null;
+  billingStreet?: string | null;
+  billingCity?: string | null;
+  billingCountry?: string | null;
+  billingPostalCode?: string | null;
+  paymentMethod?: VendorPaymentMethod | null;
+  bankName?: string | null;
+  bankAccountName?: string | null;
+  bankAccountNumber?: string | null;
+  bankIban?: string | null;
+  bankSwiftBic?: string | null;
+};
+
+export type UpdateVendorRequest = {
+  name?: string | null;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  paymentTermDays?: number | null;
+  defaultExpenseAccountId?: string | null;
+  status?: VendorStatus | null;
+  currencyId?: string | null;
+  taxId?: string | null;
+  billingStreet?: string | null;
+  billingCity?: string | null;
+  billingCountry?: string | null;
+  billingPostalCode?: string | null;
+  paymentMethod?: VendorPaymentMethod | null;
+  bankName?: string | null;
+  bankAccountName?: string | null;
+  bankAccountNumber?: string | null;
+  bankIban?: string | null;
+  bankSwiftBic?: string | null;
+};

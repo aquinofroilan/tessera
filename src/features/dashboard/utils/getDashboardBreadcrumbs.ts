@@ -10,8 +10,11 @@ type StaticBreadcrumbRoute =
   | '/inventory/settings/uoms'
   | '/inventory/warehouses'
   | '/finance'
+  | '/finance/accounts'
   | '/finance/tax/groups'
-  | '/finance/tax/rates';
+  | '/finance/tax/rates'
+  | '/procurement/vendors'
+  | '/procurement/purchase-orders';
 
 type BreadcrumbTarget =
   | Readonly<{ to: StaticBreadcrumbRoute }>
@@ -77,6 +80,11 @@ const financeBreadcrumb: DashboardBreadcrumb = {
   target: { to: '/finance' },
 };
 
+const accountsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Accounts',
+  target: { to: '/finance/accounts' },
+};
+
 const taxGroupsBreadcrumb: DashboardBreadcrumb = {
   label: 'Tax groups',
   target: { to: '/finance/tax/groups' },
@@ -85,6 +93,21 @@ const taxGroupsBreadcrumb: DashboardBreadcrumb = {
 const taxRatesBreadcrumb: DashboardBreadcrumb = {
   label: 'Tax rates',
   target: { to: '/finance/tax/rates' },
+};
+
+const procurementBreadcrumb: DashboardBreadcrumb = {
+  label: 'Procurement',
+  target: { to: '/procurement/vendors' },
+};
+
+const vendorsBreadcrumb: DashboardBreadcrumb = {
+  label: 'Vendors',
+  target: { to: '/procurement/vendors' },
+};
+
+const purchaseOrdersBreadcrumb: DashboardBreadcrumb = {
+  label: 'Purchase orders',
+  target: { to: '/procurement/purchase-orders' },
 };
 
 function formatRouteLabel(segment: string) {
@@ -204,6 +227,89 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
 
   if (pathname === '/finance') {
     return [workspaceBreadcrumb, financeBreadcrumb, { label: 'Overview' }];
+  }
+
+  if (pathname === '/procurement/vendors') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, { label: 'Vendors' }];
+  }
+
+  if (pathname === '/procurement/vendors/new') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, vendorsBreadcrumb, { label: 'New vendor' }];
+  }
+
+  if (/^\/procurement\/vendors\/[^/]+\/edit$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      vendorsBreadcrumb,
+      { label: 'Edit vendor' },
+    ];
+  }
+
+  if (/^\/procurement\/vendors\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      vendorsBreadcrumb,
+      { label: 'Vendor details' },
+    ];
+  }
+
+  if (pathname === '/procurement/purchase-orders') {
+    return [workspaceBreadcrumb, procurementBreadcrumb, purchaseOrdersBreadcrumb];
+  }
+
+  if (pathname === '/procurement/purchase-orders/new') {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'New purchase order' },
+    ];
+  }
+
+  if (pathname === '/procurement/purchase-orders/convert') {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Convert request' },
+    ];
+  }
+
+  if (/^\/procurement\/purchase-orders\/[^/]+\/edit$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Edit purchase order' },
+    ];
+  }
+
+  if (/^\/procurement\/purchase-orders\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Purchase order details' },
+    ];
+  }
+
+  if (pathname === '/finance/accounts') {
+    return [workspaceBreadcrumb, financeBreadcrumb, { label: 'Accounts' }];
+  }
+
+  if (pathname === '/finance/accounts/new') {
+    return [workspaceBreadcrumb, financeBreadcrumb, accountsBreadcrumb, { label: 'New account' }];
+  }
+
+  if (/^\/finance\/accounts\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      financeBreadcrumb,
+      accountsBreadcrumb,
+      { label: 'Account details' },
+    ];
   }
 
   const variantMatch = pathname.match(/^\/inventory\/item\/([^/]+)\/variant\/[^/]+$/);

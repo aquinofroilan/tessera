@@ -168,13 +168,23 @@ export function FinanceHomePage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Finance
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Review the tax groups and rates configured for this organization.
-          </p>
+        <header className="mb-7 flex items-end justify-between gap-5 border-b border-(--rule) pb-6 max-sm:block">
+          <div>
+            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
+              Finance
+            </h1>
+            <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
+              Manage the chart of accounts, tax groups, and rates configured for this organization.
+            </p>
+          </div>
+          <Button
+            asChild
+            variant="pill-ghost"
+            size="sm"
+            className="mt-4 shrink-0 border border-(--rule) sm:mt-0"
+          >
+            <Link to="/finance/accounts">Chart of accounts</Link>
+          </Button>
         </header>
 
         <section aria-labelledby="finance-tax-groups-heading" className="mb-6 min-w-0">

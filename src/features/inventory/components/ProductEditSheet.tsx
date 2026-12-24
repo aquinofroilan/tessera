@@ -167,7 +167,7 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
       <Button
         type="button"
         variant="pill-ghost"
-        size="sm"
+        size="default"
         className="mt-5 rounded-lg bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
         onClick={openEditor}
       >

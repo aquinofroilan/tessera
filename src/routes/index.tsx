@@ -115,6 +115,18 @@ const FinanceHomePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/FinanceHomePage'),
   'FinanceHomePage',
 );
+const AccountsSettingsPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountsSettingsPage'),
+  'AccountsSettingsPage',
+);
+const AccountCreatePage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountCreatePage'),
+  'AccountCreatePage',
+);
+const AccountDetailPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/AccountDetailPage'),
+  'AccountDetailPage',
+);
 const TaxGroupSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupSettingsPage'),
   'TaxGroupSettingsPage',
@@ -134,6 +146,42 @@ const TaxRatesSettingsPage = lazyRouteComponent(
 const TaxRateCreatePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxRateCreatePage'),
   'TaxRateCreatePage',
+);
+const VendorsPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorsPage'),
+  'VendorsPage',
+);
+const VendorCreatePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorCreatePage'),
+  'VendorCreatePage',
+);
+const VendorDetailPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorDetailPage'),
+  'VendorDetailPage',
+);
+const VendorEditPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorEditPage'),
+  'VendorEditPage',
+);
+const PurchaseOrdersPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrdersPage'),
+  'PurchaseOrdersPage',
+);
+const PurchaseOrderCreatePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderCreatePage'),
+  'PurchaseOrderCreatePage',
+);
+const PurchaseOrderConvertPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderConvertPage'),
+  'PurchaseOrderConvertPage',
+);
+const PurchaseOrderDetailPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderDetailPage'),
+  'PurchaseOrderDetailPage',
+);
+const PurchaseOrderEditPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderEditPage'),
+  'PurchaseOrderEditPage',
 );
 
 // Root route acts as the main layout wrapper
@@ -175,6 +223,103 @@ const financeHomeRoute = createRoute({
   path: '/finance',
   component: FinanceHomePage,
 });
+
+const accountsSettingsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts',
+  component: AccountsSettingsPage,
+});
+
+const accountCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts/new',
+  component: AccountCreatePage,
+});
+
+const accountDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/accounts/$accountId',
+  component: AccountDetailRouteComponent,
+});
+
+function AccountDetailRouteComponent() {
+  const { accountId } = accountDetailRoute.useParams();
+  return <AccountDetailPage accountId={accountId} />;
+}
+
+const vendorsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors',
+  component: VendorsPage,
+});
+
+const vendorCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/new',
+  component: VendorCreatePage,
+});
+
+const vendorDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/$vendorId',
+  component: VendorDetailRouteComponent,
+});
+
+function VendorDetailRouteComponent() {
+  const { vendorId } = vendorDetailRoute.useParams();
+  return <VendorDetailPage vendorId={vendorId} />;
+}
+
+const vendorEditRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendors/$vendorId/edit',
+  component: VendorEditRouteComponent,
+});
+
+function VendorEditRouteComponent() {
+  const { vendorId } = vendorEditRoute.useParams();
+  return <VendorEditPage vendorId={vendorId} />;
+}
+
+const purchaseOrdersRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders',
+  component: PurchaseOrdersPage,
+});
+
+const purchaseOrderCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/new',
+  component: PurchaseOrderCreatePage,
+});
+
+const purchaseOrderConvertRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/convert',
+  component: PurchaseOrderConvertPage,
+});
+
+const purchaseOrderDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/$purchaseOrderId',
+  component: PurchaseOrderDetailRouteComponent,
+});
+
+const purchaseOrderEditRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/$purchaseOrderId/edit',
+  component: PurchaseOrderEditRouteComponent,
+});
+
+function PurchaseOrderDetailRouteComponent() {
+  const { purchaseOrderId } = purchaseOrderDetailRoute.useParams();
+  return <PurchaseOrderDetailPage purchaseOrderId={purchaseOrderId} />;
+}
+
+function PurchaseOrderEditRouteComponent() {
+  const { purchaseOrderId } = purchaseOrderEditRoute.useParams();
+  return <PurchaseOrderEditPage purchaseOrderId={purchaseOrderId} />;
+}
 
 const productCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -443,6 +588,18 @@ const routeTree = rootRoute.addChildren([
   protectedLayoutRoute.addChildren([
     dashboardRoute,
     financeHomeRoute,
+    accountsSettingsRoute,
+    accountCreateRoute,
+    accountDetailRoute,
+    vendorsRoute,
+    vendorCreateRoute,
+    vendorDetailRoute,
+    vendorEditRoute,
+    purchaseOrdersRoute,
+    purchaseOrderCreateRoute,
+    purchaseOrderConvertRoute,
+    purchaseOrderDetailRoute,
+    purchaseOrderEditRoute,
     inventoryRoute,
     productsRoute,
     inventoryVariantsRoute,

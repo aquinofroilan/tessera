@@ -194,7 +194,7 @@ export function WarehouseLocationCreateForm({
         <Button
           type="submit"
           variant="pill-ghost"
-          size="sm"
+          size="default"
           className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
           disabled={mutation.isPending}
         >
