@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useUser } from '@/src/features/auth/api/getUser';
+import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { DashboardNavItem } from './DashboardNavItem';
 
@@ -97,6 +98,11 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user, setUser, logout } = useAuthStore();
   const { data: sessionUser } = useUser();
+  const { organization, canRead } = useOrganizationSettings();
+  const workspace = organization?.name ?? 'Current workspace';
+  const visibleModules = moduleNavigation.filter(
+    (item) => item.label !== 'Organization Management' || canRead,
+  );
 
   useEffect(() => {
     if (sessionUser && localStorage.getItem('tessera_token')) setUser(sessionUser);
@@ -148,14 +154,14 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                 className="font-display grid size-7 shrink-0 place-items-center rounded-[7px] bg-(--accent) text-sm font-medium text-(--paper) italic"
                 aria-hidden="true"
               >
-                H
+                {workspace.charAt(0)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <strong className="truncate text-[13px] font-medium tracking-[-0.005em]">
-                  Hollis &amp; Dray
+                  {workspace}
                 </strong>
                 <small className="truncate font-mono text-[10px] tracking-[0.03em] text-(--muted)">
-                  Millwork · workspace
+                  {organization?.orgSlug ?? 'Workspace'}
                 </small>
               </span>
               <ArrowDown01Icon className="shrink-0 text-(--muted)" size={16} aria-hidden="true" />
@@ -168,11 +174,13 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                 className="font-display grid size-7 shrink-0 place-items-center rounded-[7px] bg-(--accent) text-sm font-medium text-(--paper) italic"
                 aria-hidden="true"
               >
-                H
+                {workspace.charAt(0)}
               </span>
               <span className="flex min-w-0 flex-col">
-                <strong className="truncate text-[13px] font-medium">Hollis &amp; Dray</strong>
-                <small className="truncate text-[11px] text-(--muted)">Millwork</small>
+                <strong className="truncate text-[13px] font-medium">{workspace}</strong>
+                <small className="truncate text-[11px] text-(--muted)">
+                  {organization?.orgSlug}
+                </small>
               </span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -183,11 +191,15 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
             <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
               Modules
             </p>
-            {moduleNavigation.map((item) => (
+            {visibleModules.map((item) => (
               <div key={item.label}>
                 <DashboardNavItem
                   {...item}
-                  active={item.label === 'Overview' && pathname === '/dashboard'}
+                  active={
+                    (item.label === 'Overview' && pathname === '/dashboard') ||
+                    (item.label === 'Organization Management' &&
+                      pathname === '/organization/settings')
+                  }
                   expanded={
                     (item.label === 'Inventory' && isInventoryRoute) ||
                     (item.label === 'Finance & Accounting' && isFinanceRoute) ||
@@ -201,6 +213,8 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                   ariaControls={getModuleSubnavId(item.label)}
                   onClick={() => {
                     onClose();
+                    if (item.label === 'Organization Management')
+                      navigate({ to: '/organization/settings' });
                     if (item.label === 'Inventory') navigate({ to: '/inventory' });
                     if (item.label === 'Finance & Accounting') navigate({ to: '/finance' });
                     if (item.label === 'Procurement') navigate({ to: '/procurement/vendors' });

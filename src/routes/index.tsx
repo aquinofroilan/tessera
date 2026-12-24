@@ -218,6 +218,15 @@ export const dashboardRoute = createRoute({
   component: DashboardPage,
 });
 
+const organizationSettingsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/settings',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationSettingsPage'),
+    'OrganizationSettingsPage',
+  ),
+});
+
 const financeHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance',
@@ -587,6 +596,7 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    organizationSettingsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountCreateRoute,

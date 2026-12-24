@@ -119,6 +119,10 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
     return [{ label: 'Workspace' }, { label: 'Overview' }];
   }
 
+  if (pathname === '/organization/settings') {
+    return [workspaceBreadcrumb, { label: 'Organization' }, { label: 'Settings' }];
+  }
+
   if (pathname === '/inventory') {
     return [workspaceBreadcrumb, inventoryBreadcrumb, { label: 'Overview' }];
   }
