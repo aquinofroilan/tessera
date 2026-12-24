@@ -7,8 +7,9 @@ const CURRENCIES_QUERY_KEY = ['finance', 'currencies'] as const;
 
 export const getCurrencies = (): Promise<CurrencyResponse[]> => axios.get(CURRENCIES_ENDPOINT);
 
-export const useCurrencies = () =>
+export const useCurrencies = (enabled = true) =>
   useQuery({
+    enabled,
     queryKey: CURRENCIES_QUERY_KEY,
     queryFn: getCurrencies,
     retry: false,
