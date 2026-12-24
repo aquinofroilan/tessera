@@ -179,6 +179,10 @@ const PurchaseOrderDetailPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/PurchaseOrderDetailPage'),
   'PurchaseOrderDetailPage',
 );
+const PurchaseOrderEditPage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/PurchaseOrderEditPage'),
+  'PurchaseOrderEditPage',
+);
 
 // Root route acts as the main layout wrapper
 export const rootRoute = createRootRoute({
@@ -301,9 +305,20 @@ const purchaseOrderDetailRoute = createRoute({
   component: PurchaseOrderDetailRouteComponent,
 });
 
+const purchaseOrderEditRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-orders/$purchaseOrderId/edit',
+  component: PurchaseOrderEditRouteComponent,
+});
+
 function PurchaseOrderDetailRouteComponent() {
   const { purchaseOrderId } = purchaseOrderDetailRoute.useParams();
   return <PurchaseOrderDetailPage purchaseOrderId={purchaseOrderId} />;
+}
+
+function PurchaseOrderEditRouteComponent() {
+  const { purchaseOrderId } = purchaseOrderEditRoute.useParams();
+  return <PurchaseOrderEditPage purchaseOrderId={purchaseOrderId} />;
 }
 
 const productCreateRoute = createRoute({
@@ -584,6 +599,7 @@ const routeTree = rootRoute.addChildren([
     purchaseOrderCreateRoute,
     purchaseOrderConvertRoute,
     purchaseOrderDetailRoute,
+    purchaseOrderEditRoute,
     inventoryRoute,
     productsRoute,
     inventoryVariantsRoute,

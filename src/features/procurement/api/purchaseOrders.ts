@@ -6,6 +6,7 @@ import type {
   PurchaseOrderResponse,
   PurchaseOrderStatus,
   PurchaseRequestResponse,
+  UpdatePurchaseOrderRequest,
 } from '@/src/features/procurement/types/purchaseOrders';
 
 const PURCHASE_ORDERS_ENDPOINT = '/api/v1/procurement/purchase-orders';
@@ -36,6 +37,12 @@ export const getPurchaseRequests = (
 export const createPurchaseOrder = (
   body: CreatePurchaseOrderRequest,
 ): Promise<PurchaseOrderResponse> => axios.post(PURCHASE_ORDERS_ENDPOINT, body);
+
+export const updatePurchaseOrder = (
+  id: string,
+  body: UpdatePurchaseOrderRequest,
+): Promise<PurchaseOrderResponse> =>
+  axios.put(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}`, body);
 
 export const convertPurchaseRequest = (
   requestId: string,
@@ -77,6 +84,19 @@ export const useCreatePurchaseOrder = () => {
   return useMutation({
     mutationFn: createPurchaseOrder,
     onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY });
+    },
+  });
+};
+
+export const useUpdatePurchaseOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdatePurchaseOrderRequest }) =>
+      updatePurchaseOrder(id, body),
+    onSuccess: async (purchaseOrder) => {
+      queryClient.setQueryData([...PURCHASE_ORDERS_QUERY_KEY, purchaseOrder.id], purchaseOrder);
       await queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY });
     },
   });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Plus, Trash2 } from '@/components/ui/hugeicons';
+import { Check, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -18,15 +18,24 @@ import { Spinner } from '@/components/ui/spinner';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useAccounts } from '@/src/features/finance/api/accounts';
 import { useProducts } from '@/src/features/inventory/api/products';
-import { useWarehouses } from '@/src/features/inventory/api/warehouses';
-import { useCreatePurchaseOrder } from '@/src/features/procurement/api/purchaseOrders';
+import { useWarehouse, useWarehouses } from '@/src/features/inventory/api/warehouses';
+import {
+  useCreatePurchaseOrder,
+  useUpdatePurchaseOrder,
+} from '@/src/features/procurement/api/purchaseOrders';
 import { useVendors } from '@/src/features/procurement/api/vendors';
-import type { CreatePurchaseOrderLineRequest } from '@/src/features/procurement/types/purchaseOrders';
+import type {
+  CreatePurchaseOrderLineRequest,
+  PurchaseOrderResponse,
+  UpdatePurchaseOrderLineRequest,
+} from '@/src/features/procurement/types/purchaseOrders';
 import { toastApiError } from '@/src/lib/api-error';
 
 type PurchaseOrderFormLine = {
+  id?: string;
   productId: string;
   accountId: string;
+  costCenterId: string;
   quantity: string;
   unitCost: string;
   description: string;
@@ -98,14 +107,41 @@ const sanitizeDecimalInput = (value: string) => {
     .replaceAll('.', '')}`;
 };
 
-const initialFormValues = (): PurchaseOrderFormValues => ({
-  vendorId: '',
-  warehouseId: '',
-  orderDate: getToday(),
-  expectedDate: '',
-  referenceNumber: '',
-  lines: [{ productId: '', accountId: '', quantity: '1', unitCost: '', description: '' }],
-});
+const initialFormValues = (purchaseOrder?: PurchaseOrderResponse): PurchaseOrderFormValues =>
+  purchaseOrder
+    ? {
+        vendorId: purchaseOrder.vendorId,
+        warehouseId: purchaseOrder.warehouseId,
+        orderDate: purchaseOrder.orderDate,
+        expectedDate: purchaseOrder.expectedDate ?? '',
+        referenceNumber: purchaseOrder.referenceNumber ?? '',
+        lines: purchaseOrder.lines.map((line) => ({
+          id: line.id,
+          productId: line.productId,
+          accountId: line.accountId ?? '',
+          costCenterId: line.costCenterId ?? '',
+          quantity: String(line.quantity),
+          unitCost: String(line.unitCost),
+          description: line.description ?? '',
+        })),
+      }
+    : {
+        vendorId: '',
+        warehouseId: '',
+        orderDate: getToday(),
+        expectedDate: '',
+        referenceNumber: '',
+        lines: [
+          {
+            productId: '',
+            accountId: '',
+            costCenterId: '',
+            quantity: '1',
+            unitCost: '',
+            description: '',
+          },
+        ],
+      };
 
 function reportSelectionError(
   error: unknown,
@@ -132,12 +168,18 @@ function reportSelectionError(
   }
 }
 
-export function PurchaseOrderCreatePage() {
+type PurchaseOrderCreatePageProps = Readonly<{
+  purchaseOrder?: PurchaseOrderResponse;
+}>;
+
+export function PurchaseOrderCreatePage({ purchaseOrder }: PurchaseOrderCreatePageProps) {
   const navigate = useNavigate();
   const createMutation = useCreatePurchaseOrder();
+  const updateMutation = useUpdatePurchaseOrder();
   const accountsQuery = useAccounts();
   const vendorsQuery = useVendors();
   const warehousesQuery = useWarehouses({ isActive: true });
+  const selectedWarehouseQuery = useWarehouse(purchaseOrder?.warehouseId ?? '');
   const productsQuery = useProducts({ isActive: true });
   const { error: vendorsError, isError: vendorsIsError, refetch: refetchVendors } = vendorsQuery;
   const {
@@ -155,11 +197,24 @@ export function PurchaseOrderCreatePage() {
     isError: accountsIsError,
     refetch: refetchAccounts,
   } = accountsQuery;
-  const accountOptions = (accountsQuery.data ?? []).filter(
-    (account) => account.isActive && (account.type === 'ASSET' || account.type === 'EXPENSE'),
+  const existingAccountIds = new Set(
+    purchaseOrder?.lines.map((line) => line.accountId).filter((id): id is string => id !== null),
   );
-  const [values, setValues] = useState(initialFormValues);
+  const accountOptions = (accountsQuery.data ?? []).filter(
+    (account) =>
+      (account.isActive && (account.type === 'ASSET' || account.type === 'EXPENSE')) ||
+      existingAccountIds.has(account.id),
+  );
+  const warehouseOptions = [
+    ...(warehousesQuery.data ?? []),
+    ...(selectedWarehouseQuery.data &&
+    !warehousesQuery.data?.some((warehouse) => warehouse.id === selectedWarehouseQuery.data.id)
+      ? [selectedWarehouseQuery.data]
+      : []),
+  ];
+  const [values, setValues] = useState(() => initialFormValues(purchaseOrder));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const isPending = createMutation.isPending || updateMutation.isPending;
   const selectionsLoading =
     vendorsQuery.isPending || warehousesQuery.isPending || productsQuery.isPending;
   const selectionsUnavailable =
@@ -245,43 +300,74 @@ export function PurchaseOrderCreatePage() {
       return;
     }
 
-    if (createMutation.isPending || selectionsUnavailable) return;
-    const body = {
+    if (isPending || selectionsUnavailable) return;
+    const header = {
       vendorId: values.vendorId,
       warehouseId: values.warehouseId,
       orderDate: values.orderDate,
       expectedDate: values.expectedDate || undefined,
       referenceNumber: values.referenceNumber.trim() || undefined,
-      lines: values.lines.map(
-        (line): CreatePurchaseOrderLineRequest => ({
-          productId: line.productId,
-          accountId: line.accountId || undefined,
-          quantity: Number(line.quantity),
-          unitCost: Number(line.unitCost),
-          description: line.description.trim() || undefined,
-        }),
-      ),
     };
 
-    createMutation.mutate(body, {
-      onSuccess: (order) => {
-        toast.success('Purchase order created', {
-          description: `${order.poNumber} is ready for review.`,
-        });
-        void navigate({
-          to: '/procurement/purchase-orders/$purchaseOrderId',
-          params: { purchaseOrderId: order.id },
-        });
-      },
-      onError: (error) =>
-        toastApiError(
-          error,
-          'The purchase order could not be created. Your entries are still available to retry.',
-          {
-            403: 'You do not have permission to create purchase orders. Ask an administrator for procurement:write access.',
+    const onSuccess = (order: PurchaseOrderResponse) => {
+      toast.success(purchaseOrder ? 'Purchase order updated' : 'Purchase order created', {
+        description: purchaseOrder
+          ? `${order.poNumber} changes have been saved.`
+          : `${order.poNumber} is ready for review.`,
+      });
+      void navigate({
+        to: '/procurement/purchase-orders/$purchaseOrderId',
+        params: { purchaseOrderId: order.id },
+      });
+    };
+    const onError = (error: unknown) =>
+      toastApiError(
+        error,
+        `The purchase order could not be ${purchaseOrder ? 'updated' : 'created'}. Your entries are still available to retry.`,
+        {
+          403: `You do not have permission to ${purchaseOrder ? 'update' : 'create'} purchase orders. Ask an administrator for procurement:write access.`,
+        },
+      );
+
+    if (purchaseOrder) {
+      updateMutation.mutate(
+        {
+          id: purchaseOrder.id,
+          body: {
+            ...header,
+            currencyCode: purchaseOrder.currencyCode,
+            lines: values.lines.map(
+              (line): UpdatePurchaseOrderLineRequest => ({
+                id: line.id,
+                productId: line.productId,
+                accountId: line.accountId || undefined,
+                costCenterId: line.costCenterId || undefined,
+                quantity: Number(line.quantity),
+                unitCost: Number(line.unitCost),
+                description: line.description.trim() || undefined,
+              }),
+            ),
           },
-        ),
-    });
+        },
+        { onSuccess, onError },
+      );
+    } else {
+      createMutation.mutate(
+        {
+          ...header,
+          lines: values.lines.map(
+            (line): CreatePurchaseOrderLineRequest => ({
+              productId: line.productId,
+              accountId: line.accountId || undefined,
+              quantity: Number(line.quantity),
+              unitCost: Number(line.unitCost),
+              description: line.description.trim() || undefined,
+            }),
+          ),
+        },
+        { onSuccess, onError },
+      );
+    }
   };
 
   return (
@@ -290,14 +376,25 @@ export function PurchaseOrderCreatePage() {
         <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
           <div>
             <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Create purchase order
+              {purchaseOrder ? 'Edit purchase order' : 'Create purchase order'}
             </h1>
             <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Add an active vendor, warehouse, dates, and one or more product lines.
+              {purchaseOrder
+                ? `Update the details and lines on draft ${purchaseOrder.poNumber}.`
+                : 'Add an active vendor, warehouse, dates, and one or more product lines.'}
             </p>
           </div>
           <Button asChild variant="pill-ghost" className="border border-(--rule)">
-            <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
+            {purchaseOrder ? (
+              <Link
+                to="/procurement/purchase-orders/$purchaseOrderId"
+                params={{ purchaseOrderId: purchaseOrder.id }}
+              >
+                Back to purchase order
+              </Link>
+            ) : (
+              <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
+            )}
           </Button>
         </header>
 
@@ -306,7 +403,9 @@ export function PurchaseOrderCreatePage() {
             <CardHeader>
               <CardTitle>Order information</CardTitle>
               <CardDescription>
-                New purchase orders are created as drafts and can be approved afterward.
+                {purchaseOrder
+                  ? 'Changes can only be saved while this purchase order is a draft.'
+                  : 'New purchase orders are created as drafts and can be approved afterward.'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -318,19 +417,25 @@ export function PurchaseOrderCreatePage() {
                   <Select
                     value={values.vendorId || undefined}
                     onValueChange={(value) => setField('vendorId', value)}
-                    disabled={
-                      createMutation.isPending || selectionsLoading || selectionsUnavailable
-                    }
+                    disabled={isPending || selectionsLoading || selectionsUnavailable}
                   >
                     <SelectTrigger aria-label="Vendor" aria-invalid={Boolean(errors.vendorId)}>
                       <SelectValue placeholder="Select an active vendor" />
                     </SelectTrigger>
                     <SelectContent>
                       {(vendorsQuery.data ?? [])
-                        .filter((vendor) => vendor.status === 'ACTIVE')
+                        .filter(
+                          (vendor) =>
+                            vendor.status === 'ACTIVE' || vendor.id === purchaseOrder?.vendorId,
+                        )
                         .map((vendor) => (
-                          <SelectItem key={vendor.id} value={vendor.id}>
+                          <SelectItem
+                            key={vendor.id}
+                            value={vendor.id}
+                            disabled={vendor.status !== 'ACTIVE'}
+                          >
                             {vendor.name}
+                            {vendor.status !== 'ACTIVE' ? ' (inactive)' : ''}
                           </SelectItem>
                         ))}
                     </SelectContent>
@@ -344,9 +449,7 @@ export function PurchaseOrderCreatePage() {
                   <Select
                     value={values.warehouseId || undefined}
                     onValueChange={(value) => setField('warehouseId', value)}
-                    disabled={
-                      createMutation.isPending || selectionsLoading || selectionsUnavailable
-                    }
+                    disabled={isPending || selectionsLoading || selectionsUnavailable}
                   >
                     <SelectTrigger
                       aria-label="Warehouse"
@@ -355,9 +458,14 @@ export function PurchaseOrderCreatePage() {
                       <SelectValue placeholder="Select an active warehouse" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(warehousesQuery.data ?? []).map((warehouse) => (
-                        <SelectItem key={warehouse.id} value={warehouse.id}>
+                      {warehouseOptions.map((warehouse) => (
+                        <SelectItem
+                          key={warehouse.id}
+                          value={warehouse.id}
+                          disabled={!warehouse.isActive}
+                        >
                           {warehouse.name} · {warehouse.code}
+                          {!warehouse.isActive ? ' (inactive)' : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -374,7 +482,7 @@ export function PurchaseOrderCreatePage() {
                     value={values.orderDate}
                     onChange={(event) => setField('orderDate', event.target.value)}
                     aria-invalid={Boolean(errors.orderDate)}
-                    disabled={createMutation.isPending}
+                    disabled={isPending}
                   />
                   {errors.orderDate ? <FieldError>{errors.orderDate}</FieldError> : null}
                 </Field>
@@ -386,7 +494,7 @@ export function PurchaseOrderCreatePage() {
                     value={values.expectedDate}
                     onChange={(event) => setField('expectedDate', event.target.value)}
                     aria-invalid={Boolean(errors.expectedDate)}
-                    disabled={createMutation.isPending}
+                    disabled={isPending}
                   />
                   {errors.expectedDate ? <FieldError>{errors.expectedDate}</FieldError> : null}
                 </Field>
@@ -396,7 +504,7 @@ export function PurchaseOrderCreatePage() {
                     id="purchase-order-reference"
                     value={values.referenceNumber}
                     onChange={(event) => setField('referenceNumber', event.target.value)}
-                    disabled={createMutation.isPending}
+                    disabled={isPending}
                     maxLength={120}
                   />
                 </Field>
@@ -428,13 +536,14 @@ export function PurchaseOrderCreatePage() {
                     {
                       productId: '',
                       accountId: '',
+                      costCenterId: '',
                       quantity: '1',
                       unitCost: '',
                       description: '',
                     },
                   ])
                 }
-                disabled={createMutation.isPending}
+                disabled={isPending}
               >
                 <Plus size={15} aria-hidden="true" />
                 Add line
@@ -452,9 +561,7 @@ export function PurchaseOrderCreatePage() {
                     <Select
                       value={line.productId || undefined}
                       onValueChange={(value) => updateLine(index, { productId: value })}
-                      disabled={
-                        createMutation.isPending || productsQuery.isPending || productsQuery.isError
-                      }
+                      disabled={isPending || productsQuery.isPending || productsQuery.isError}
                     >
                       <SelectTrigger aria-label={`Product for line ${index + 1}`}>
                         <SelectValue placeholder="Select product" />
@@ -465,6 +572,23 @@ export function PurchaseOrderCreatePage() {
                             {product.sku} · {product.name}
                           </SelectItem>
                         ))}
+                        {purchaseOrder?.lines
+                          .filter(
+                            (purchaseLine) =>
+                              purchaseLine.id === line.id &&
+                              !productsQuery.data?.some(
+                                (product) => product.id === purchaseLine.productId,
+                              ),
+                          )
+                          .map((purchaseLine) => (
+                            <SelectItem
+                              key={purchaseLine.productId}
+                              value={purchaseLine.productId}
+                              disabled
+                            >
+                              {purchaseLine.productSku} · {purchaseLine.productName} (inactive)
+                            </SelectItem>
+                          ))}
                       </SelectContent>
                     </Select>
                     {errors[`lines.${index}.productId`] ? (
@@ -478,9 +602,7 @@ export function PurchaseOrderCreatePage() {
                       onValueChange={(value) =>
                         updateLine(index, { accountId: value === 'none' ? '' : value })
                       }
-                      disabled={
-                        createMutation.isPending || accountsQuery.isPending || accountsQuery.isError
-                      }
+                      disabled={isPending || accountsQuery.isPending || accountsQuery.isError}
                     >
                       <SelectTrigger
                         aria-label={`Account for line ${index + 1}`}
@@ -491,8 +613,19 @@ export function PurchaseOrderCreatePage() {
                       <SelectContent>
                         <SelectItem value="none">Use product/vendor default</SelectItem>
                         {accountOptions.map((account) => (
-                          <SelectItem key={account.id} value={account.id}>
+                          <SelectItem
+                            key={account.id}
+                            value={account.id}
+                            disabled={
+                              !account.isActive ||
+                              (account.type !== 'ASSET' && account.type !== 'EXPENSE')
+                            }
+                          >
                             {account.code} · {account.name}
+                            {!account.isActive ||
+                            (account.type !== 'ASSET' && account.type !== 'EXPENSE')
+                              ? ' (inactive or unavailable)'
+                              : ''}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -512,7 +645,7 @@ export function PurchaseOrderCreatePage() {
                         updateLine(index, { quantity: sanitizeDecimalInput(event.target.value) })
                       }
                       aria-invalid={Boolean(errors[`lines.${index}.quantity`])}
-                      disabled={createMutation.isPending}
+                      disabled={isPending}
                     />
                     {errors[`lines.${index}.quantity`] ? (
                       <FieldError>{errors[`lines.${index}.quantity`]}</FieldError>
@@ -529,7 +662,7 @@ export function PurchaseOrderCreatePage() {
                         updateLine(index, { unitCost: sanitizeDecimalInput(event.target.value) })
                       }
                       aria-invalid={Boolean(errors[`lines.${index}.unitCost`])}
-                      disabled={createMutation.isPending}
+                      disabled={isPending}
                     />
                     {errors[`lines.${index}.unitCost`] ? (
                       <FieldError>{errors[`lines.${index}.unitCost`]}</FieldError>
@@ -541,7 +674,7 @@ export function PurchaseOrderCreatePage() {
                       id={`po-line-${index}-description`}
                       value={line.description}
                       onChange={(event) => updateLine(index, { description: event.target.value })}
-                      disabled={createMutation.isPending}
+                      disabled={isPending}
                     />
                   </Field>
                   <div className="flex items-end justify-end">
@@ -557,7 +690,7 @@ export function PurchaseOrderCreatePage() {
                           values.lines.filter((_, lineIndex) => lineIndex !== index),
                         )
                       }
-                      disabled={createMutation.isPending || values.lines.length === 1}
+                      disabled={isPending || values.lines.length === 1}
                     >
                       <Trash2 size={16} aria-hidden="true" />
                     </Button>
@@ -572,22 +705,42 @@ export function PurchaseOrderCreatePage() {
               asChild
               variant="pill-ghost"
               className="border border-(--rule)"
-              disabled={createMutation.isPending}
+              disabled={isPending}
             >
-              <Link to="/procurement/purchase-orders">Cancel</Link>
+              {purchaseOrder ? (
+                <Link
+                  to="/procurement/purchase-orders/$purchaseOrderId"
+                  params={{ purchaseOrderId: purchaseOrder.id }}
+                >
+                  Cancel
+                </Link>
+              ) : (
+                <Link to="/procurement/purchase-orders">Cancel</Link>
+              )}
             </Button>
             <Button
               type="submit"
               variant="pill-ghost"
               className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-              disabled={createMutation.isPending || selectionsLoading || selectionsUnavailable}
+              disabled={isPending || selectionsLoading || selectionsUnavailable}
             >
-              {createMutation.isPending ? (
-                <Spinner className="size-4 text-current" aria-label="Creating purchase order" />
+              {isPending ? (
+                <Spinner
+                  className="size-4 text-current"
+                  aria-label={purchaseOrder ? 'Saving purchase order' : 'Creating purchase order'}
+                />
+              ) : purchaseOrder ? (
+                <Check size={15} aria-hidden="true" />
               ) : (
                 <Plus size={15} aria-hidden="true" />
               )}
-              {createMutation.isPending ? 'Creating…' : 'Create draft order'}
+              {isPending
+                ? purchaseOrder
+                  ? 'Saving…'
+                  : 'Creating…'
+                : purchaseOrder
+                  ? 'Save changes'
+                  : 'Create draft order'}
             </Button>
           </div>
         </form>

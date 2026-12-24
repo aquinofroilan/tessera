@@ -277,6 +277,15 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
     ];
   }
 
+  if (/^\/procurement\/purchase-orders\/[^/]+\/edit$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      procurementBreadcrumb,
+      purchaseOrdersBreadcrumb,
+      { label: 'Edit purchase order' },
+    ];
+  }
+
   if (/^\/procurement\/purchase-orders\/[^/]+$/.test(pathname)) {
     return [
       workspaceBreadcrumb,

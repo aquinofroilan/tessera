@@ -64,6 +64,26 @@ export type CreatePurchaseOrderRequest = Readonly<{
   lines: CreatePurchaseOrderLineRequest[];
 }>;
 
+export type UpdatePurchaseOrderLineRequest = Readonly<{
+  id?: string;
+  productId: string;
+  accountId?: string;
+  costCenterId?: string;
+  quantity: number;
+  unitCost: number;
+  description?: string;
+}>;
+
+export type UpdatePurchaseOrderRequest = Readonly<{
+  vendorId: string;
+  warehouseId: string;
+  orderDate: string;
+  expectedDate?: string;
+  referenceNumber?: string;
+  currencyCode?: string;
+  lines: UpdatePurchaseOrderLineRequest[];
+}>;
+
 export type PurchaseRequestLineResponse = Readonly<{
   id: string;
   lineNumber: number;
