@@ -254,12 +254,12 @@ export const LandingPage = () => {
             <Button
               asChild
               variant="pill-ghost"
-              size="lg"
+              size="default"
               className="text-(--ink) hover:bg-(--paper-2) max-[680px]:hidden"
             >
               <Link to="/auth/signin">Sign in</Link>
             </Button>
-            <Button asChild variant="pill-ghost" size="lg" className={buttonDark}>
+            <Button asChild variant="pill-ghost" size="default" className={buttonDark}>
               <Link to="/auth/signup">
                 Start a trial <ArrowRight size={15} />
               </Link>

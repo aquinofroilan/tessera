@@ -119,9 +119,8 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
     <>
       <Button
         variant="pill-ghost"
-        size="icon"
         type="button"
-        className={`fixed inset-0 z-[19] bg-(--ink)/30 transition-opacity duration-200 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        className={`fixed inset-0 z-[19] size-auto bg-(--ink)/30 p-0 transition-opacity duration-200 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
         aria-label="Close navigation"
         onClick={onClose}
       />
@@ -425,6 +424,20 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       onClick={() => {
                         onClose();
                         navigate({ to: '/procurement/vendors' });
+                      }}
+                    />
+                    <DashboardNavItem
+                      label="Purchase orders"
+                      icon={<ShoppingCart01Icon size={17} />}
+                      active={isRouteWithin(pathname, '/procurement/purchase-orders')}
+                      ariaCurrent={
+                        isRouteWithin(pathname, '/procurement/purchase-orders')
+                          ? getItemAriaCurrent(pathname, '/procurement/purchase-orders')
+                          : undefined
+                      }
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/procurement/purchase-orders' });
                       }}
                     />
                   </div>

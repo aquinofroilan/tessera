@@ -222,6 +222,7 @@ export function TaxRatesSettingsPage() {
             <Button
               asChild
               variant="pill-ghost"
+              size="lg"
               className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
             >
               <Link to="/finance/tax/rates/new">

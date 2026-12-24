@@ -118,7 +118,7 @@ export function ProductVariantCreateSheet({ productId }: ProductVariantCreateShe
       <Button
         type="button"
         variant="pill-ghost"
-        size="sm"
+        size="default"
         className="rounded-lg bg-(--ink) text-(--paper) hover:bg-(--accent)"
         onClick={() => {
           resetForm();

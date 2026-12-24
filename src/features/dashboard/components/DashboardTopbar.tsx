@@ -27,9 +27,9 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
     <header className="sticky top-0 z-10 flex h-[58px] shrink-0 items-center gap-2 border-b border-(--rule) bg-(--paper)/80 px-4 backdrop-blur-xl sm:gap-5 sm:px-7">
       <Button
         variant="pill-ghost"
-        size="icon"
+        size="icon-sm"
         type="button"
-        className="relative grid size-[34px] shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) lg:hidden"
+        className="relative grid shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) lg:hidden"
         aria-label="Open navigation"
         onClick={onMenuClick}
       >
@@ -67,8 +67,8 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
       <Button
         type="button"
         variant="pill-ghost"
-        size="icon"
-        className="flex size-[34px] items-center justify-center rounded-lg border border-(--rule) bg-(--paper-2) text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:w-auto sm:min-w-[280px] sm:gap-[11px] sm:px-2.5"
+        size="icon-sm"
+        className="flex items-center justify-center rounded-lg border border-(--rule) bg-(--paper-2) text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:w-auto sm:min-w-[280px] sm:gap-2 sm:px-2.5"
         aria-label="Search workspace"
       >
         <IconSearch size={16} aria-hidden="true" />
@@ -81,8 +81,8 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
       <Button
         type="button"
         variant="pill-ghost"
-        size="icon"
-        className="relative grid size-[34px] shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+        size="icon-sm"
+        className="relative grid shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
         aria-label="View notifications"
       >
         <IconBell size={18} aria-hidden="true" />

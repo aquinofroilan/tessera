@@ -228,8 +228,8 @@ export const ProductsPage = ({
                       asChild
                       type="button"
                       variant="pill-ghost"
-                      size="icon"
-                      className="size-8 rounded-lg"
+                      size="icon-sm"
+                      className="rounded-lg"
                       aria-label={`Open ${product.name} product details`}
                     >
                       <Link
@@ -302,8 +302,8 @@ export const ProductsPage = ({
           <Button
             asChild
             variant="pill-ghost"
-            size="sm"
-            className="mt-[18px] inline-flex items-center rounded-lg bg-(--ink) text-[13px] font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
+            size="default"
+            className="mt-[18px] inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
           >
             <Link to="/inventory/products/new">
               <PackagePlus size={16} aria-hidden="true" />

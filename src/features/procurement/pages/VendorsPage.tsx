@@ -14,6 +14,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { useCurrencies } from '@/src/features/finance/api/currencies';
+import type { CurrencyResponse } from '@/src/features/finance/types/currencies';
 import { useExportVendorsCsv, useVendors } from '@/src/features/procurement/api/vendors';
 import type { VendorResponse } from '@/src/features/procurement/types/vendors';
 import { toastApiError } from '@/src/lib/api-error';
@@ -22,12 +24,42 @@ function getVendorContact(vendor: VendorResponse) {
   return [vendor.contactName, vendor.contactEmail, vendor.contactPhone].filter(Boolean).join(' · ');
 }
 
+function getVendorStatusClass(status: VendorResponse['status']) {
+  if (status === 'ACTIVE') return 'bg-(--moss-soft) text-(--moss)';
+  if (status === 'BLOCKED') return 'bg-(--accent)/10 text-(--accent-deep)';
+  return 'bg-(--paper-2) text-(--muted)';
+}
+
+function getCurrencyLabel(
+  currencyId: string | null,
+  currenciesById: ReadonlyMap<string, CurrencyResponse>,
+  isPending: boolean,
+  isError: boolean,
+) {
+  if (!currencyId) return '—';
+  if (isPending) return 'Loading…';
+  if (isError) return 'Unavailable';
+
+  const currency = currenciesById.get(currencyId);
+  return currency ? `${currency.symbol} ${currency.code}` : 'Unknown currency';
+}
+
 export function VendorsPage() {
   const vendorsQuery = useVendors();
   const { error, isError, refetch } = vendorsQuery;
+  const currenciesQuery = useCurrencies();
+  const {
+    error: currenciesError,
+    isError: currenciesIsError,
+    isPending: currenciesIsPending,
+    refetch: refetchCurrencies,
+  } = currenciesQuery;
   const exportMutation = useExportVendorsCsv();
   const vendors = [...(vendorsQuery.data ?? [])].sort((first, second) =>
     first.name.localeCompare(second.name),
+  );
+  const currenciesById = new Map(
+    (currenciesQuery.data ?? []).map((currency) => [currency.id, currency]),
   );
 
   useEffect(() => {
@@ -54,6 +86,31 @@ export function VendorsPage() {
       toast.dismiss(toastId);
     }
   }, [error, isError, refetch]);
+
+  useEffect(() => {
+    const toastId = 'procurement-vendor-currencies-fetch-error';
+
+    if (currenciesIsError) {
+      toastApiError(
+        currenciesError,
+        'Currency information could not be loaded. Vendor data remains available.',
+        {
+          403: 'You do not have permission to view currencies. Ask an administrator to grant access.',
+        },
+        {
+          id: toastId,
+          action: {
+            label: 'Retry',
+            onClick: () => {
+              void refetchCurrencies();
+            },
+          },
+        },
+      );
+    } else {
+      toast.dismiss(toastId);
+    }
+  }, [currenciesError, currenciesIsError, refetchCurrencies]);
 
   const exportCsv = () => {
     exportMutation.mutate(undefined, {
@@ -113,12 +170,14 @@ export function VendorsPage() {
 
     return (
       <div className="w-full overflow-x-auto">
-        <Table className="min-w-[720px]">
+        <Table className="min-w-[920px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Vendor</TableHead>
               <TableHead>Contact</TableHead>
               <TableHead className="text-right">Payment terms</TableHead>
+              <TableHead>Currency</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Default expense account</TableHead>
             </TableRow>
           </TableHeader>
@@ -140,6 +199,21 @@ export function VendorsPage() {
                 <TableCell className="text-right whitespace-nowrap">
                   {vendor.paymentTermDays} {vendor.paymentTermDays === 1 ? 'day' : 'days'}
                 </TableCell>
+                <TableCell>
+                  {getCurrencyLabel(
+                    vendor.currencyId,
+                    currenciesById,
+                    currenciesIsPending,
+                    currenciesIsError,
+                  )}
+                </TableCell>
+                <TableCell>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${getVendorStatusClass(vendor.status)}`}
+                  >
+                    {vendor.status.toLowerCase()}
+                  </span>
+                </TableCell>
                 <TableCell className="font-mono text-xs text-(--muted)">
                   {vendor.defaultExpenseAccountId ?? '—'}
                 </TableCell>
@@ -156,9 +230,6 @@ export function VendorsPage() {
       <div className="w-full">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
           <div>
-            <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-              Procurement
-            </p>
             <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
               Vendors
             </h1>
@@ -170,6 +241,7 @@ export function VendorsPage() {
             <Button
               type="button"
               variant="pill-ghost"
+              size="default"
               className="border border-(--rule)"
               onClick={exportCsv}
               disabled={exportMutation.isPending}
@@ -182,6 +254,7 @@ export function VendorsPage() {
             <Button
               asChild
               variant="pill-ghost"
+              size="default"
               className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
             >
               <Link to="/procurement/vendors/new">
@@ -194,11 +267,11 @@ export function VendorsPage() {
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">
-            <h2 className="font-display text-lg font-[380]">Active vendors</h2>
+            <h2 className="font-display text-lg font-[380]">Vendor directory</h2>
             <p className="text-sm text-(--ink-soft)">
               {vendorsQuery.isPending
                 ? 'Loading vendors…'
-                : `${vendors.length} ${vendors.length === 1 ? 'vendor' : 'vendors'} available for procurement.`}
+                : `${vendors.length} ${vendors.length === 1 ? 'vendor' : 'vendors'} in this directory.`}
             </p>
           </CardHeader>
           <CardContent className="p-0">{renderVendors()}</CardContent>
