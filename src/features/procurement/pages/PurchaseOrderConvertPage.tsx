@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Check } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -36,9 +37,12 @@ const conversionSchema = z.object({
   orderDate: z.string().refine((value) => z.iso.date().safeParse(value).success, {
     message: 'Enter a valid order date.',
   }),
-  expectedDate: z.string().refine((value) => !value || z.iso.date().safeParse(value).success, {
-    message: 'Enter a valid expected date.',
-  }),
+  expectedDate: z
+    .string()
+    .refine(
+      (value) => !value || (z.iso.date().safeParse(value).success && value >= getToday()),
+      'Expected date must be today or later.',
+    ),
 });
 
 function reportSelectionError(
@@ -88,6 +92,7 @@ export function PurchaseOrderConvertPage() {
   const [warehouseId, setWarehouseId] = useState('');
   const [orderDate, setOrderDate] = useState(getToday());
   const [expectedDate, setExpectedDate] = useState('');
+  const todayDate = new Date(`${getToday()}T00:00:00`);
   const [lineCosts, setLineCosts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const request = useMemo(
@@ -339,31 +344,37 @@ export function PurchaseOrderConvertPage() {
                     </Field>
                     <Field data-invalid={Boolean(errors.orderDate)}>
                       <FieldLabel htmlFor="convert-order-date">Order date</FieldLabel>
-                      <Input
+                      <DatePicker
                         id="convert-order-date"
-                        type="date"
                         value={orderDate}
-                        onChange={(event) => {
-                          setOrderDate(event.target.value);
+                        onChange={(value) => {
+                          setOrderDate(value);
                           setErrors((previous) => ({ ...previous, orderDate: '' }));
                         }}
+                        invalid={Boolean(errors.orderDate)}
                         disabled={convertMutation.isPending}
                       />
                       {errors.orderDate ? <FieldError>{errors.orderDate}</FieldError> : null}
                     </Field>
                     <Field data-invalid={Boolean(errors.expectedDate)}>
                       <FieldLabel htmlFor="convert-expected-date">Expected date</FieldLabel>
-                      <Input
+                      <DatePicker
                         id="convert-expected-date"
-                        type="date"
                         value={expectedDate}
-                        onChange={(event) => {
-                          setExpectedDate(event.target.value);
+                        onChange={(value) => {
+                          setExpectedDate(value);
                           setErrors((previous) => ({ ...previous, expectedDate: '' }));
                         }}
+                        minDate={todayDate}
+                        clearable
+                        invalid={Boolean(errors.expectedDate)}
                         disabled={convertMutation.isPending}
                       />
-                      {errors.expectedDate ? <FieldError>{errors.expectedDate}</FieldError> : null}
+                      {errors.expectedDate ? (
+                        <FieldError>{errors.expectedDate}</FieldError>
+                      ) : (
+                        <p className="text-sm text-(--muted)">Choose today or a future date.</p>
+                      )}
                     </Field>
                   </FieldGroup>
 

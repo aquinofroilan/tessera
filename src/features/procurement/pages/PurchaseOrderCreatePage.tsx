@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Check, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -55,9 +56,12 @@ const purchaseOrderFormSchema = z.object({
   vendorId: z.string().uuid('Choose an active vendor.'),
   warehouseId: z.string().uuid('Choose an active warehouse.'),
   orderDate: dateSchema,
-  expectedDate: z.string().refine((value) => !value || z.iso.date().safeParse(value).success, {
-    message: 'Enter a valid expected date.',
-  }),
+  expectedDate: z
+    .string()
+    .refine(
+      (value) => !value || (z.iso.date().safeParse(value).success && value >= getToday()),
+      'Expected date must be today or later.',
+    ),
   referenceNumber: z.string(),
   lines: z
     .array(
@@ -215,6 +219,7 @@ export function PurchaseOrderCreatePage({ purchaseOrder }: PurchaseOrderCreatePa
   const [values, setValues] = useState(() => initialFormValues(purchaseOrder));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const isPending = createMutation.isPending || updateMutation.isPending;
+  const todayDate = new Date(`${getToday()}T00:00:00`);
   const selectionsLoading =
     vendorsQuery.isPending || warehousesQuery.isPending || productsQuery.isPending;
   const selectionsUnavailable =
@@ -476,27 +481,31 @@ export function PurchaseOrderCreatePage({ purchaseOrder }: PurchaseOrderCreatePa
                   <FieldLabel htmlFor="purchase-order-date">
                     Order date <span className="text-(--accent)">*</span>
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="purchase-order-date"
-                    type="date"
                     value={values.orderDate}
-                    onChange={(event) => setField('orderDate', event.target.value)}
-                    aria-invalid={Boolean(errors.orderDate)}
+                    onChange={(value) => setField('orderDate', value)}
+                    invalid={Boolean(errors.orderDate)}
                     disabled={isPending}
                   />
                   {errors.orderDate ? <FieldError>{errors.orderDate}</FieldError> : null}
                 </Field>
                 <Field data-invalid={Boolean(errors.expectedDate)}>
                   <FieldLabel htmlFor="purchase-order-expected-date">Expected date</FieldLabel>
-                  <Input
+                  <DatePicker
                     id="purchase-order-expected-date"
-                    type="date"
                     value={values.expectedDate}
-                    onChange={(event) => setField('expectedDate', event.target.value)}
-                    aria-invalid={Boolean(errors.expectedDate)}
+                    onChange={(value) => setField('expectedDate', value)}
+                    minDate={todayDate}
+                    clearable
+                    invalid={Boolean(errors.expectedDate)}
                     disabled={isPending}
                   />
-                  {errors.expectedDate ? <FieldError>{errors.expectedDate}</FieldError> : null}
+                  {errors.expectedDate ? (
+                    <FieldError>{errors.expectedDate}</FieldError>
+                  ) : (
+                    <p className="text-sm text-(--muted)">Choose today or a future date.</p>
+                  )}
                 </Field>
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor="purchase-order-reference">Reference number</FieldLabel>
