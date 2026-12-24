@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/src/lib/axios';
 import type {
   CreateStockMovementRequest,
@@ -17,6 +17,15 @@ const STOCK_KEY = ['inventory', 'stock-on-hand'] as const;
 const LOT_BALANCES_KEY = ['inventory', 'stock-lots'] as const;
 const GENEALOGY_KEY = ['inventory', 'lot-genealogy'] as const;
 const PICKING_SUGGESTIONS_KEY = ['inventory', 'picking-suggestions'] as const;
+
+export const invalidateStockQueries = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: MOVEMENTS_KEY }),
+    queryClient.invalidateQueries({ queryKey: STOCK_KEY }),
+    queryClient.invalidateQueries({ queryKey: LOT_BALANCES_KEY }),
+    queryClient.invalidateQueries({ queryKey: GENEALOGY_KEY }),
+    queryClient.invalidateQueries({ queryKey: PICKING_SUGGESTIONS_KEY }),
+  ]);
 
 export const getStockMovements = (
   params: StockMovementListParams = {},
@@ -72,11 +81,7 @@ export const useCreateStockMovement = () => {
   return useMutation({
     mutationFn: createStockMovement,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MOVEMENTS_KEY });
-      void queryClient.invalidateQueries({ queryKey: STOCK_KEY });
-      void queryClient.invalidateQueries({ queryKey: LOT_BALANCES_KEY });
-      void queryClient.invalidateQueries({ queryKey: GENEALOGY_KEY });
-      void queryClient.invalidateQueries({ queryKey: PICKING_SUGGESTIONS_KEY });
+      void invalidateStockQueries(queryClient);
     },
   });
 };
@@ -87,11 +92,7 @@ export const useReverseStockMovement = () => {
   return useMutation({
     mutationFn: reverseStockMovement,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MOVEMENTS_KEY });
-      void queryClient.invalidateQueries({ queryKey: STOCK_KEY });
-      void queryClient.invalidateQueries({ queryKey: LOT_BALANCES_KEY });
-      void queryClient.invalidateQueries({ queryKey: GENEALOGY_KEY });
-      void queryClient.invalidateQueries({ queryKey: PICKING_SUGGESTIONS_KEY });
+      void invalidateStockQueries(queryClient);
     },
   });
 };

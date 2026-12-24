@@ -1,10 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { invalidateStockQueries } from '@/src/features/inventory/api/stockMovements';
+import { REPORTS_QUERY_KEY } from '@/src/features/inventory/api/reports';
 import { axios } from '@/src/lib/axios';
 import type {
   ConvertPurchaseRequestRequest,
   CreatePurchaseOrderRequest,
   PurchaseOrderResponse,
   PurchaseOrderStatus,
+  ReceivePurchaseOrderRequest,
   PurchaseRequestResponse,
   UpdatePurchaseOrderRequest,
 } from '@/src/features/procurement/types/purchaseOrders';
@@ -55,6 +58,32 @@ export const performPurchaseOrderAction = (
   action: 'approve' | 'close' | 'cancel',
 ): Promise<PurchaseOrderResponse> =>
   axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/${action}`);
+
+export const getReceiptLot = (
+  id: string,
+  lineId: string,
+  lotNumber: string,
+): Promise<{ expiryDate?: string | null }> =>
+  axios.get(
+    `${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/lines/${encodeURIComponent(lineId)}/lot-expiry`,
+    { params: { lotNumber } },
+  );
+
+export const useReceiptLots = (id: string, lots: { lineId: string; lotNumber: string }[]) =>
+  useQueries({
+    queries: lots.map(({ lineId, lotNumber }) => ({
+      queryKey: [...PURCHASE_ORDERS_QUERY_KEY, id, 'lot-expiry', lineId, lotNumber],
+      queryFn: () => getReceiptLot(id, lineId, lotNumber),
+      enabled: Boolean(lotNumber),
+      retry: false,
+    })),
+  });
+
+export const receivePurchaseOrder = (
+  id: string,
+  body: ReceivePurchaseOrderRequest,
+): Promise<PurchaseOrderResponse> =>
+  axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/receive`, body);
 
 export const usePurchaseOrders = (params: PurchaseOrderListParams = {}) =>
   useQuery({
@@ -126,6 +155,24 @@ export const usePurchaseOrderAction = () => {
     onSuccess: async (purchaseOrder) => {
       queryClient.setQueryData([...PURCHASE_ORDERS_QUERY_KEY, purchaseOrder.id], purchaseOrder);
       await queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY });
+    },
+  });
+};
+
+export const useReceivePurchaseOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: ReceivePurchaseOrderRequest }) =>
+      receivePurchaseOrder(id, body),
+    retry: false,
+    onSuccess: async (order) => {
+      queryClient.setQueryData([...PURCHASE_ORDERS_QUERY_KEY, order.id], order);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY }),
+        invalidateStockQueries(queryClient),
+        queryClient.invalidateQueries({ queryKey: REPORTS_QUERY_KEY }),
+      ]);
     },
   });
 };
