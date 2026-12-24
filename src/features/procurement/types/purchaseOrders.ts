@@ -40,6 +40,7 @@ export type PurchaseOrderResponse = Readonly<{
   referenceNumber: string | null;
   organizationId: string;
   status: PurchaseOrderStatus;
+  billingStatus?: 'UNBILLED' | 'PARTIALLY_BILLED' | 'FULLY_BILLED';
   lines: PurchaseOrderLineResponse[];
   totalAmount: number;
   createdBy: string;

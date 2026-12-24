@@ -100,16 +100,35 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
   const canReceive =
     (order?.status === 'APPROVED' || order?.status === 'PARTIALLY_RECEIVED') &&
     order.lines.some((line) => line.quantity > line.receivedQuantity);
-  const receiptDisabled = orderQuery.isFetching || orderQuery.isError || actionMutation.isPending;
+  const actionsPending = orderQuery.isFetching || orderQuery.isError || actionMutation.isPending;
+  const allBilled =
+    order &&
+    order.lines.length > 0 &&
+    order.lines.every((line) => line.billedQuantity === line.quantity);
+  // Older PO responses have only the per-line quantities.
+  const billingStatus =
+    order?.billingStatus ??
+    (allBilled
+      ? 'FULLY_BILLED'
+      : order?.lines.some((line) => line.billedQuantity > 0)
+        ? 'PARTIALLY_BILLED'
+        : 'UNBILLED');
+  const canClose =
+    order?.status === 'RECEIVED' &&
+    billingStatus === 'FULLY_BILLED' &&
+    allBilled &&
+    order.lines.every((line) => line.receivedQuantity === line.quantity);
 
   const canCancel =
-    order !== undefined &&
-    order.status !== 'CANCELLED' &&
-    order.status !== 'CLOSED' &&
-    order.lines.every((line) => line.billedQuantity <= 0);
+    (order?.status === 'DRAFT' || order?.status === 'APPROVED') &&
+    !order.receivedAt &&
+    order.lines.every((line) => line.receivedQuantity === 0 && line.billedQuantity === 0);
+  const cancelDisabled = !canCancel || actionsPending;
+  const closeDisabled = !canClose || actionsPending;
 
   const runAction = (action: 'approve' | ConfirmAction) => {
-    if (!order) return;
+    if (!order || (action === 'cancel' && cancelDisabled) || (action === 'close' && closeDisabled))
+      return;
     actionMutation.mutate(
       { id: order.id, action },
       {
@@ -126,17 +145,24 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
           );
           setConfirmAction(null);
         },
-        onError: (error) =>
+        onError: (error) => {
+          if (action !== 'approve') {
+            setConfirmAction(null);
+            void refetchOrder();
+          }
           toastApiError(
             error,
-            `The purchase order could not be ${action === 'approve' ? 'approved' : `${action}d`}. You can retry without losing this order.`,
+            action === 'approve'
+              ? 'The purchase order could not be approved. You can retry without losing this order.'
+              : `Could not confirm ${action === 'cancel' ? 'cancellation' : 'closure'}. Check the latest order status before retrying.`,
             {
               403:
                 action === 'approve'
                   ? 'You do not have permission to approve purchase orders. Ask an administrator for procurement:approve access.'
                   : 'You do not have permission to change purchase orders. Ask an administrator for procurement:write access.',
             },
-          ),
+          );
+        },
       },
     );
   };
@@ -214,7 +240,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                   type="button"
                   variant="pill-ghost"
                   className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  disabled={receiptDisabled}
+                  disabled={actionsPending}
                   onClick={() => setReceivingId(order.id)}
                 >
                   Receive items
@@ -223,17 +249,17 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
               {receivingId === order.id && (
                 <ReceivePurchaseOrderDialog
                   order={order}
-                  disabled={!canReceive || receiptDisabled}
+                  disabled={!canReceive || actionsPending}
                   onClose={() => setReceivingId(null)}
                 />
               )}
-              {order.status === 'RECEIVED' ? (
+              {canClose ? (
                 <Button
                   type="button"
                   variant="pill-ghost"
                   className="border border-(--rule)"
                   onClick={() => setConfirmAction('close')}
-                  disabled={actionMutation.isPending}
+                  disabled={closeDisabled}
                 >
                   <Check size={15} aria-hidden="true" />
                   Close order
@@ -245,7 +271,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                   variant="pill-ghost"
                   className="border border-(--rule) text-(--accent-deep)"
                   onClick={() => setConfirmAction('cancel')}
-                  disabled={actionMutation.isPending}
+                  disabled={cancelDisabled}
                 >
                   <X size={15} aria-hidden="true" />
                   Cancel order
@@ -331,6 +357,21 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
               <CardContent>
                 <dl>
                   <DetailItem label="Vendor">{order.vendorName}</DetailItem>
+                  <DetailItem label="Billing">
+                    {
+                      {
+                        UNBILLED: 'Unbilled',
+                        PARTIALLY_BILLED: 'Partially billed',
+                        FULLY_BILLED: 'Fully billed',
+                      }[billingStatus]
+                    }
+                    {order.status === 'RECEIVED' && !canClose && (
+                      <p className="mt-1 text-xs text-(--muted)">
+                        Every line must be fully received and billed before you can close this
+                        order.
+                      </p>
+                    )}
+                  </DetailItem>
                   <DetailItem label="Warehouse">
                     {warehouseQuery.data?.name ?? order.warehouseId}
                     {warehouseQuery.data?.code ? (
@@ -364,8 +405,14 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                 </DialogTitle>
                 <DialogDescription>
                   {confirmAction === 'close'
-                    ? `${order.poNumber} will be closed. This action is available only after the order is fully received.`
-                    : `Cancel ${order.poNumber}? The API will reverse received stock if needed. Orders with billed quantities cannot be cancelled.`}
+                    ? canClose
+                      ? `All items on ${order.poNumber} have been received and billed. Closing the order prevents further billing and leaves inventory and journals unchanged.`
+                      : `${order.poNumber} is no longer eligible for closure. Check the latest order details.`
+                    : !canCancel
+                      ? `${order.poNumber} is no longer eligible for cancellation. Check the latest order details.`
+                      : order.status === 'APPROVED'
+                        ? `Cancelling ${order.poNumber} will release its outstanding commitment. This cannot be undone.`
+                        : `Cancel draft ${order.poNumber}? No journal entry will be created. This cannot be undone.`}
                 </DialogDescription>
               </div>
               <div className="flex justify-end gap-2">
@@ -389,7 +436,12 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                   onClick={() => {
                     if (confirmAction) runAction(confirmAction);
                   }}
-                  disabled={actionMutation.isPending || confirmAction === null}
+                  disabled={
+                    actionMutation.isPending ||
+                    confirmAction === null ||
+                    (confirmAction === 'cancel' && cancelDisabled) ||
+                    (confirmAction === 'close' && closeDisabled)
+                  }
                 >
                   {actionMutation.isPending ? (
                     <Spinner className="size-4 text-current" aria-label="Updating purchase order" />
