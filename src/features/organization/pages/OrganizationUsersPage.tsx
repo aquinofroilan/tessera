@@ -136,6 +136,369 @@ export function OrganizationUsersPage() {
     );
   }
 
+  function renderMemberDirectory() {
+    if (members.isPending) {
+      return (
+        <p role="status" className="flex items-center gap-2 py-8">
+          <Spinner className="size-4" />
+          Loading organization members…
+        </p>
+      );
+    }
+
+    if (members.isError) {
+      return (
+        <div role="alert" className="flex items-center gap-3 text-sm">
+          {getApiErrorMessage(members.error, 'Organization members could not be loaded.', {
+            403: 'You need user:read permission to view organization members.',
+          })}
+          <Button
+            variant="pill-ghost"
+            disabled={members.isFetching}
+            onClick={() => void members.refetch()}
+          >
+            Retry
+          </Button>
+        </div>
+      );
+    }
+
+    if (!members.data?.length) {
+      return (
+        <Card>
+          <CardHeader>
+            <CardTitle>No organization members</CardTitle>
+            <CardDescription>
+              Members will appear here after they accept an organization invitation.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="grid gap-3">
+        {members.data.map((member) => {
+          let currentRoles = member.roles;
+          if (currentRoles.length === 0) currentRoles = ['No role'];
+          const isUpdating = updateRole.isPending || updateStatus.isPending;
+          const isActive = member.status === 'ACTIVE';
+          let statusClass = 'bg-(--paper-2) text-(--muted)';
+          let statusLabel = 'Inactive';
+          let statusAction = 'Reactivate';
+          if (isActive) {
+            statusClass = 'bg-(--moss-soft) text-(--moss)';
+            statusLabel = 'Active';
+            statusAction = 'Suspend';
+          }
+
+          return (
+            <Card key={member.id}>
+              <CardContent className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {[member.firstName, member.lastName].filter(Boolean).join(' ') ||
+                      member.username}
+                  </p>
+                  <p className="text-sm break-all text-(--muted)">{member.email}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {currentRoles.map((currentRole) => (
+                      <span
+                        key={currentRole}
+                        className="rounded-full bg-(--paper-2) px-2.5 py-1 text-xs"
+                      >
+                        {currentRole}
+                      </span>
+                    ))}
+                    <span className={`rounded-full px-2.5 py-1 text-xs ${statusClass}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                  {canWriteMembers && (
+                    <Select
+                      value=""
+                      onValueChange={(nextRole) => changeMemberRole(member.id, nextRole)}
+                      disabled={isUpdating || !assignableRoles.data?.length}
+                    >
+                      <SelectTrigger className="w-[160px]">
+                        <SelectValue placeholder="Change role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(assignableRoles.data ?? []).map((option) => (
+                          <SelectItem key={option.name} value={option.name}>
+                            {option.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {canWriteMembers && (
+                    <label className="flex items-center gap-2 text-sm">
+                      <Switch
+                        checked={isActive}
+                        disabled={isUpdating}
+                        aria-label={`${statusAction} ${member.email}`}
+                        onCheckedChange={(active) => changeMemberStatus(member.id, active)}
+                      />
+                      <span>{statusLabel}</span>
+                    </label>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderPendingInvitations() {
+    if (invitations.isPending) {
+      return (
+        <p role="status" className="flex items-center gap-2 py-8">
+          <Spinner className="size-4" />
+          Loading invitations…
+        </p>
+      );
+    }
+
+    if (invitations.isError) {
+      return (
+        <div role="alert" className="flex items-center gap-3 text-sm">
+          {getApiErrorMessage(invitations.error, 'Pending invitations could not be loaded.', {
+            403: 'You need invitation:read permission to view pending invitations.',
+          })}
+          <Button
+            variant="pill-ghost"
+            disabled={invitations.isFetching}
+            onClick={() => void invitations.refetch()}
+          >
+            Retry
+          </Button>
+        </div>
+      );
+    }
+
+    if (invitations.data?.length) {
+      return (
+        <div className="grid gap-3">
+          {invitations.data.map((invitation) => (
+            <Card key={invitation.id}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-5">
+                <div className="min-w-0">
+                  <p className="font-medium break-all">{invitation.email}</p>
+                  <p className="mt-1 text-sm text-(--muted)">
+                    {invitation.role} · Invited {invitationDate(invitation.createdAt)} · Expires{' '}
+                    {invitationDate(invitation.expiresAt)}
+                  </p>
+                </div>
+                {canWriteInvitations && (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="border border-(--rule)"
+                    disabled={revoke.isPending}
+                    onClick={() => setRevokeTarget(invitation)}
+                  >
+                    Revoke
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>No pending invitations</CardTitle>
+          <CardDescription>
+            Invitations that are accepted, revoked or expired are not returned by this API.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  function renderOrganizationContent() {
+    if (!permissions.isSuccess) {
+      if (permissions.isError) {
+        return (
+          <div role="alert" className="flex items-center gap-3 text-sm">
+            {getApiErrorMessage(permissions.error, 'Access could not be checked.')}
+            <Button
+              variant="pill-ghost"
+              disabled={permissions.isFetching}
+              onClick={() => void permissions.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        );
+      }
+
+      return (
+        <p role="status" className="flex items-center gap-2">
+          <Spinner className="size-4" />
+          Checking organization access…
+        </p>
+      );
+    }
+
+    if (!canReadMembers && !canReadInvitations) {
+      return (
+        <p role="alert">You need organization user or invitation read access to view this page.</p>
+      );
+    }
+
+    return (
+      <div>
+        <div role="tablist" aria-label="Organization user management" className="mb-4 flex gap-2">
+          {canReadMembers && (
+            <Button
+              id="organization-members-tab"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'members'}
+              aria-controls="organization-members-panel"
+              variant="pill-ghost"
+              className={
+                activeTab === 'members'
+                  ? 'bg-(--ink) text-(--paper) hover:bg-(--ink)'
+                  : 'border border-(--rule)'
+              }
+              onClick={() => setTab('members')}
+            >
+              Members
+            </Button>
+          )}
+          {canReadInvitations && (
+            <Button
+              id="organization-invitations-tab"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'invitations'}
+              aria-controls="organization-invitations-panel"
+              variant="pill-ghost"
+              className={
+                activeTab === 'invitations'
+                  ? 'bg-(--ink) text-(--paper) hover:bg-(--ink)'
+                  : 'border border-(--rule)'
+              }
+              onClick={() => setTab('invitations')}
+            >
+              Pending invitations
+            </Button>
+          )}
+        </div>
+        {canReadMembers && assignableRoles.isError && (
+          <div role="alert" className="mb-4 flex items-center gap-3 text-sm">
+            {getApiErrorMessage(
+              assignableRoles.error,
+              'Assignable organization roles could not be loaded.',
+              { 403: 'You need user:read permission to view assignable organization roles.' },
+            )}
+            <Button
+              variant="pill-ghost"
+              disabled={assignableRoles.isFetching}
+              onClick={() => void assignableRoles.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
+        {canWriteMembers && assignableRoles.isSuccess && availableRoles.length === 0 && (
+          <p role="status" className="mb-4 text-sm text-(--muted)">
+            No organization roles are available for your current permissions.
+          </p>
+        )}
+        {canReadMembers && (
+          <section
+            role="tabpanel"
+            id="organization-members-panel"
+            aria-labelledby="organization-members-tab"
+            hidden={activeTab !== 'members'}
+          >
+            {renderMemberDirectory()}
+          </section>
+        )}
+        {canReadInvitations && (
+          <section
+            role="tabpanel"
+            id="organization-invitations-panel"
+            aria-labelledby="organization-invitations-tab"
+            hidden={activeTab !== 'invitations'}
+            className="space-y-5"
+          >
+            {canWriteInvitations && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Invite someone</CardTitle>
+                  <CardDescription>
+                    Invitation acceptance is handled through the separate invite link. The current
+                    API creates an invitation but does not confirm email delivery.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form
+                    onSubmit={sendInvitation}
+                    className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_auto]"
+                  >
+                    <label className="grid gap-1.5 text-sm font-medium">
+                      Email
+                      <Input
+                        type="email"
+                        required
+                        autoComplete="email"
+                        maxLength={254}
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="person@example.com"
+                      />
+                    </label>
+                    <label className="grid gap-1.5 text-sm font-medium">
+                      Organization role
+                      <Select value={selectedInvitationRole} onValueChange={setRole}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableRoles.map((option) => (
+                            <SelectItem key={option.name} value={option.name}>
+                              {option.name[0] + option.name.slice(1).toLowerCase()}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </label>
+                    <Button
+                      type="submit"
+                      className="self-end"
+                      disabled={create.isPending || !email.trim() || !availableRoles.length}
+                    >
+                      {create.isPending ? 'Creating…' : 'Create invitation'}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
+            {renderPendingInvitations()}
+            {canReadMembers && (
+              <p className="text-xs text-(--muted)">
+                Members and pending invitations are separate. Accepted invitees are not returned by
+                the pending invitation endpoint.
+              </p>
+            )}
+          </section>
+        )}
+      </div>
+    );
+  }
+
   return (
     <DashboardShell>
       <div className="mx-auto w-full max-w-6xl space-y-6 pb-10">
@@ -147,334 +510,7 @@ export function OrganizationUsersPage() {
             Manage pending invitations and review organization membership.
           </p>
         </header>
-        {!permissions.isSuccess ? (
-          permissions.isError ? (
-            <div role="alert" className="flex items-center gap-3 text-sm">
-              {getApiErrorMessage(permissions.error, 'Access could not be checked.')}
-              <Button
-                variant="pill-ghost"
-                disabled={permissions.isFetching}
-                onClick={() => void permissions.refetch()}
-              >
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <p role="status" className="flex items-center gap-2">
-              <Spinner className="size-4" />
-              Checking organization access…
-            </p>
-          )
-        ) : !canReadMembers && !canReadInvitations ? (
-          <p role="alert">
-            You need organization user or invitation read access to view this page.
-          </p>
-        ) : (
-          <div>
-            <div
-              role="tablist"
-              aria-label="Organization user management"
-              className="mb-4 flex gap-2"
-            >
-              {canReadMembers && (
-                <Button
-                  id="organization-members-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'members'}
-                  aria-controls="organization-members-panel"
-                  variant="pill-ghost"
-                  className={
-                    activeTab === 'members'
-                      ? 'bg-(--ink) text-(--paper) hover:bg-(--ink)'
-                      : 'border border-(--rule)'
-                  }
-                  onClick={() => setTab('members')}
-                >
-                  Members
-                </Button>
-              )}
-              {canReadInvitations && (
-                <Button
-                  id="organization-invitations-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'invitations'}
-                  aria-controls="organization-invitations-panel"
-                  variant="pill-ghost"
-                  className={
-                    activeTab === 'invitations'
-                      ? 'bg-(--ink) text-(--paper) hover:bg-(--ink)'
-                      : 'border border-(--rule)'
-                  }
-                  onClick={() => setTab('invitations')}
-                >
-                  Pending invitations
-                </Button>
-              )}
-            </div>
-            {canReadMembers && assignableRoles.isError && (
-              <div role="alert" className="mb-4 flex items-center gap-3 text-sm">
-                {getApiErrorMessage(
-                  assignableRoles.error,
-                  'Assignable organization roles could not be loaded.',
-                  { 403: 'You need user:read permission to view assignable organization roles.' },
-                )}
-                <Button
-                  variant="pill-ghost"
-                  disabled={assignableRoles.isFetching}
-                  onClick={() => void assignableRoles.refetch()}
-                >
-                  Retry
-                </Button>
-              </div>
-            )}
-            {canWriteMembers && assignableRoles.isSuccess && availableRoles.length === 0 && (
-              <p role="status" className="mb-4 text-sm text-(--muted)">
-                No organization roles are available for your current permissions.
-              </p>
-            )}
-            {canReadMembers && (
-              <section
-                role="tabpanel"
-                id="organization-members-panel"
-                aria-labelledby="organization-members-tab"
-                hidden={activeTab !== 'members'}
-              >
-                {members.isPending ? (
-                  <p role="status" className="flex items-center gap-2 py-8">
-                    <Spinner className="size-4" />
-                    Loading organization members…
-                  </p>
-                ) : members.isError ? (
-                  <div role="alert" className="flex items-center gap-3 text-sm">
-                    {getApiErrorMessage(
-                      members.error,
-                      'Organization members could not be loaded.',
-                      {
-                        403: 'You need user:read permission to view organization members.',
-                      },
-                    )}
-                    <Button
-                      variant="pill-ghost"
-                      disabled={members.isFetching}
-                      onClick={() => void members.refetch()}
-                    >
-                      Retry
-                    </Button>
-                  </div>
-                ) : members.data?.length ? (
-                  <div className="grid gap-3">
-                    {members.data.map((member) => {
-                      const currentRoles = member.roles.length ? member.roles : ['No role'];
-                      const isUpdating = updateRole.isPending || updateStatus.isPending;
-                      return (
-                        <Card key={member.id}>
-                          <CardContent className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="min-w-0">
-                              <p className="font-medium">
-                                {[member.firstName, member.lastName].filter(Boolean).join(' ') ||
-                                  member.username}
-                              </p>
-                              <p className="text-sm break-all text-(--muted)">{member.email}</p>
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {currentRoles.map((currentRole) => (
-                                  <span
-                                    key={currentRole}
-                                    className="rounded-full bg-(--paper-2) px-2.5 py-1 text-xs"
-                                  >
-                                    {currentRole}
-                                  </span>
-                                ))}
-                                <span
-                                  className={`rounded-full px-2.5 py-1 text-xs ${member.status === 'ACTIVE' ? 'bg-(--moss-soft) text-(--moss)' : 'bg-(--paper-2) text-(--muted)'}`}
-                                >
-                                  {member.status === 'ACTIVE' ? 'Active' : 'Inactive'}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                              {canWriteMembers && (
-                                <Select
-                                  value=""
-                                  onValueChange={(nextRole) =>
-                                    changeMemberRole(member.id, nextRole)
-                                  }
-                                  disabled={isUpdating || !assignableRoles.data?.length}
-                                >
-                                  <SelectTrigger className="w-[160px]">
-                                    <SelectValue placeholder="Change role" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {(assignableRoles.data ?? []).map((option) => (
-                                      <SelectItem key={option.name} value={option.name}>
-                                        {option.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              )}
-                              {canWriteMembers && (
-                                <label className="flex items-center gap-2 text-sm">
-                                  <Switch
-                                    checked={member.status === 'ACTIVE'}
-                                    disabled={isUpdating}
-                                    aria-label={`${member.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'} ${member.email}`}
-                                    onCheckedChange={(active) =>
-                                      changeMemberStatus(member.id, active)
-                                    }
-                                  />
-                                  <span>{member.status === 'ACTIVE' ? 'Active' : 'Inactive'}</span>
-                                </label>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>No organization members</CardTitle>
-                      <CardDescription>
-                        Members will appear here after they accept an organization invitation.
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                )}
-              </section>
-            )}
-            {canReadInvitations && (
-              <section
-                role="tabpanel"
-                id="organization-invitations-panel"
-                aria-labelledby="organization-invitations-tab"
-                hidden={activeTab !== 'invitations'}
-                className="space-y-5"
-              >
-                {canWriteInvitations && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Invite someone</CardTitle>
-                      <CardDescription>
-                        Invitation acceptance is handled through the separate invite link. The
-                        current API creates an invitation but does not confirm email delivery.
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <form
-                        onSubmit={sendInvitation}
-                        className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_auto]"
-                      >
-                        <label className="grid gap-1.5 text-sm font-medium">
-                          Email
-                          <Input
-                            type="email"
-                            required
-                            autoComplete="email"
-                            maxLength={254}
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                            placeholder="person@example.com"
-                          />
-                        </label>
-                        <label className="grid gap-1.5 text-sm font-medium">
-                          Organization role
-                          <Select value={selectedInvitationRole} onValueChange={setRole}>
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {(assignableRoles.data ?? []).map((option) => (
-                                <SelectItem key={option.name} value={option.name}>
-                                  {option.name[0] + option.name.slice(1).toLowerCase()}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </label>
-                        <Button
-                          type="submit"
-                          className="self-end"
-                          disabled={
-                            create.isPending || !email.trim() || !assignableRoles.data?.length
-                          }
-                        >
-                          {create.isPending ? 'Creating…' : 'Create invitation'}
-                        </Button>
-                      </form>
-                    </CardContent>
-                  </Card>
-                )}
-                {invitations.isPending ? (
-                  <p role="status" className="flex items-center gap-2 py-8">
-                    <Spinner className="size-4" />
-                    Loading invitations…
-                  </p>
-                ) : invitations.isError ? (
-                  <div role="alert" className="flex items-center gap-3 text-sm">
-                    {getApiErrorMessage(
-                      invitations.error,
-                      'Pending invitations could not be loaded.',
-                      { 403: 'You need invitation:read permission to view pending invitations.' },
-                    )}
-                    <Button
-                      variant="pill-ghost"
-                      disabled={invitations.isFetching}
-                      onClick={() => void invitations.refetch()}
-                    >
-                      Retry
-                    </Button>
-                  </div>
-                ) : invitations.data?.length ? (
-                  <div className="grid gap-3">
-                    {invitations.data.map((invitation) => (
-                      <Card key={invitation.id}>
-                        <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-5">
-                          <div className="min-w-0">
-                            <p className="font-medium break-all">{invitation.email}</p>
-                            <p className="mt-1 text-sm text-(--muted)">
-                              {invitation.role} · Invited {invitationDate(invitation.createdAt)} ·
-                              Expires {invitationDate(invitation.expiresAt)}
-                            </p>
-                          </div>
-                          {canWriteInvitations && (
-                            <Button
-                              type="button"
-                              variant="pill-ghost"
-                              className="border border-(--rule)"
-                              disabled={revoke.isPending}
-                              onClick={() => setRevokeTarget(invitation)}
-                            >
-                              Revoke
-                            </Button>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                ) : (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>No pending invitations</CardTitle>
-                      <CardDescription>
-                        Invitations that are accepted, revoked or expired are not returned by this
-                        API.
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                )}
-                {canReadMembers && (
-                  <p className="text-xs text-(--muted)">
-                    Members and pending invitations are separate. Accepted invitees are not returned
-                    by the pending invitation endpoint.
-                  </p>
-                )}
-              </section>
-            )}
-          </div>
-        )}
+        {renderOrganizationContent()}
         <Dialog
           open={!!revokeTarget}
           onOpenChange={(open) => {
