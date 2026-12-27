@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useUser } from '@/src/features/auth/api/getUser';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { DashboardNavItem } from './DashboardNavItem';
@@ -99,6 +100,7 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user, setUser, logout } = useAuthStore();
   const { data: sessionUser } = useUser();
+  const { data: permissions } = usePermissions();
   const { organization, canRead } = useOrganizationSettings();
   const workspace = organization?.name ?? 'Current workspace';
   const visibleModules = moduleNavigation.filter(
@@ -394,6 +396,22 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                         navigate({ to: '/finance/accounts' });
                       }}
                     />
+                    {permissions?.permissions.includes('ap:read') && (
+                      <DashboardNavItem
+                        label="Vendor bills"
+                        icon={<Wallet01Icon size={17} />}
+                        active={isRouteWithin(pathname, '/finance/ap/bills')}
+                        ariaCurrent={
+                          isRouteWithin(pathname, '/finance/ap/bills')
+                            ? getItemAriaCurrent(pathname, '/finance/ap/bills')
+                            : undefined
+                        }
+                        onClick={() => {
+                          onClose();
+                          navigate({ to: '/finance/ap/bills' });
+                        }}
+                      />
+                    )}
                     <DashboardNavItem
                       label="Tax groups"
                       icon={<Tag size={17} />}

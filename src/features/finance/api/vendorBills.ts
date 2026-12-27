@@ -1,0 +1,76 @@
+import { useQuery } from '@tanstack/react-query';
+import { useAuthStore } from '@/src/features/auth/stores/authStore';
+import { axios } from '@/src/lib/axios';
+
+const endpoint = '/api/v1/finance/ap/bills';
+export const vendorBillsQueryKey = ['finance', 'vendor-bills'] as const;
+
+export const billStatusLabels = {
+  DRAFT: 'Draft',
+  APPROVED: 'Approved',
+  PARTIALLY_PAID: 'Partially paid',
+  PAID: 'Paid',
+  VOID: 'Void',
+} as const;
+
+export type VendorBillSummary = Readonly<{
+  id: string;
+  billNumber: string;
+  vendorName: string;
+  date: string;
+  dueDate: string;
+  status: keyof typeof billStatusLabels;
+  totalAmount: number;
+  taxAmount: number;
+  amountPaid: number;
+  currencyCode: string;
+}>;
+
+type VendorBill = VendorBillSummary &
+  Readonly<{
+    referenceNumber: string | null;
+    lines: ReadonlyArray<{
+      accountId: string;
+      accountCode: string;
+      accountName: string;
+      description: string | null;
+      amount: number;
+    }>;
+  }>;
+
+type VendorBillPayment = Readonly<{
+  id: string;
+  paymentDate: string;
+  amount: number;
+  paymentMethod: string;
+  referenceNumber: string | null;
+}>;
+
+export function useVendorBills() {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: [...vendorBillsQueryKey, session, 'list'],
+    queryFn: (): Promise<VendorBillSummary[]> => axios.get(endpoint),
+    retry: false,
+  });
+}
+
+export function useVendorBill(billId: string) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: [...vendorBillsQueryKey, session, billId],
+    queryFn: (): Promise<VendorBill> => axios.get(`${endpoint}/${encodeURIComponent(billId)}`),
+    retry: false,
+  });
+}
+
+export function useVendorBillPayments(billId: string, enabled: boolean) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: [...vendorBillsQueryKey, session, billId, 'payments'],
+    queryFn: (): Promise<VendorBillPayment[]> =>
+      axios.get(`${endpoint}/${encodeURIComponent(billId)}/payments`),
+    enabled,
+    retry: false,
+  });
+}
