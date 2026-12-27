@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import {
   Table,
@@ -19,22 +27,23 @@ import { formatCurrencyAmount } from '@/src/lib/format-currency';
 
 function VendorBillList() {
   const bills = useVendorBills();
-  const [status, setStatus] = useState('');
-  const [vendor, setVendor] = useState('');
+  const [status, setStatus] = useState('all');
+  const [vendor, setVendor] = useState('all');
   const entries = bills.data ?? [];
   const vendors = [...new Set(entries.map((bill) => bill.vendorName))].sort((a, b) =>
     a.localeCompare(b),
   );
   const visibleBills = entries
     .filter(
-      (bill) => (!status || bill.status === status) && (!vendor || bill.vendorName === vendor),
+      (bill) =>
+        (status === 'all' || bill.status === status) &&
+        (vendor === 'all' || vendor === `vendor:${bill.vendorName}`),
     )
     .sort(
       (a, b) =>
         b.date.localeCompare(a.date) ||
         b.billNumber.localeCompare(a.billNumber, undefined, { numeric: true }),
     );
-  const selectClass = 'h-9 rounded-md border border-(--rule) bg-(--card) px-3 text-sm';
 
   return (
     <div className="w-full min-w-0">
@@ -57,36 +66,38 @@ function VendorBillList() {
       {bills.isSuccess && (
         <Card className="min-w-0 gap-0 overflow-hidden py-0">
           <div className="flex flex-wrap gap-4 border-b border-(--rule) p-4">
-            <label className="grid gap-1 text-sm">
-              Status
-              <select
-                value={status}
-                className={selectClass}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <option value="">All statuses</option>
-                {Object.entries(billStatusLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid min-w-0 gap-1 text-sm">
-              Vendor
-              <select
-                value={vendor}
-                className={selectClass}
-                onChange={(event) => setVendor(event.target.value)}
-              >
-                <option value="">All vendors</option>
-                {vendors.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="vendor-bill-status-filter">Status</Label>
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger id="vendor-bill-status-filter" className="min-w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  {Object.entries(billStatusLabels).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid w-56 max-w-full min-w-0 gap-1.5">
+              <Label htmlFor="vendor-bill-vendor-filter">Vendor</Label>
+              <Select value={vendor} onValueChange={setVendor}>
+                <SelectTrigger id="vendor-bill-vendor-filter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All vendors</SelectItem>
+                  {vendors.map((name) => (
+                    <SelectItem key={name} value={`vendor:${name}`}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           {visibleBills.length === 0 ? (
             <p role="status" className="p-5 text-sm text-(--muted)">
