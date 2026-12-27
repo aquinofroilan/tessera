@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { vendorBillsQueryKey } from '@/src/features/finance/api/vendorBills';
 import {
@@ -255,9 +256,12 @@ export function PurchaseOrderBillDialog({ order, canGenerate, canViewBill, onClo
                     )}
                   </div>
                 </div>
-                <label className="grid gap-1 text-xs">
-                  Vendor quantity
+                <div className="grid gap-1">
+                  <Label htmlFor={`bill-quantity-${line.id}`} className="text-xs">
+                    Vendor quantity
+                  </Label>
                   <Input
+                    id={`bill-quantity-${line.id}`}
                     inputMode="decimal"
                     aria-label={`Vendor quantity for line ${line.lineNumber}`}
                     aria-invalid={invalidQuantity}
@@ -269,14 +273,17 @@ export function PurchaseOrderBillDialog({ order, canGenerate, canViewBill, onClo
                     }}
                   />
                   {invalidQuantity && (
-                    <span className="text-destructive">
+                    <span className="text-destructive text-xs">
                       Enter a quantity within the billable amount.
                     </span>
                   )}
-                </label>
-                <label className="grid gap-1 text-xs">
-                  Vendor unit cost ({order.currencyCode})
+                </div>
+                <div className="grid gap-1">
+                  <Label htmlFor={`bill-unit-cost-${line.id}`} className="text-xs">
+                    Vendor unit cost ({order.currencyCode})
+                  </Label>
                   <Input
+                    id={`bill-unit-cost-${line.id}`}
                     inputMode="decimal"
                     aria-label={`Vendor unit cost for line ${line.lineNumber}`}
                     aria-invalid={invalidCost}
@@ -288,9 +295,11 @@ export function PurchaseOrderBillDialog({ order, canGenerate, canViewBill, onClo
                     }}
                   />
                   {invalidCost && (
-                    <span className="text-destructive">Enter a valid non-negative cost.</span>
+                    <span className="text-destructive text-xs">
+                      Enter a valid non-negative cost.
+                    </span>
                   )}
-                </label>
+                </div>
               </div>
             );
           })}
