@@ -52,6 +52,7 @@ function DatePicker({
       >
         <Calendar
           mode="single"
+          defaultMonth={selectedDate}
           selected={selectedDate}
           onSelect={(date) => {
             if (date) {

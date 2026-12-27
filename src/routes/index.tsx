@@ -119,6 +119,14 @@ const AccountsSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/AccountsSettingsPage'),
   'AccountsSettingsPage',
 );
+const VendorBillsPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/VendorBillsPage'),
+  'VendorBillsPage',
+);
+const VendorBillDetailPage = lazyRouteComponent(
+  () => import('@/src/features/finance/pages/VendorBillDetailPage'),
+  'VendorBillDetailPage',
+);
 const AccountCreatePage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/AccountCreatePage'),
   'AccountCreatePage',
@@ -218,11 +226,55 @@ export const dashboardRoute = createRoute({
   component: DashboardPage,
 });
 
+const organizationSettingsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/settings',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationSettingsPage'),
+    'OrganizationSettingsPage',
+  ),
+});
+
+const organizationMembersRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/users',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationMembersPage'),
+    'OrganizationMembersPage',
+  ),
+});
+
+const organizationInvitationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/invitations',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationInvitationsPage'),
+    'OrganizationInvitationsPage',
+  ),
+});
+
 const financeHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance',
   component: FinanceHomePage,
 });
+
+const vendorBillsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/ap/bills',
+  component: VendorBillsPage,
+});
+
+const vendorBillDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/ap/bills/$billId',
+  component: VendorBillDetailRouteComponent,
+});
+
+function VendorBillDetailRouteComponent() {
+  const { billId } = vendorBillDetailRoute.useParams();
+  return <VendorBillDetailPage billId={billId} />;
+}
 
 const accountsSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -587,10 +639,15 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    organizationSettingsRoute,
+    organizationMembersRoute,
+    organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountCreateRoute,
     accountDetailRoute,
+    vendorBillsRoute,
+    vendorBillDetailRoute,
     vendorsRoute,
     vendorCreateRoute,
     vendorDetailRoute,

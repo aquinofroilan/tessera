@@ -4,7 +4,11 @@ import { REPORTS_QUERY_KEY } from '@/src/features/inventory/api/reports';
 import { axios } from '@/src/lib/axios';
 import type {
   ConvertPurchaseRequestRequest,
+  BillMatchLineRequest,
+  BillMatchResponse,
   CreatePurchaseOrderRequest,
+  GeneratePurchaseOrderBillRequest,
+  GeneratePurchaseOrderBillResponse,
   PurchaseOrderResponse,
   PurchaseOrderStatus,
   ReceivePurchaseOrderRequest,
@@ -84,6 +88,18 @@ export const receivePurchaseOrder = (
   body: ReceivePurchaseOrderRequest,
 ): Promise<PurchaseOrderResponse> =>
   axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/receive`, body);
+
+export const matchPurchaseOrderBill = (
+  id: string,
+  lines: ReadonlyArray<BillMatchLineRequest>,
+): Promise<BillMatchResponse> =>
+  axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/match-bill`, { lines });
+
+export const generatePurchaseOrderBill = (
+  id: string,
+  body: GeneratePurchaseOrderBillRequest,
+): Promise<GeneratePurchaseOrderBillResponse> =>
+  axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/generate-bill`, body);
 
 export const usePurchaseOrders = (params: PurchaseOrderListParams = {}) =>
   useQuery({
@@ -172,6 +188,29 @@ export const useReceivePurchaseOrder = () => {
         queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY }),
         invalidateStockQueries(queryClient),
         queryClient.invalidateQueries({ queryKey: REPORTS_QUERY_KEY }),
+      ]);
+    },
+  });
+};
+
+export const useMatchPurchaseOrderBill = () =>
+  useMutation({
+    mutationFn: ({ id, lines }: { id: string; lines: ReadonlyArray<BillMatchLineRequest> }) =>
+      matchPurchaseOrderBill(id, lines),
+    retry: false,
+  });
+
+export const useGeneratePurchaseOrderBill = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: GeneratePurchaseOrderBillRequest }) =>
+      generatePurchaseOrderBill(id, body),
+    retry: false,
+    onSuccess: async (_bill, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...PURCHASE_ORDERS_QUERY_KEY, id] }),
+        queryClient.invalidateQueries({ queryKey: PURCHASE_ORDERS_QUERY_KEY }),
       ]);
     },
   });

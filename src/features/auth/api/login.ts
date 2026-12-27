@@ -23,7 +23,7 @@ export const useLogin = ({ onSuccess }: UseLoginOptions = {}) => {
   return useMutation({
     mutationFn: loginWithEmailAndPassword,
     onSuccess: async (data) => {
-      localStorage.setItem('tessera_token', data.accessToken);
+      useAuthStore.getState().setSessionToken(data.accessToken);
       resetUnauthorizedRedirect();
       const user = data.user ?? (await getUser());
       useAuthStore.getState().setUser(user);
