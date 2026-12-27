@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { Label } from '@/components/ui/label';
+import { TaxGroupSelector } from '@/src/features/inventory/components/TaxGroupSelector';
 import {
   Table,
   TableBody,
@@ -14,7 +18,9 @@ import {
 } from '@/components/ui/table';
 import {
   billStatusLabels,
+  useApproveVendorBill,
   useBillFundingAccounts,
+  useUpdateVendorBillTaxGroup,
   useVendorBill,
   useVendorBillPayments,
 } from '@/src/features/finance/api/vendorBills';
@@ -23,6 +29,7 @@ import {
   VendorBillsAccess,
 } from '@/src/features/finance/components/VendorBillsAccess';
 import { formatCurrencyAmount } from '@/src/lib/format-currency';
+import { getApiErrorMessage } from '@/src/lib/api-error';
 import { RecordVendorBillPaymentDialog } from '@/src/features/finance/components/RecordVendorBillPaymentDialog';
 
 type Props = Readonly<{ billId: string }>;
@@ -32,7 +39,16 @@ function VendorBillDetail({ billId }: Props) {
   const payments = useVendorBillPayments(billId, billQuery.isSuccess);
   const permissions = usePermissions();
   const canPay = permissions.isSuccess && permissions.data.permissions.includes('ap:pay');
+  const canApprove = permissions.isSuccess && permissions.data.permissions.includes('ap:approve');
   const [showPayment, setShowPayment] = useState(false);
+  const [showApproval, setShowApproval] = useState(false);
+  const approval = useApproveVendorBill(billId);
+  const taxUpdate = useUpdateVendorBillTaxGroup(billId);
+  const [taxSelection, setTaxSelection] = useState<string>();
+  const canEditTax =
+    permissions.isSuccess &&
+    permissions.data.permissions.includes('ap:create') &&
+    permissions.data.permissions.includes('tax:read');
   const fundingAccounts = useBillFundingAccounts(
     canPay && !!payments.data?.some((payment) => payment.fundingAccountId),
   );
@@ -68,6 +84,9 @@ function VendorBillDetail({ billId }: Props) {
   }
 
   const bill = billQuery.data;
+  const savedTaxGroup = bill.taxGroupId ?? '';
+  const selectedTaxGroup = taxSelection ?? savedTaxGroup;
+  const hasUnsavedTax = canEditTax && selectedTaxGroup !== savedTaxGroup;
   const balance = Number((bill.totalAmount - bill.amountPaid).toFixed(4));
   const canRecordPayment =
     canPay && balance > 0 && (bill.status === 'APPROVED' || bill.status === 'PARTIALLY_PAID');
@@ -84,6 +103,7 @@ function VendorBillDetail({ billId }: Props) {
     ['Total', amount(bill.totalAmount)],
     ['Amount paid', amount(bill.amountPaid)],
     ['Outstanding balance', amount(balance)],
+    ...(bill.journalEntryId ? [['Approval journal entry ID', bill.journalEntryId]] : []),
   ];
 
   return (
@@ -94,6 +114,19 @@ function VendorBillDetail({ billId }: Props) {
         <p className="mt-2 text-sm text-(--ink-soft)">
           {bill.vendorName} · {billStatusLabels[bill.status] ?? bill.status}
         </p>
+        {canApprove && bill.status === 'DRAFT' && (
+          <Button
+            className="mt-3"
+            type="button"
+            disabled={hasUnsavedTax || taxUpdate.isPending}
+            onClick={() => {
+              approval.reset();
+              setShowApproval(true);
+            }}
+          >
+            Approve bill
+          </Button>
+        )}
         {canRecordPayment && (
           <Button className="mt-3" type="button" onClick={() => setShowPayment(true)}>
             Record payment
@@ -139,6 +172,43 @@ function VendorBillDetail({ billId }: Props) {
                 </div>
               ))}
             </dl>
+            {canEditTax && bill.status === 'DRAFT' && (
+              <div className="mt-4 space-y-2 border-t border-(--rule) pt-4">
+                <Label htmlFor="vendor-bill-tax-group">Tax group</Label>
+                <TaxGroupSelector
+                  id="vendor-bill-tax-group"
+                  value={selectedTaxGroup}
+                  onValueChange={(value) => {
+                    taxUpdate.reset();
+                    setTaxSelection(value);
+                  }}
+                  disabled={taxUpdate.isPending || showApproval}
+                />
+                <p className="text-sm text-(--muted)">
+                  Save the tax group to recalculate the bill total before approving.
+                </p>
+                {taxUpdate.isError && (
+                  <p role="alert" className="text-destructive text-sm">
+                    {getApiErrorMessage(taxUpdate.error, 'Could not update the bill tax group.')}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!hasUnsavedTax || taxUpdate.isPending || showApproval}
+                  onClick={() =>
+                    taxUpdate.mutate(selectedTaxGroup || null, {
+                      onSuccess: () => {
+                        setTaxSelection(undefined);
+                        toast.success('Bill tax updated');
+                      },
+                    })
+                  }
+                >
+                  {taxUpdate.isPending ? 'Saving…' : 'Save tax group'}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -204,6 +274,57 @@ function VendorBillDetail({ billId }: Props) {
           onClose={() => setShowPayment(false)}
         />
       )}
+      {showApproval && canApprove && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !approval.isPending) setShowApproval(false);
+          }}
+        >
+          <DialogContent showCloseButton={!approval.isPending}>
+            <DialogTitle>Approve {bill.billNumber}?</DialogTitle>
+            <DialogDescription>
+              Approval posts a journal entry for {amount(bill.totalAmount)} to Accounts Payable.
+            </DialogDescription>
+            {approval.isError && (
+              <p role="alert" className="text-destructive text-sm">
+                {getApiErrorMessage(
+                  approval.error,
+                  'Could not approve the bill. Check its status before trying again.',
+                  {
+                    403: 'You do not have permission to approve vendor bills.',
+                  },
+                )}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="pill-ghost"
+                disabled={approval.isPending}
+                onClick={() => setShowApproval(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={approval.isPending || bill.status !== 'DRAFT'}
+                onClick={() => {
+                  if (approval.isPending || bill.status !== 'DRAFT') return;
+                  approval.mutate(undefined, {
+                    onSuccess: (approved) => {
+                      toast.success(`${approved.billNumber} approved`);
+                      setShowApproval(false);
+                    },
+                  });
+                }}
+              >
+                {approval.isPending ? 'Approving…' : 'Approve bill'}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
@@ -211,7 +332,7 @@ function VendorBillDetail({ billId }: Props) {
 export function VendorBillDetailPage({ billId }: Props) {
   return (
     <VendorBillsAccess>
-      <VendorBillDetail billId={billId} />
+      <VendorBillDetail key={billId} billId={billId} />
     </VendorBillsAccess>
   );
 }
