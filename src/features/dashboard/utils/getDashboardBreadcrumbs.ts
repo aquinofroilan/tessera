@@ -12,6 +12,7 @@ type StaticBreadcrumbRoute =
   | '/inventory/warehouses'
   | '/finance'
   | '/finance/accounts'
+  | '/finance/ap/bills'
   | '/finance/tax/groups'
   | '/finance/tax/rates'
   | '/procurement/vendors'
@@ -305,6 +306,19 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
       procurementBreadcrumb,
       purchaseOrdersBreadcrumb,
       { label: 'Purchase order details' },
+    ];
+  }
+
+  if (pathname === '/finance/ap/bills') {
+    return [workspaceBreadcrumb, financeBreadcrumb, { label: 'Vendor bills' }];
+  }
+
+  if (/^\/finance\/ap\/bills\/[^/]+$/.test(pathname)) {
+    return [
+      workspaceBreadcrumb,
+      financeBreadcrumb,
+      { label: 'Vendor bills', target: { to: '/finance/ap/bills' } },
+      { label: 'Bill details' },
     ];
   }
 

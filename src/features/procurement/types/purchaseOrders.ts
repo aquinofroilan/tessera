@@ -137,3 +137,42 @@ export type ReceivePurchaseOrderRequest = Readonly<{
     expiryDate?: string;
   }[];
 }>;
+
+export type BillMatchStatus = 'MATCHED' | 'PRICE_VARIANCE' | 'OVER_BILLED';
+
+export type BillMatchLineRequest = Readonly<{
+  lineId: string;
+  quantity: number;
+  unitCost: number;
+}>;
+
+export type BillMatchResponse = Readonly<{
+  purchaseOrderId: string;
+  poNumber: string;
+  matched: boolean;
+  lines: ReadonlyArray<{
+    lineId: string;
+    productSku: string;
+    orderedQuantity: number;
+    receivedQuantity: number;
+    billedQuantity: number;
+    billableQuantity: number;
+    poUnitCost: number;
+    vendorUnitCost: number;
+    vendorQuantity: number;
+    status: BillMatchStatus;
+  }>;
+}>;
+
+export type GeneratePurchaseOrderBillRequest = Readonly<{
+  lines: ReadonlyArray<{
+    lineId: string;
+    quantity: number;
+    unitCost?: number;
+  }>;
+}>;
+
+export type GeneratePurchaseOrderBillResponse = Readonly<{
+  billId: string;
+  billNumber: string;
+}>;
