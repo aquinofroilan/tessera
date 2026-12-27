@@ -1,7 +1,8 @@
-import { useEffect, useId, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Analytics01Icon,
   ArrowDown01Icon,
+  ArrowLeft01Icon,
   Briefcase01Icon,
   Building01Icon,
   Building03Icon,
@@ -65,7 +66,6 @@ const moduleNavigation: readonly NavigationModule[] = [
   {
     label: 'Finance & Accounting',
     icon: <Wallet01Icon size={18} />,
-    to: '/finance',
     section: '/finance',
     links: [
       {
@@ -89,7 +89,6 @@ const moduleNavigation: readonly NavigationModule[] = [
   {
     label: 'Inventory',
     icon: <PackageIcon size={18} />,
-    to: '/inventory',
     section: '/inventory',
     links: [
       {
@@ -136,7 +135,6 @@ const moduleNavigation: readonly NavigationModule[] = [
   {
     label: 'Organization Management',
     icon: <Building03Icon size={18} />,
-    to: '/organization/settings',
     section: '/organization',
     links: [
       {
@@ -155,7 +153,6 @@ const moduleNavigation: readonly NavigationModule[] = [
   {
     label: 'Procurement',
     icon: <ShoppingCart01Icon size={18} />,
-    to: '/procurement/vendors',
     section: '/procurement',
     links: [
       { label: 'Vendors', icon: <UserGroupIcon size={17} />, to: '/procurement/vendors' },
@@ -172,51 +169,35 @@ const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Workflow', icon: <WorkflowSquare01Icon size={18} /> },
 ];
 
-function DashboardModuleNavigation({
-  item,
+function DashboardSectionNavigation({
+  links,
   pathname,
   permissions,
   onNavigate,
 }: Readonly<{
-  item: NavigationModule;
+  links: readonly NavigationLink[];
   pathname: string;
   permissions: readonly string[];
-  onNavigate: (to?: NavigationLink['to']) => void;
+  onNavigate: (to: NavigationLink['to']) => void;
 }>) {
-  const subnavId = useId();
-  const expanded = !!item.section && isRouteWithin(pathname, item.section);
-
   return (
-    <div>
-      <DashboardNavItem
-        label={item.label}
-        icon={item.icon}
-        active={!item.links && item.to === pathname}
-        expanded={expanded}
-        hasSubmenu={!!item.links}
-        ariaControls={subnavId}
-        onClick={() => onNavigate(item.to)}
-      />
-      {expanded && item.links && (
-        <div id={subnavId} className="ml-5 grid border-l border-(--rule) pl-2">
-          {item.links
-            .filter((link) => !link.permission || permissions.includes(link.permission))
-            .map((link) => {
-              const active = link.matches?.(pathname) ?? isRouteWithin(pathname, link.to);
-              const ariaCurrent = pathname === link.to ? 'page' : 'location';
-              return (
-                <DashboardNavItem
-                  key={link.to}
-                  label={link.label}
-                  icon={link.icon}
-                  active={active}
-                  ariaCurrent={active ? ariaCurrent : undefined}
-                  onClick={() => onNavigate(link.to)}
-                />
-              );
-            })}
-        </div>
-      )}
+    <div className="grid gap-0.5">
+      {links
+        .filter((link) => !link.permission || permissions.includes(link.permission))
+        .map((link) => {
+          const active = link.matches?.(pathname) ?? isRouteWithin(pathname, link.to);
+          const ariaCurrent = pathname === link.to ? 'page' : 'location';
+          return (
+            <DashboardNavItem
+              key={link.to}
+              label={link.label}
+              icon={link.icon}
+              active={active}
+              ariaCurrent={active ? ariaCurrent : undefined}
+              onClick={() => onNavigate(link.to)}
+            />
+          );
+        })}
     </div>
   );
 }
@@ -232,6 +213,18 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   const visibleModules = moduleNavigation.filter(
     (item) => item.label !== 'Organization Management' || canRead,
   );
+
+  const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
+  const navigationRef = useRef<HTMLElement>(null);
+  const routeSection = visibleModules.find(
+    (item) => item.section && isRouteWithin(pathname, item.section),
+  )?.section;
+  const section = selectedView?.pathname === pathname ? selectedView.section : routeSection;
+  const currentModule = visibleModules.find((item) => item.section && item.section === section);
+
+  useEffect(() => {
+    if (selectedView?.pathname === pathname) navigationRef.current?.focus();
+  }, [pathname, selectedView]);
 
   useEffect(() => {
     if (sessionUser && localStorage.getItem('tessera_token')) setUser(sessionUser);
@@ -297,39 +290,74 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
       </DropdownMenu>
 
       <nav
-        aria-label="Workspace navigation"
+        key={currentModule?.section ?? 'modules'}
+        ref={navigationRef}
+        tabIndex={-1}
+        aria-label={currentModule?.label ?? 'Workspace navigation'}
         className="min-h-0 flex-1 space-y-[18px] overflow-y-auto"
       >
-        <div className="grid gap-0.5">
-          <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-            Modules
-          </p>
-          {visibleModules.map((item) => (
-            <DashboardModuleNavigation
-              key={item.label}
-              item={item}
+        {currentModule?.links ? (
+          <div className="grid gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="pill-ghost"
+                size="icon-sm"
+                aria-label="Back to all modules"
+                onClick={() => setSelectedView({ pathname, section: null })}
+              >
+                <ArrowLeft01Icon size={16} aria-hidden="true" />
+              </Button>
+              <h2 className="min-w-0 text-sm font-medium">{currentModule.label}</h2>
+            </div>
+            <DashboardSectionNavigation
+              links={currentModule.links}
               pathname={pathname}
               permissions={permissions?.permissions ?? []}
               onNavigate={handleNavigate}
             />
-          ))}
-        </div>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-0.5">
+              <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
+                Modules
+              </p>
+              {visibleModules.map((item) => {
+                const section = item.section;
+                return (
+                  <DashboardNavItem
+                    key={item.label}
+                    label={item.label}
+                    icon={item.icon}
+                    active={item.to === pathname}
+                    opensModule={!!section}
+                    onClick={() => {
+                      if (section) setSelectedView({ pathname, section });
+                      else handleNavigate(item.to);
+                    }}
+                  />
+                );
+              })}
+            </div>
 
-        <div className="grid gap-0.5">
-          <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-            Account
-          </p>
-          <DashboardNavItem
-            label="Settings"
-            icon={<Settings01Icon size={18} />}
-            onClick={onClose}
-          />
-          <DashboardNavItem
-            label="Help center"
-            icon={<HelpCircleIcon size={18} />}
-            onClick={onClose}
-          />
-        </div>
+            <div className="grid gap-0.5">
+              <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
+                Account
+              </p>
+              <DashboardNavItem
+                label="Settings"
+                icon={<Settings01Icon size={18} />}
+                onClick={onClose}
+              />
+              <DashboardNavItem
+                label="Help center"
+                icon={<HelpCircleIcon size={18} />}
+                onClick={onClose}
+              />
+            </div>
+          </>
+        )}
       </nav>
 
       <DropdownMenu>
