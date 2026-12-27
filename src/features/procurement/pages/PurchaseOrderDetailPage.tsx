@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { ReceivePurchaseOrderDialog } from '@/src/features/procurement/components/ReceivePurchaseOrderDialog';
+import { PurchaseOrderBillDialog } from '@/src/features/procurement/components/PurchaseOrderBillDialog';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 import { useWarehouse } from '@/src/features/inventory/api/warehouses';
 import {
   usePurchaseOrder,
@@ -56,7 +58,9 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
     refetch: refetchWarehouse,
   } = warehouseQuery;
   const actionMutation = usePurchaseOrderAction();
+  const permissions = usePermissions();
   const [receivingId, setReceivingId] = useState<string | null>(null);
+  const [billingId, setBillingId] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
 
   useEffect(() => {
@@ -100,6 +104,13 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
   const canReceive =
     (order?.status === 'APPROVED' || order?.status === 'PARTIALLY_RECEIVED') &&
     order.lines.some((line) => line.quantity > line.receivedQuantity);
+  const canBill =
+    (order?.status === 'PARTIALLY_RECEIVED' || order?.status === 'RECEIVED') &&
+    order.lines.some((line) => line.receivedQuantity > line.billedQuantity);
+  const canPreviewBill =
+    permissions.isSuccess && permissions.data.permissions.includes('procurement:read');
+  const canGenerateBill =
+    permissions.isSuccess && permissions.data.permissions.includes('procurement:receive');
   const actionsPending = orderQuery.isFetching || orderQuery.isError || actionMutation.isPending;
   const allBilled =
     order &&
@@ -251,6 +262,25 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
                   order={order}
                   disabled={!canReceive || actionsPending}
                   onClose={() => setReceivingId(null)}
+                />
+              )}
+              {canBill && canPreviewBill && (
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="border border-(--rule)"
+                  disabled={actionsPending}
+                  onClick={() => setBillingId(order.id)}
+                >
+                  Review bill
+                </Button>
+              )}
+              {billingId === order.id && (
+                <PurchaseOrderBillDialog
+                  order={order}
+                  canGenerate={canGenerateBill}
+                  canViewBill={permissions.data?.permissions.includes('ap:read') ?? false}
+                  onClose={() => setBillingId(null)}
                 />
               )}
               {canClose ? (
