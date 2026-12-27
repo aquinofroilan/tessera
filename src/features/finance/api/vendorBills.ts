@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { axios } from '@/src/lib/axios';
 
@@ -44,7 +44,49 @@ type VendorBillPayment = Readonly<{
   amount: number;
   paymentMethod: string;
   referenceNumber: string | null;
+  fundingAccountId?: string | null;
 }>;
+
+type FundingAccount = Readonly<{ id: string; code: string; name: string }>;
+
+export const paymentMethodLabels = {
+  BANK_TRANSFER: 'Bank transfer',
+  CASH: 'Cash',
+  CHECK: 'Check',
+  CREDIT_CARD: 'Credit card',
+  OTHER: 'Other',
+} as const;
+
+type RecordPaymentRequest = Readonly<{
+  paymentDate: string;
+  amount: number;
+  paymentMethod: keyof typeof paymentMethodLabels;
+  referenceNumber?: string;
+  fundingAccountId: string;
+}>;
+
+export function useBillFundingAccounts(enabled: boolean) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: ['finance', 'bill-funding-accounts', session],
+    queryFn: (): Promise<FundingAccount[]> => axios.get(`${endpoint}/funding-accounts`),
+    enabled,
+    retry: false,
+  });
+}
+
+export function useRecordVendorBillPayment(billId: string) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RecordPaymentRequest): Promise<VendorBillPayment> =>
+      axios.post(`${endpoint}/${encodeURIComponent(billId)}/payments`, body),
+    retry: false,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: [...vendorBillsQueryKey, session] });
+    },
+  });
+}
 
 export function useVendorBills() {
   const session = useAuthStore((state) => state.sessionVersion);

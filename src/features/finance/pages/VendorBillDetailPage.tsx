@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -11,6 +14,7 @@ import {
 } from '@/components/ui/table';
 import {
   billStatusLabels,
+  useBillFundingAccounts,
   useVendorBill,
   useVendorBillPayments,
 } from '@/src/features/finance/api/vendorBills';
@@ -19,12 +23,19 @@ import {
   VendorBillsAccess,
 } from '@/src/features/finance/components/VendorBillsAccess';
 import { formatCurrencyAmount } from '@/src/lib/format-currency';
+import { RecordVendorBillPaymentDialog } from '@/src/features/finance/components/RecordVendorBillPaymentDialog';
 
 type Props = Readonly<{ billId: string }>;
 
 function VendorBillDetail({ billId }: Props) {
   const billQuery = useVendorBill(billId);
   const payments = useVendorBillPayments(billId, billQuery.isSuccess);
+  const permissions = usePermissions();
+  const canPay = permissions.isSuccess && permissions.data.permissions.includes('ap:pay');
+  const [showPayment, setShowPayment] = useState(false);
+  const fundingAccounts = useBillFundingAccounts(
+    canPay && !!payments.data?.some((payment) => payment.fundingAccountId),
+  );
 
   const backLink = (
     <Link to="/finance/ap/bills" className="text-sm underline underline-offset-4">
@@ -57,6 +68,12 @@ function VendorBillDetail({ billId }: Props) {
   }
 
   const bill = billQuery.data;
+  const balance = Number((bill.totalAmount - bill.amountPaid).toFixed(4));
+  const canRecordPayment =
+    canPay && balance > 0 && (bill.status === 'APPROVED' || bill.status === 'PARTIALLY_PAID');
+  const fundingAccountLabels = new Map(
+    fundingAccounts.data?.map((account) => [account.id, `${account.code} · ${account.name}`]),
+  );
   const amount = (value: number) => formatCurrencyAmount(value, bill.currencyCode);
   const details = [
     ['Bill date', bill.date],
@@ -66,6 +83,7 @@ function VendorBillDetail({ billId }: Props) {
     ['Tax', amount(bill.taxAmount)],
     ['Total', amount(bill.totalAmount)],
     ['Amount paid', amount(bill.amountPaid)],
+    ['Outstanding balance', amount(balance)],
   ];
 
   return (
@@ -76,6 +94,11 @@ function VendorBillDetail({ billId }: Props) {
         <p className="mt-2 text-sm text-(--ink-soft)">
           {bill.vendorName} · {billStatusLabels[bill.status] ?? bill.status}
         </p>
+        {canRecordPayment && (
+          <Button className="mt-3" type="button" onClick={() => setShowPayment(true)}>
+            Record payment
+          </Button>
+        )}
       </header>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(250px,1fr)]">
         <Card className="min-w-0">
@@ -145,6 +168,7 @@ function VendorBillDetail({ billId }: Props) {
                   <TableHead>Date</TableHead>
                   <TableHead>Method</TableHead>
                   <TableHead>Reference</TableHead>
+                  <TableHead>Paid from</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -156,6 +180,12 @@ function VendorBillDetail({ billId }: Props) {
                       {payment.paymentMethod.toLowerCase().replaceAll('_', ' ')}
                     </TableCell>
                     <TableCell>{payment.referenceNumber || '—'}</TableCell>
+                    <TableCell>
+                      {payment.fundingAccountId
+                        ? (fundingAccountLabels.get(payment.fundingAccountId) ??
+                          payment.fundingAccountId)
+                        : '—'}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {amount(payment.amount)}
                     </TableCell>
@@ -165,6 +195,15 @@ function VendorBillDetail({ billId }: Props) {
             </Table>
           ))}
       </Card>
+      {showPayment && canPay && (
+        <RecordVendorBillPaymentDialog
+          key={billId}
+          billId={billId}
+          balance={balance}
+          currencyCode={bill.currencyCode}
+          onClose={() => setShowPayment(false)}
+        />
+      )}
     </div>
   );
 }
