@@ -235,12 +235,21 @@ const organizationSettingsRoute = createRoute({
   ),
 });
 
-const organizationUsersRoute = createRoute({
+const organizationMembersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/organization/users',
   component: lazyRouteComponent(
-    () => import('@/src/features/organization/pages/OrganizationUsersPage'),
-    'OrganizationUsersPage',
+    () => import('@/src/features/organization/pages/OrganizationMembersPage'),
+    'OrganizationMembersPage',
+  ),
+});
+
+const organizationInvitationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/invitations',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationInvitationsPage'),
+    'OrganizationInvitationsPage',
   ),
 });
 
@@ -631,7 +640,8 @@ const routeTree = rootRoute.addChildren([
   protectedLayoutRoute.addChildren([
     dashboardRoute,
     organizationSettingsRoute,
-    organizationUsersRoute,
+    organizationMembersRoute,
+    organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountCreateRoute,

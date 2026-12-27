@@ -1,13 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { getApiErrorMessage } from '@/src/lib/api-error';
 import { useOrganizationSettings } from '../api/settings';
 import { OrganizationSettingsForm } from '../components/OrganizationSettingsForm';
 
 export function OrganizationSettingsPage() {
-  const navigate = useNavigate();
   const { access, settings, organization, canRead, canWrite, canReadCurrencies, session } =
     useOrganizationSettings();
   const failed = access.isError ? access : canRead && settings.isError ? settings : null;
@@ -23,14 +22,18 @@ export function OrganizationSettingsPage() {
             <span className="rounded-full bg-(--paper-2) px-3 py-1 text-sm">Read only</span>
           )}
           {organization && (
-            <Button
-              type="button"
-              variant="pill-ghost"
-              className="border border-(--rule)"
-              onClick={() => navigate({ to: '/organization/users' })}
-            >
-              Manage users
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {access.data?.permissions.includes('user:read') && (
+                <Button asChild variant="pill-ghost" className="border border-(--rule)">
+                  <Link to="/organization/users">Members</Link>
+                </Button>
+              )}
+              {access.data?.permissions.includes('invitation:read') && (
+                <Button asChild variant="pill-ghost" className="border border-(--rule)">
+                  <Link to="/organization/invitations">Pending invitations</Link>
+                </Button>
+              )}
+            </div>
           )}
         </header>
         {failed ? (

@@ -140,11 +140,19 @@ const moduleNavigation: readonly NavigationModule[] = [
         label: 'Organization settings',
         icon: <Settings01Icon size={17} />,
         to: '/organization/settings',
+        permission: 'organization:read',
       },
       {
-        label: 'Users and invitations',
+        label: 'Members',
         icon: <UserGroupIcon size={17} />,
         to: '/organization/users',
+        permission: 'user:read',
+      },
+      {
+        label: 'Pending invitations',
+        icon: <UserGroupIcon size={17} />,
+        to: '/organization/invitations',
+        permission: 'invitation:read',
       },
     ],
   },
@@ -207,12 +215,14 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   const { user, setUser, logout } = useAuthStore();
   const { data: sessionUser } = useUser();
   const { data: permissions, isSuccess: permissionsLoaded } = usePermissions();
-  const canReadOrganization =
+  const canBrowseOrganization =
     permissionsLoaded &&
     !!permissions.organizationId &&
-    permissions.permissions.includes('organization:read');
+    ['organization:read', 'user:read', 'invitation:read'].some((permission) =>
+      permissions.permissions.includes(permission),
+    );
   const visibleModules = moduleNavigation.filter(
-    (item) => item.label !== 'Organization Management' || canReadOrganization,
+    (item) => item.label !== 'Organization Management' || canBrowseOrganization,
   );
 
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
