@@ -222,9 +222,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   )?.section;
   const section = selectedView?.pathname === pathname ? selectedView.section : routeSection;
   const currentModule = visibleModules.find((item) => item.section && item.section === section);
+  const navigationDirection = currentModule ? 'forward' : 'back';
 
   useEffect(() => {
-    if (selectedView?.pathname === pathname) navigationRef.current?.focus();
+    if (selectedView?.pathname === pathname) navigationRef.current?.focus({ preventScroll: true });
   }, [pathname, selectedView]);
 
   useEffect(() => {
@@ -252,70 +253,75 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
         ref={navigationRef}
         tabIndex={-1}
         aria-label={currentModule?.label ?? 'Workspace navigation'}
-        className="min-h-0 min-w-0 flex-1 space-y-[18px] overflow-x-hidden overflow-y-auto"
+        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
       >
-        {currentModule?.links ? (
-          <div className="grid gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <Button
-                type="button"
-                variant="pill-ghost"
-                size="icon-sm"
-                aria-label="Back to all modules"
-                onClick={() => setSelectedView({ pathname, section: null })}
-              >
-                <ArrowLeft01Icon size={16} aria-hidden="true" />
-              </Button>
-              <h2 className="min-w-0 text-sm font-medium">{currentModule.label}</h2>
+        <div
+          data-direction={selectedView?.pathname === pathname ? navigationDirection : undefined}
+          className="motion-safe:data-[direction]:animate-in motion-safe:data-[direction]:fade-in-40 motion-safe:data-[direction=forward]:slide-in-from-right-3 motion-safe:data-[direction=back]:slide-in-from-left-3 space-y-[18px] duration-180 ease-out"
+        >
+          {currentModule?.links ? (
+            <div className="grid gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  size="icon-sm"
+                  aria-label="Back to all modules"
+                  onClick={() => setSelectedView({ pathname, section: null })}
+                >
+                  <ArrowLeft01Icon size={16} aria-hidden="true" />
+                </Button>
+                <h2 className="min-w-0 text-sm font-medium">{currentModule.label}</h2>
+              </div>
+              <DashboardSectionNavigation
+                links={currentModule.links}
+                pathname={pathname}
+                permissions={permissions?.permissions ?? []}
+                onNavigate={handleNavigate}
+              />
             </div>
-            <DashboardSectionNavigation
-              links={currentModule.links}
-              pathname={pathname}
-              permissions={permissions?.permissions ?? []}
-              onNavigate={handleNavigate}
-            />
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-              <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-                Modules
-              </p>
-              {visibleModules.map((item) => {
-                const section = item.section;
-                return (
-                  <DashboardNavItem
-                    key={item.label}
-                    label={item.label}
-                    icon={item.icon}
-                    active={item.to === pathname}
-                    opensModule={!!section}
-                    onClick={() => {
-                      if (section) setSelectedView({ pathname, section });
-                      else handleNavigate(item.to);
-                    }}
-                  />
-                );
-              })}
-            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+                <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
+                  Modules
+                </p>
+                {visibleModules.map((item) => {
+                  const section = item.section;
+                  return (
+                    <DashboardNavItem
+                      key={item.label}
+                      label={item.label}
+                      icon={item.icon}
+                      active={item.to === pathname}
+                      opensModule={!!section}
+                      onClick={() => {
+                        if (section) setSelectedView({ pathname, section });
+                        else handleNavigate(item.to);
+                      }}
+                    />
+                  );
+                })}
+              </div>
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-              <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-                Account
-              </p>
-              <DashboardNavItem
-                label="Settings"
-                icon={<Settings01Icon size={18} />}
-                onClick={onClose}
-              />
-              <DashboardNavItem
-                label="Help center"
-                icon={<HelpCircleIcon size={18} />}
-                onClick={onClose}
-              />
-            </div>
-          </>
-        )}
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+                <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
+                  Account
+                </p>
+                <DashboardNavItem
+                  label="Settings"
+                  icon={<Settings01Icon size={18} />}
+                  onClick={onClose}
+                />
+                <DashboardNavItem
+                  label="Help center"
+                  icon={<HelpCircleIcon size={18} />}
+                  onClick={onClose}
+                />
+              </div>
+            </>
+          )}
+        </div>
       </nav>
 
       <DropdownMenu>
