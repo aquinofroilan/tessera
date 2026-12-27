@@ -1,5 +1,6 @@
 type StaticBreadcrumbRoute =
   | '/dashboard'
+  | '/organization/settings'
   | '/inventory'
   | '/inventory/products'
   | '/inventory/variants'
@@ -121,6 +122,14 @@ export function getDashboardBreadcrumbs(pathname: string): DashboardBreadcrumb[]
 
   if (pathname === '/organization/settings') {
     return [workspaceBreadcrumb, { label: 'Organization' }, { label: 'Settings' }];
+  }
+
+  if (pathname === '/organization/users') {
+    return [
+      workspaceBreadcrumb,
+      { label: 'Organization', target: { to: '/organization/settings' } },
+      { label: 'Users' },
+    ];
   }
 
   if (pathname === '/inventory') {

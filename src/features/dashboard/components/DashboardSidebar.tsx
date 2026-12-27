@@ -90,6 +90,7 @@ const getModuleSubnavId = (label: string) => {
   if (label === 'Inventory') return 'inventory-module-subnav';
   if (label === 'Finance & Accounting') return 'finance-module-subnav';
   if (label === 'Procurement') return 'procurement-module-subnav';
+  if (label === 'Organization Management') return 'organization-module-subnav';
   return undefined;
 };
 
@@ -115,6 +116,7 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
   const isInventoryRoute = isRouteWithin(pathname, '/inventory');
   const isFinanceRoute = isRouteWithin(pathname, '/finance');
   const isProcurementRoute = isRouteWithin(pathname, '/procurement');
+  const isOrganizationRoute = isRouteWithin(pathname, '/organization');
 
   const handleLogout = () => {
     logout();
@@ -126,7 +128,7 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
       <Button
         variant="pill-ghost"
         type="button"
-        className={`fixed inset-0 z-[19] size-auto bg-(--ink)/30 p-0 transition-opacity duration-200 lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        className={`fixed inset-0 z-[19] size-auto rounded-none bg-transparent p-0 backdrop-blur-sm transition-opacity duration-200 hover:border-transparent hover:bg-transparent active:bg-transparent lg:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
         aria-label="Close navigation"
         onClick={onClose}
       />
@@ -197,18 +199,19 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                   {...item}
                   active={
                     (item.label === 'Overview' && pathname === '/dashboard') ||
-                    (item.label === 'Organization Management' &&
-                      pathname === '/organization/settings')
+                    (item.label === 'Organization Management' && isOrganizationRoute)
                   }
                   expanded={
                     (item.label === 'Inventory' && isInventoryRoute) ||
                     (item.label === 'Finance & Accounting' && isFinanceRoute) ||
-                    (item.label === 'Procurement' && isProcurementRoute)
+                    (item.label === 'Procurement' && isProcurementRoute) ||
+                    (item.label === 'Organization Management' && isOrganizationRoute)
                   }
                   hasSubmenu={
                     item.label === 'Inventory' ||
                     item.label === 'Finance & Accounting' ||
-                    item.label === 'Procurement'
+                    item.label === 'Procurement' ||
+                    item.label === 'Organization Management'
                   }
                   ariaControls={getModuleSubnavId(item.label)}
                   onClick={() => {
@@ -452,6 +455,33 @@ export const DashboardSidebar = ({ open, onClose }: DashboardSidebarProps) => {
                       onClick={() => {
                         onClose();
                         navigate({ to: '/procurement/purchase-orders' });
+                      }}
+                    />
+                  </div>
+                ) : null}
+                {item.label === 'Organization Management' && isOrganizationRoute ? (
+                  <div
+                    id="organization-module-subnav"
+                    className="ml-5 grid border-l border-(--rule) pl-2"
+                  >
+                    <DashboardNavItem
+                      label="Organization settings"
+                      icon={<Settings01Icon size={17} />}
+                      active={pathname === '/organization/settings'}
+                      ariaCurrent={pathname === '/organization/settings' ? 'page' : undefined}
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/organization/settings' });
+                      }}
+                    />
+                    <DashboardNavItem
+                      label="Users and invitations"
+                      icon={<UserGroupIcon size={17} />}
+                      active={pathname === '/organization/users'}
+                      ariaCurrent={pathname === '/organization/users' ? 'page' : undefined}
+                      onClick={() => {
+                        onClose();
+                        navigate({ to: '/organization/users' });
                       }}
                     />
                   </div>
