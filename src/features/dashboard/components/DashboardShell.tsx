@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardTopbar } from './DashboardTopbar';
 
@@ -8,16 +9,42 @@ type DashboardShellProps = Readonly<{
 
 export const DashboardShell = ({ children }: DashboardShellProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = () => setSidebarOpen(false);
+
+  useEffect(() => {
+    // Keep the modal from retaining focus when the desktop sidebar takes over.
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setSidebarOpen(false);
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   return (
-    <div className="grid h-dvh grid-cols-1 overflow-hidden bg-(--paper) text-(--ink) lg:grid-cols-[248px_minmax(0,1fr)]">
-      <DashboardSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex h-dvh min-h-0 w-full min-w-0 flex-col">
-        <DashboardTopbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 lg:px-7 lg:py-7">
-          {children}
-        </main>
+    <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+      <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-(--paper) text-(--ink)">
+        <DashboardTopbar />
+        <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]">
+          <aside className="hidden min-h-0 border-r border-(--rule) bg-(--paper-2) lg:block">
+            {!sidebarOpen && <DashboardSidebar />}
+          </aside>
+          <main className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 lg:px-7 lg:py-7">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+      <SheetContent
+        side="left"
+        className="gap-0 overflow-hidden bg-(--paper-2) pt-10 data-[side=left]:max-w-[min(290px,calc(100vw-3rem))] lg:hidden"
+        overlayClassName="bg-transparent lg:hidden"
+      >
+        <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+        <SheetDescription className="sr-only">
+          Navigate workspace modules and account settings.
+        </SheetDescription>
+        <DashboardSidebar onClose={closeSidebar} />
+      </SheetContent>
+    </Sheet>
   );
 };

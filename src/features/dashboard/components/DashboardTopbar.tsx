@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { IconBell, IconMenu2, IconPlus, IconSearch } from '@/components/ui/hugeicons';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
+import { SheetTrigger } from '@/components/ui/sheet';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,30 +16,36 @@ import {
   type DashboardBreadcrumb,
 } from '@/src/features/dashboard/utils/getDashboardBreadcrumbs';
 
-type DashboardTopbarProps = Readonly<{
-  onMenuClick: () => void;
-}>;
-
-export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
+export const DashboardTopbar = () => {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const breadcrumbs = getDashboardBreadcrumbs(pathname);
 
   return (
     <header className="sticky top-0 z-10 flex h-[58px] shrink-0 items-center gap-2 border-b border-(--rule) bg-(--paper)/80 px-4 backdrop-blur-xl sm:gap-5 sm:px-7">
-      <Button
-        variant="pill-ghost"
-        size="icon-sm"
-        type="button"
-        className="relative grid shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) lg:hidden"
-        aria-label="Open navigation"
-        onClick={onMenuClick}
+      <SheetTrigger asChild>
+        <Button
+          variant="pill-ghost"
+          size="icon-sm"
+          type="button"
+          className="relative grid shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) lg:hidden"
+          aria-label="Open navigation"
+        >
+          <IconMenu2 size={19} aria-hidden="true" />
+        </Button>
+      </SheetTrigger>
+
+      <Link
+        to="/dashboard"
+        aria-label="Tessera workspace overview"
+        className="font-display flex shrink-0 items-center gap-1.5 text-xl font-medium tracking-[-0.02em] italic sm:text-2xl"
       >
-        <IconMenu2 size={19} aria-hidden="true" />
-      </Button>
+        Tessera
+        <span className="size-1.5 rounded-full bg-(--accent)" aria-hidden="true" />
+      </Link>
 
       <Breadcrumb
         aria-label="Breadcrumb navigation"
-        className="max-w-[min(45vw,30rem)] min-w-0 overflow-hidden"
+        className="hidden max-w-[min(45vw,30rem)] min-w-0 overflow-hidden sm:block"
       >
         <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden font-mono text-[10px] tracking-[0.08em] text-(--muted) uppercase sm:text-[11px]">
           {breadcrumbs.map((breadcrumb, index) => (
@@ -68,12 +75,12 @@ export const DashboardTopbar = ({ onMenuClick }: DashboardTopbarProps) => {
         type="button"
         variant="pill-ghost"
         size="icon-sm"
-        className="flex items-center justify-center rounded-lg border border-(--rule) bg-(--paper-2) text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:w-auto sm:min-w-[280px] sm:gap-2 sm:px-2.5"
+        className="flex items-center justify-center rounded-lg border border-(--rule) bg-(--paper-2) text-left text-(--muted) transition-colors hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) md:w-auto md:min-w-[280px] md:gap-2 md:px-2.5"
         aria-label="Search workspace"
       >
         <IconSearch size={16} aria-hidden="true" />
-        <span className="hidden text-[13px] sm:inline">Search workspace</span>
-        <kbd className="ml-auto hidden rounded border border-(--rule) bg-(--paper) px-1.5 py-px font-mono text-[10px] text-(--muted) sm:inline">
+        <span className="hidden text-[13px] md:inline">Search workspace</span>
+        <kbd className="ml-auto hidden rounded border border-(--rule) bg-(--paper) px-1.5 py-px font-mono text-[10px] text-(--muted) md:inline">
           ⌘ K
         </kbd>
       </Button>
