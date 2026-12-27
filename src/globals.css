@@ -77,10 +77,12 @@
     }
   }
   @keyframes sidebar-label-marquee {
-    0%, 15% {
+    0%,
+    15% {
       transform: translateX(0);
     }
-    80%, 100% {
+    80%,
+    100% {
       /* Move only by the width of the text that does not fit. */
       transform: translateX(min(0px, calc(100cqw - 100%)));
     }
