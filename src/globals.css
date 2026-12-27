@@ -70,9 +70,19 @@
 @theme inline {
   --container-screen-2xl: var(--breakpoint-2xl);
   --animate-brand-marquee: brand-marquee 38s linear infinite;
+  --animate-sidebar-label-marquee: sidebar-label-marquee 3s ease-in-out both;
   @keyframes brand-marquee {
     to {
       transform: translateX(-50%);
+    }
+  }
+  @keyframes sidebar-label-marquee {
+    0%, 15% {
+      transform: translateX(0);
+    }
+    80%, 100% {
+      /* Move only by the width of the text that does not fit. */
+      transform: translateX(min(0px, calc(100cqw - 100%)));
     }
   }
   --color-paper: var(--paper);

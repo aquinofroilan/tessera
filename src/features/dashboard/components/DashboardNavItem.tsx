@@ -31,7 +31,7 @@ export const DashboardNavItem = ({
       variant="pill-ghost"
       size="nav"
       type="button"
-      className={`group flex w-full items-center justify-start rounded-lg text-left text-[13.5px] tracking-[-0.003em] text-(--ink-soft) transition-colors duration-150 hover:bg-(--paper) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) ${stateClassName}`}
+      className={`group/nav-item flex w-full min-w-0 items-center justify-start rounded-lg text-left text-[13.5px] tracking-[-0.003em] text-(--ink-soft) transition-colors duration-150 hover:bg-(--paper) hover:text-(--ink) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ink) ${stateClassName}`}
       aria-current={ariaCurrent ?? (active ? 'page' : undefined)}
       onClick={onClick}
     >
@@ -41,7 +41,11 @@ export const DashboardNavItem = ({
       >
         {icon}
       </span>
-      <span>{label}</span>
+      <span className="@container min-w-0 flex-1 overflow-hidden" title={label}>
+        <span className="motion-safe:group-hover/nav-item:animate-sidebar-label-marquee motion-safe:group-focus-visible/nav-item:animate-sidebar-label-marquee block w-max whitespace-nowrap">
+          {label}
+        </span>
+      </span>
       {badge && (
         <span
           className={`ml-auto rounded-full px-1.5 py-px font-mono text-[10px] tracking-[0.02em] ${active ? 'bg-(--accent) text-(--paper)' : 'bg-(--rule) text-(--ink-soft)'}`}

@@ -35,7 +35,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useUser } from '@/src/features/auth/api/getUser';
 import { usePermissions } from '@/src/features/auth/api/permissions';
-import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { DashboardNavItem } from './DashboardNavItem';
 
@@ -181,7 +180,7 @@ function DashboardSectionNavigation({
   onNavigate: (to: NavigationLink['to']) => void;
 }>) {
   return (
-    <div className="grid gap-0.5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
       {links
         .filter((link) => !link.permission || permissions.includes(link.permission))
         .map((link) => {
@@ -207,11 +206,13 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user, setUser, logout } = useAuthStore();
   const { data: sessionUser } = useUser();
-  const { data: permissions } = usePermissions();
-  const { organization, canRead } = useOrganizationSettings();
-  const workspace = organization?.name ?? 'Current workspace';
+  const { data: permissions, isSuccess: permissionsLoaded } = usePermissions();
+  const canReadOrganization =
+    permissionsLoaded &&
+    !!permissions.organizationId &&
+    permissions.permissions.includes('organization:read');
   const visibleModules = moduleNavigation.filter(
-    (item) => item.label !== 'Organization Management' || canRead,
+    (item) => item.label !== 'Organization Management' || canReadOrganization,
   );
 
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
@@ -246,55 +247,12 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
 
   return (
     <div className="flex h-full min-h-0 flex-col p-3.5">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="pill-ghost"
-            size="nav"
-            className="mb-[18px] flex w-full items-center justify-start rounded-[10px] border border-(--rule) bg-(--paper) text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
-            aria-label="Choose workspace"
-          >
-            <span
-              className="font-display grid size-7 shrink-0 place-items-center rounded-[7px] bg-(--accent) text-sm font-medium text-(--paper) italic"
-              aria-hidden="true"
-            >
-              {workspace.charAt(0)}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <strong className="truncate text-[13px] font-medium tracking-[-0.005em]">
-                {workspace}
-              </strong>
-              <small className="truncate font-mono text-[10px] tracking-[0.03em] text-(--muted)">
-                {organization?.orgSlug ?? 'Workspace'}
-              </small>
-            </span>
-            <ArrowDown01Icon className="shrink-0 text-(--muted)" size={16} aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" className="w-[232px]">
-          <DropdownMenuLabel>Current workspace</DropdownMenuLabel>
-          <DropdownMenuItem disabled className="cursor-default opacity-100 focus:bg-transparent">
-            <span
-              className="font-display grid size-7 shrink-0 place-items-center rounded-[7px] bg-(--accent) text-sm font-medium text-(--paper) italic"
-              aria-hidden="true"
-            >
-              {workspace.charAt(0)}
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <strong className="truncate text-[13px] font-medium">{workspace}</strong>
-              <small className="truncate text-[11px] text-(--muted)">{organization?.orgSlug}</small>
-            </span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
       <nav
         key={currentModule?.section ?? 'modules'}
         ref={navigationRef}
         tabIndex={-1}
         aria-label={currentModule?.label ?? 'Workspace navigation'}
-        className="min-h-0 flex-1 space-y-[18px] overflow-y-auto"
+        className="min-h-0 min-w-0 flex-1 space-y-[18px] overflow-x-hidden overflow-y-auto"
       >
         {currentModule?.links ? (
           <div className="grid gap-3">
@@ -319,7 +277,7 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
           </div>
         ) : (
           <>
-            <div className="grid gap-0.5">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
               <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
                 Modules
               </p>
@@ -341,7 +299,7 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
               })}
             </div>
 
-            <div className="grid gap-0.5">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
               <p className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
                 Account
               </p>
