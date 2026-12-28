@@ -602,6 +602,15 @@ const indexRoute = createRoute({
   },
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/notifications',
+  component: lazyRouteComponent(
+    () => import('@/src/features/notifications/pages/NotificationsPage'),
+    'NotificationsPage',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
@@ -613,6 +622,7 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    notificationsRoute,
     hrHomeRoute,
     employeesRoute,
     crmHomeRoute,

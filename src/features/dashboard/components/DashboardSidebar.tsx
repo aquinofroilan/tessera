@@ -165,7 +165,7 @@ const moduleNavigation: readonly NavigationModule[] = [
     ],
   },
   { label: 'Manufacturing', icon: <ToolsIcon size={18} /> },
-  { label: 'Notifications', icon: <Notification01Icon size={18} /> },
+  { label: 'Notifications', icon: <Notification01Icon size={18} />, to: '/notifications' },
   {
     label: 'Organization Management',
     icon: <Building03Icon size={18} />,
