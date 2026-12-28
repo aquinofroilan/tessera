@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate, Link } from '@tanstack/react-router';
@@ -102,14 +103,10 @@ export function TaxGroupCreateForm() {
 
   return (
     <div className="w-full">
-      <div className="mb-6">
-        <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-          Create a tax group
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-          Combine organization tax rates into a group for products and transactions.
-        </p>
-      </div>
+      <PageHeader
+        title="Create a tax group"
+        description="Combine organization tax rates into a group for products and transactions."
+      />
 
       <form
         onSubmit={(event) => {

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -356,9 +357,7 @@ export function BankReconciliationPage() {
   return (
     <DashboardShell>
       <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
-        <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Bank reconciliation</h1>
-        </header>
+        <PageHeader title="Bank reconciliation" />
         <BankReconciliation key={session} />
       </div>
     </DashboardShell>

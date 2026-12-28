@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Card, CardContent } from '@/components/ui/card';
@@ -47,10 +48,7 @@ function VendorBillList() {
 
   return (
     <div className="w-full min-w-0">
-      <header className="mb-7 border-b border-(--rule) pb-6">
-        <p className="mb-2 text-sm text-(--muted)">Accounts Payable</p>
-        <h1 className="font-display text-4xl font-light tracking-tight">Vendor bills</h1>
-      </header>
+      <PageHeader title="Vendor bills" context="Accounts Payable" />
       {bills.isPending && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Spinner className="size-4" /> Loading vendor bills…

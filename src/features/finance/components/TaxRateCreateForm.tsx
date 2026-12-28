@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -89,24 +90,22 @@ export function TaxRateCreateForm() {
 
   return (
     <div className="w-full">
-      <div className="mb-6">
-        <Button
-          type="button"
-          variant="pill-ghost"
-          size="sm"
-          className="mb-5 -ml-2 text-(--ink-soft) hover:bg-(--paper-2)"
-          onClick={returnToPreviousPage}
-        >
-          <ArrowLeft size={15} />
-          Back
-        </Button>
-        <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-          Add a tax rate
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-          Create an organization tax rate that can be combined into a tax group.
-        </p>
-      </div>
+      <PageHeader
+        title="Add a tax rate"
+        context={
+          <Button
+            type="button"
+            variant="pill-ghost"
+            size="sm"
+            className="mb-5 -ml-2 text-(--ink-soft) hover:bg-(--paper-2)"
+            onClick={returnToPreviousPage}
+          >
+            <ArrowLeft size={15} />
+            Back
+          </Button>
+        }
+        description="Create an organization tax rate that can be combined into a tax group."
+      />
 
       <form
         onSubmit={(event) => {

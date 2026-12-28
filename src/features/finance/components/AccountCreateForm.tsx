@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -85,14 +86,10 @@ export function AccountCreateForm() {
 
   return (
     <div className="w-full">
-      <header className="mb-6">
-        <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-          Create an account
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-          Add an account to this organization’s chart of accounts.
-        </p>
-      </header>
+      <PageHeader
+        title="Create an account"
+        description="Add an account to this organization’s chart of accounts."
+      />
 
       <form
         onSubmit={(event) => {

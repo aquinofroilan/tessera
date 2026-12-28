@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -132,52 +133,53 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
           </div>
         ) : account ? (
           <>
-            <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-              <div>
-                <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-                  {account.name}
-                </h1>
-                <p className="mt-2 font-mono text-sm text-(--ink-soft)">{account.code}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <AccountStatus active={account.isActive} isSystem={account.isSystemAccount} />
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <Pencil size={15} />
-                  Edit
-                </Button>
-                {!account.isActive ? (
+            <PageHeader
+              title={account.name}
+              description={account.code}
+              actions={
+                <>
+                  <AccountStatus active={account.isActive} isSystem={account.isSystemAccount} />
                   <Button
                     type="button"
                     variant="pill-ghost"
                     className="border border-(--rule)"
-                    onClick={activate}
-                    disabled={activateMutation.isPending}
+                    onClick={() => setIsEditing(true)}
                   >
-                    {activateMutation.isPending ? (
-                      <Spinner className="size-4 text-current" aria-label="Reactivating account" />
-                    ) : (
-                      <Check size={15} />
-                    )}
-                    {activateMutation.isPending ? 'Reactivating…' : 'Reactivate'}
+                    <Pencil size={15} />
+                    Edit
                   </Button>
-                ) : !account.isSystemAccount ? (
-                  <Button
-                    type="button"
-                    variant="pill-ghost"
-                    className="text-(--accent-deep) hover:bg-(--accent-soft)"
-                    onClick={() => setIsDeactivating(true)}
-                  >
-                    <Trash2 size={15} />
-                    Deactivate
-                  </Button>
-                ) : null}
-              </div>
-            </header>
+                  {!account.isActive ? (
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      className="border border-(--rule)"
+                      onClick={activate}
+                      disabled={activateMutation.isPending}
+                    >
+                      {activateMutation.isPending ? (
+                        <Spinner
+                          className="size-4 text-current"
+                          aria-label="Reactivating account"
+                        />
+                      ) : (
+                        <Check size={15} />
+                      )}
+                      {activateMutation.isPending ? 'Reactivating…' : 'Reactivate'}
+                    </Button>
+                  ) : !account.isSystemAccount ? (
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      className="text-(--accent-deep) hover:bg-(--accent-soft)"
+                      onClick={() => setIsDeactivating(true)}
+                    >
+                      <Trash2 size={15} />
+                      Deactivate
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.6fr)]">
               <Card>

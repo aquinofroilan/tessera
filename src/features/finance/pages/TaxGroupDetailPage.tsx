@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Pencil, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -95,37 +96,35 @@ export function TaxGroupDetailPage({ groupId }: TaxGroupDetailPageProps) {
           </div>
         ) : group ? (
           <>
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-              <div>
-                <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-                  {group.name}
-                </h1>
-                <p className="mt-2 font-mono text-sm text-(--ink-soft)">{group.code}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <StatusBadge isActive={group.isActive} />
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <Pencil size={15} />
-                  Edit
-                </Button>
-                {group.isActive ? (
+            <PageHeader
+              title={group.name}
+              description={group.code}
+              actions={
+                <>
+                  <StatusBadge isActive={group.isActive} />
                   <Button
                     type="button"
                     variant="pill-ghost"
-                    className="text-(--accent-deep) hover:bg-(--accent-soft)"
-                    onClick={() => setIsDeactivating(true)}
+                    className="border border-(--rule)"
+                    onClick={() => setIsEditing(true)}
                   >
-                    <Trash2 size={15} />
-                    Deactivate
+                    <Pencil size={15} />
+                    Edit
                   </Button>
-                ) : null}
-              </div>
-            </div>
+                  {group.isActive ? (
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      className="text-(--accent-deep) hover:bg-(--accent-soft)"
+                      onClick={() => setIsDeactivating(true)}
+                    >
+                      <Trash2 size={15} />
+                      Deactivate
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.45fr)]">
               <Card>

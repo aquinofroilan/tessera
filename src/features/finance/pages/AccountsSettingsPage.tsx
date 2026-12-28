@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -52,26 +53,24 @@ export function AccountsSettingsPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Chart of accounts
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Manage the accounts used to classify this organization’s financial activity.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
-          >
-            <Link to="/finance/accounts/new">
-              <Plus size={15} aria-hidden="true" />
-              Add account
-            </Link>
-          </Button>
-        </header>
+        <PageHeader
+          title="Chart of accounts"
+          description="Manage the accounts used to classify this organization’s financial activity."
+          actions={
+            <>
+              <Button
+                asChild
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Link to="/finance/accounts/new">
+                  <Plus size={15} aria-hidden="true" />
+                  Add account
+                </Link>
+              </Button>
+            </>
+          }
+        />
 
         <section aria-labelledby="accounts-heading">
           <Card className="overflow-hidden">
