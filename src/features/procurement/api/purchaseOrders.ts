@@ -101,10 +101,11 @@ export const generatePurchaseOrderBill = (
 ): Promise<GeneratePurchaseOrderBillResponse> =>
   axios.post(`${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/generate-bill`, body);
 
-export const usePurchaseOrders = (params: PurchaseOrderListParams = {}) =>
+export const usePurchaseOrders = (params: PurchaseOrderListParams = {}, enabled = true) =>
   useQuery({
     queryKey: [...PURCHASE_ORDERS_QUERY_KEY, params],
     queryFn: () => getPurchaseOrders(params),
+    enabled,
     retry: false,
   });
 

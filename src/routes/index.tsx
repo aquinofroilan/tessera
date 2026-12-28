@@ -226,12 +226,30 @@ export const dashboardRoute = createRoute({
   component: DashboardPage,
 });
 
+const accountSettingsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/account/settings',
+  component: lazyRouteComponent(
+    () => import('@/src/features/auth/pages/AccountSettingsPage'),
+    'AccountSettingsPage',
+  ),
+});
+
 const organizationSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/organization/settings',
   component: lazyRouteComponent(
     () => import('@/src/features/organization/pages/OrganizationSettingsPage'),
     'OrganizationSettingsPage',
+  ),
+});
+
+const activeSessionsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/account/settings/sessions',
+  component: lazyRouteComponent(
+    () => import('@/src/features/auth/pages/ActiveSessionsPage'),
+    'ActiveSessionsPage',
   ),
 });
 
@@ -257,6 +275,15 @@ const financeHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance',
   component: FinanceHomePage,
+});
+
+const bankReconciliationRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/banking/reconciliation',
+  component: lazyRouteComponent(
+    () => import('@/src/features/finance/pages/BankReconciliationPage'),
+    'BankReconciliationPage',
+  ),
 });
 
 const vendorBillsRoute = createRoute({
@@ -297,6 +324,29 @@ const accountDetailRoute = createRoute({
 function AccountDetailRouteComponent() {
   const { accountId } = accountDetailRoute.useParams();
   return <AccountDetailPage accountId={accountId} />;
+}
+
+const VendorPerformancePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorPerformancePage'),
+  'VendorPerformancePage',
+);
+
+const vendorPerformanceRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendor-performance',
+  validateSearch: z.object({ vendorId: z.uuid().optional().catch(undefined) }),
+  component: VendorPerformanceRouteComponent,
+});
+
+function VendorPerformanceRouteComponent() {
+  const { vendorId } = vendorPerformanceRoute.useSearch();
+  const navigate = vendorPerformanceRoute.useNavigate();
+  return (
+    <VendorPerformancePage
+      vendorId={vendorId}
+      onSelectVendor={(id) => void navigate({ search: { vendorId: id } })}
+    />
+  );
 }
 
 const vendorsRoute = createRoute({
@@ -639,16 +689,20 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
+    activeSessionsRoute,
     organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountCreateRoute,
     accountDetailRoute,
     vendorBillsRoute,
+    bankReconciliationRoute,
     vendorBillDetailRoute,
     vendorsRoute,
+    vendorPerformanceRoute,
     vendorCreateRoute,
     vendorDetailRoute,
     vendorEditRoute,

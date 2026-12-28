@@ -4,10 +4,11 @@ import { useAuthStore } from '@/src/features/auth/stores/authStore';
 
 export const ProtectedRoute = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
 
   if (!isAuthenticated) {
     return <Navigate to="/auth/signin" replace />;
   }
 
-  return <Outlet />;
+  return <Outlet key={sessionVersion} />;
 };

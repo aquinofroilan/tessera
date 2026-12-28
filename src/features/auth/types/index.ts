@@ -61,6 +61,11 @@ export interface ResetPasswordCredentials {
   newPassword: string;
 }
 
+export interface ChangePasswordCredentials {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface RequestMagicLinkCredentials {
   email: string;
 }

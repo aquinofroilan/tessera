@@ -73,7 +73,7 @@ export function AccountEditDialog({ account, onOpenChange }: AccountEditDialogPr
     >
       <DialogContent className="top-[12%] max-h-[80dvh] overflow-y-auto duration-200 sm:max-w-xl">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">Edit account</DialogTitle>
+          <DialogTitle className="font-display font-normal">Edit account</DialogTitle>
           <DialogDescription>
             Update the account name or description. Code, type, and parent remain fixed.
           </DialogDescription>

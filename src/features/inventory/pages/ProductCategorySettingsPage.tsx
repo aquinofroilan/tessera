@@ -248,9 +248,7 @@ const CategoryDetailsDialog = ({ category, onOpenChange }: CategoryDetailsDialog
     >
       <DialogContent className="data-open:slide-in-from-bottom-1 data-closed:slide-out-to-bottom-1 top-[12%] max-h-[80dvh] overflow-y-auto duration-200 sm:max-w-xl">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Edit product category
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Edit product category</DialogTitle>
           <DialogText>
             Update the category details or choose whether it is available for new products.
           </DialogText>
