@@ -1,3 +1,4 @@
+import { WarehouseCreateDialog } from '@/src/features/inventory/components/WarehouseCreateDialog';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -195,16 +196,18 @@ export function WarehousesPage({
             Clear filters
           </Button>
         ) : (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/warehouses/new">
-              <Plus size={15} aria-hidden="true" />
-              Add warehouse
-            </Link>
-          </Button>
+          <WarehouseCreateDialog
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add warehouse
+              </Button>
+            }
+          />
         )}
       </div>
     );
@@ -216,17 +219,19 @@ export function WarehousesPage({
         title: 'Warehouses',
         description: 'Manage storage facilities and their inventory locations.',
         actions: (
-          <Button
-            asChild
-            variant="pill-ghost"
-            size="default"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/warehouses/new">
-              <Plus size={15} aria-hidden="true" />
-              Add warehouse
-            </Link>
-          </Button>
+          <WarehouseCreateDialog
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                size="default"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add warehouse
+              </Button>
+            }
+          />
         ),
       }}
     >

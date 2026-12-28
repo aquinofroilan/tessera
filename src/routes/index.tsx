@@ -67,10 +67,6 @@ const WarehousesPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/WarehousesPage'),
   'WarehousesPage',
 );
-const WarehouseCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/WarehouseCreatePage'),
-  'WarehouseCreatePage',
-);
 const WarehouseDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/WarehouseDetailPage'),
   'WarehouseDetailPage',
@@ -462,7 +458,9 @@ const unitOfMeasureDetailRoute = createRoute({
 const warehouseCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/warehouses/new',
-  component: WarehouseCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/inventory/warehouses', replace: true });
+  },
 });
 
 const warehouseDetailRoute = createRoute({
