@@ -106,7 +106,20 @@ const moduleNavigation: readonly NavigationModule[] = [
       },
     ],
   },
-  { label: 'Human Resources', icon: <UserShield01Icon size={18} /> },
+  {
+    label: 'Human Resources',
+    icon: <UserShield01Icon size={18} />,
+    section: '/hr',
+    links: [
+      {
+        label: 'Overview',
+        icon: <DashboardSquare01Icon size={17} />,
+        to: '/hr',
+        matches: (path) => path === '/hr',
+      },
+      { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+    ],
+  },
   {
     label: 'Inventory',
     icon: <PackageIcon size={18} />,
