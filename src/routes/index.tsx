@@ -127,10 +127,6 @@ const VendorsPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorsPage'),
   'VendorsPage',
 );
-const VendorCreatePage = lazyRouteComponent(
-  () => import('@/src/features/procurement/pages/VendorCreatePage'),
-  'VendorCreatePage',
-);
 const VendorDetailPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorDetailPage'),
   'VendorDetailPage',
@@ -337,7 +333,9 @@ const vendorsRoute = createRoute({
 const vendorCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/vendors/new',
-  component: VendorCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/procurement/vendors', replace: true });
+  },
 });
 
 const vendorDetailRoute = createRoute({
