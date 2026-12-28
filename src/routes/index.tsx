@@ -127,10 +127,6 @@ const VendorBillDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/VendorBillDetailPage'),
   'VendorBillDetailPage',
 );
-const AccountCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/AccountCreatePage'),
-  'AccountCreatePage',
-);
 const AccountDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/AccountDetailPage'),
   'AccountDetailPage',
@@ -313,7 +309,9 @@ const accountsSettingsRoute = createRoute({
 const accountCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/accounts/new',
-  component: AccountCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/finance/accounts', replace: true });
+  },
 });
 
 const accountDetailRoute = createRoute({

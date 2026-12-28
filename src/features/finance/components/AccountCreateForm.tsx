@@ -1,10 +1,16 @@
-import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { useState, type ReactNode } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -41,7 +47,8 @@ const defaultValues: AccountFormValues = {
 const isAccountType = (value: string): value is AccountType =>
   accountTypes.some((type) => type === value);
 
-export function AccountCreateForm() {
+export function AccountCreateForm({ trigger }: Readonly<{ trigger: ReactNode }>) {
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const createMutation = useCreateAccount();
   const accountsQuery = useAccounts({ activeOnly: true });
@@ -66,6 +73,7 @@ export function AccountCreateForm() {
             toast.success('Account created', {
               description: `${created.code} · ${created.name} is ready to use.`,
             });
+            close();
             void navigate({
               to: '/finance/accounts/$accountId',
               params: { accountId: created.id },
@@ -84,203 +92,209 @@ export function AccountCreateForm() {
     },
   });
 
-  return (
-    <div className="w-full">
-      <DashboardShell.Header
-        title="Create an account"
-        description="Add an account to this organization’s chart of accounts."
-      />
+  function close() {
+    form.reset();
+    setOpen(false);
+  }
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void form.handleSubmit();
-        }}
-        className="grid w-full gap-5"
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        if (nextOpen) setOpen(true);
+        else close();
+      }}
+    >
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isPending}
       >
-        <Card>
-          <CardHeader>
-            <CardTitle>Account details</CardTitle>
-            <CardDescription>
-              Account codes are unique within the organization. Account type and parent cannot be
-              changed after creation.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup className="grid gap-5 sm:grid-cols-2">
-              <form.Field name="code">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Code <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        className="font-mono"
-                        placeholder="2160"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="name">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Name <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        placeholder="Purchase Order Encumbrances"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="type">
-                {(field) => (
-                  <Field>
+        <div className="grid gap-2">
+          <DialogTitle>Create an account</DialogTitle>
+          <DialogDescription>
+            Use a unique account code. Account type and parent are fixed after creation.
+          </DialogDescription>
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
+          className="grid w-full gap-5"
+        >
+          <FieldGroup className="grid gap-5 sm:grid-cols-2">
+            <form.Field name="code">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
                     <FieldLabel htmlFor={field.name}>
-                      Account type <span className="text-(--accent)">*</span>
+                      Code <span className="text-(--accent)">*</span>
                     </FieldLabel>
-                    <Select
-                      value={field.state.value}
-                      onValueChange={(value) => {
-                        if (!isAccountType(value)) return;
-                        field.handleChange(value);
-                        form.setFieldValue('parentId', null);
-                      }}
-                      disabled={isPending}
-                    >
-                      <SelectTrigger id={field.name}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {accountTypes.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                )}
-              </form.Field>
-              <form.Subscribe selector={(state) => state.values.type}>
-                {(type) => (
-                  <form.Field name="parentId">
-                    {(field) => {
-                      const parents = accounts.filter((account) => account.type === type);
-                      return (
-                        <Field>
-                          <FieldLabel htmlFor={field.name}>Parent account</FieldLabel>
-                          <Select
-                            value={field.state.value ?? 'NONE'}
-                            onValueChange={(value) =>
-                              field.handleChange(value === 'NONE' ? null : value)
-                            }
-                            disabled={isPending}
-                          >
-                            <SelectTrigger id={field.name}>
-                              <SelectValue placeholder="No parent (top-level account)" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="NONE">No parent (top-level account)</SelectItem>
-                              {parents.map((account) => (
-                                <SelectItem key={account.id} value={account.id}>
-                                  {account.code} · {account.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {accountsQuery.isError ? (
-                            <FieldDescription role="alert">
-                              {getApiErrorMessage(
-                                accountsQuery.error,
-                                'Parent accounts could not be loaded.',
-                                {
-                                  403: 'You do not have permission to read parent accounts. You can still create a top-level account.',
-                                },
-                              )}
-                            </FieldDescription>
-                          ) : accountsQuery.isPending ? (
-                            <FieldDescription>Loading parent accounts…</FieldDescription>
-                          ) : (
-                            <FieldDescription>
-                              Parent accounts must have the same account type.
-                            </FieldDescription>
-                          )}
-                        </Field>
-                      );
-                    }}
-                  </form.Field>
-                )}
-              </form.Subscribe>
-              <form.Field name="description">
-                {(field) => (
-                  <Field className="sm:col-span-2">
-                    <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                    <Textarea
+                    <Input
                       id={field.name}
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
-                      placeholder="Optional notes about this account"
+                      aria-invalid={isInvalid}
+                      className="font-mono"
+                      placeholder="2160"
                       disabled={isPending}
                     />
-                    <FieldDescription>Leave blank if no description is needed.</FieldDescription>
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
                   </Field>
-                )}
-              </form.Field>
-            </FieldGroup>
-          </CardContent>
-        </Card>
+                );
+              }}
+            </form.Field>
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Name <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      placeholder="Purchase Order Encumbrances"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="type">
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>
+                    Account type <span className="text-(--accent)">*</span>
+                  </FieldLabel>
+                  <Select
+                    value={field.state.value}
+                    onValueChange={(value) => {
+                      if (!isAccountType(value)) return;
+                      field.handleChange(value);
+                      form.setFieldValue('parentId', null);
+                    }}
+                    disabled={isPending}
+                  >
+                    <SelectTrigger id={field.name}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accountTypes.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
+            </form.Field>
+            <form.Subscribe selector={(state) => state.values.type}>
+              {(type) => (
+                <form.Field name="parentId">
+                  {(field) => {
+                    const parents = accounts.filter((account) => account.type === type);
+                    return (
+                      <Field>
+                        <FieldLabel htmlFor={field.name}>Parent account</FieldLabel>
+                        <Select
+                          value={field.state.value ?? 'NONE'}
+                          onValueChange={(value) =>
+                            field.handleChange(value === 'NONE' ? null : value)
+                          }
+                          disabled={isPending}
+                        >
+                          <SelectTrigger id={field.name}>
+                            <SelectValue placeholder="No parent (top-level account)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="NONE">No parent (top-level account)</SelectItem>
+                            {parents.map((account) => (
+                              <SelectItem key={account.id} value={account.id}>
+                                {account.code} · {account.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {accountsQuery.isError ? (
+                          <FieldDescription role="alert">
+                            {getApiErrorMessage(
+                              accountsQuery.error,
+                              'Parent accounts could not be loaded.',
+                              {
+                                403: 'You do not have permission to read parent accounts. You can still create a top-level account.',
+                              },
+                            )}
+                          </FieldDescription>
+                        ) : accountsQuery.isPending ? (
+                          <FieldDescription>Loading parent accounts…</FieldDescription>
+                        ) : (
+                          <FieldDescription>
+                            Parent accounts must have the same account type.
+                          </FieldDescription>
+                        )}
+                      </Field>
+                    );
+                  }}
+                </form.Field>
+              )}
+            </form.Subscribe>
+            <form.Field name="description">
+              {(field) => (
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor={field.name}>Description</FieldLabel>
+                  <Textarea
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    placeholder="Optional notes about this account"
+                    disabled={isPending}
+                  />
+                  <FieldDescription>Leave blank if no description is needed.</FieldDescription>
+                </Field>
+              )}
+            </form.Field>
+          </FieldGroup>
 
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="pill-ghost"
-            className="border border-(--rule)"
-            onClick={() => {
-              void navigate({ to: '/finance/accounts' });
-            }}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            disabled={isPending}
-          >
-            {isPending ? (
-              <Spinner className="size-4 text-current" aria-label="Creating account" />
-            ) : null}
-            {isPending ? 'Creating…' : 'Create account'}
-          </Button>
-        </div>
-      </form>
-    </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="pill-ghost"
+              className="border border-(--rule)"
+              onClick={close}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              disabled={isPending}
+            >
+              {isPending ? (
+                <Spinner className="size-4 text-current" aria-label="Creating account" />
+              ) : null}
+              {isPending ? 'Creating…' : 'Create account'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

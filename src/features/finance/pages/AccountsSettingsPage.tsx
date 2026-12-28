@@ -1,3 +1,4 @@
+import { AccountCreateForm } from '@/src/features/finance/components/AccountCreateForm';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -56,16 +57,17 @@ export function AccountsSettingsPage() {
         description: 'Manage the accounts used to classify this organization’s financial activity.',
         actions: (
           <>
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/accounts/new">
-                <Plus size={15} aria-hidden="true" />
-                Add account
-              </Link>
-            </Button>
+            <AccountCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Add account
+                </Button>
+              }
+            />
           </>
         ),
       }}
@@ -316,16 +318,17 @@ export function AccountsSettingsPage() {
                       Clear filters
                     </Button>
                   ) : (
-                    <Button
-                      asChild
-                      variant="pill-ghost"
-                      className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                    >
-                      <Link to="/finance/accounts/new">
-                        <Plus size={15} aria-hidden="true" />
-                        Create account
-                      </Link>
-                    </Button>
+                    <AccountCreateForm
+                      trigger={
+                        <Button
+                          variant="pill-ghost"
+                          className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                        >
+                          <Plus size={15} aria-hidden="true" />
+                          Create account
+                        </Button>
+                      }
+                    />
                   )}
                 </div>
               )}
