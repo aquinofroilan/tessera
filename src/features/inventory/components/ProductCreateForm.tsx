@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
@@ -174,14 +175,10 @@ export const ProductCreateForm = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-6">
-        <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-          Add a product
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-          Create a product master record to use across inventory, sales, and purchasing.
-        </p>
-      </div>
+      <PageHeader
+        title="Add a product"
+        description="Create a product master record to use across inventory, sales, and purchasing."
+      />
 
       {createdProduct ? (
         <div

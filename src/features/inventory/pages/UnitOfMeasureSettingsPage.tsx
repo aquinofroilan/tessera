@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -18,26 +19,22 @@ export function UnitOfMeasureSettingsPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Units of measure
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Manage inventory units and their base-unit conversions.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
-          >
-            <Link to="/inventory/settings/uoms/new">
-              <Plus size={15} aria-hidden="true" />
-              Add unit
-            </Link>
-          </Button>
-        </header>
+        <PageHeader
+          title="Units of measure"
+          description="Manage inventory units and their base-unit conversions."
+          actions={
+            <Button
+              asChild
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/inventory/settings/uoms/new">
+                <Plus size={15} aria-hidden="true" />
+                Add unit
+              </Link>
+            </Button>
+          }
+        />
 
         <section aria-label="Unit conversion" className="mb-6">
           <UnitConversionCard />

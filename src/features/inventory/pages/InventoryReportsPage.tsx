@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -111,17 +112,10 @@ export function InventoryReportsPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-            Inventory / Reports
-          </p>
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Inventory reports
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Review valuation, balances, movement history, low stock, and lot expiry.
-          </p>
-        </header>
+        <PageHeader
+          title="Inventory reports"
+          description="Review valuation, balances, movement history, low stock, and lot expiry."
+        />
 
         <Card className="mb-5">
           <CardHeader>

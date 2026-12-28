@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -91,14 +92,10 @@ export function WarehouseCreatePage() {
   return (
     <DashboardShell>
       <div className="w-full max-w-4xl">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Add a warehouse
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Set up a facility and define whether it can hold stock below zero.
-          </p>
-        </header>
+        <PageHeader
+          title="Add a warehouse"
+          description="Set up a facility and define whether it can hold stock below zero."
+        />
 
         <Card>
           <CardHeader>

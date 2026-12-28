@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -213,27 +214,23 @@ export function WarehousesPage({
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Warehouses
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Manage storage facilities and their inventory locations.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            size="default"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
-          >
-            <Link to="/inventory/warehouses/new">
-              <Plus size={15} aria-hidden="true" />
-              Add warehouse
-            </Link>
-          </Button>
-        </header>
+        <PageHeader
+          title="Warehouses"
+          description="Manage storage facilities and their inventory locations."
+          actions={
+            <Button
+              asChild
+              variant="pill-ghost"
+              size="default"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/inventory/warehouses/new">
+                <Plus size={15} aria-hidden="true" />
+                Add warehouse
+              </Link>
+            </Button>
+          }
+        />
 
         <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_180px]">
           <div className="grid gap-1.5">

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus, Search } from '@/components/ui/hugeicons';
@@ -97,20 +98,11 @@ export function StockMovementsPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-5 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-              Inventory / Stock
-            </p>
-            <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-              Stock movements
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-              Review the immutable movement ledger and record inventory changes.
-            </p>
-          </div>
-          <CreateMovementSheet />
-        </div>
+        <PageHeader
+          title="Stock movements"
+          description="Review the immutable movement ledger and record inventory changes."
+          actions={<CreateMovementSheet />}
+        />
 
         <StockAvailabilityPanel />
 

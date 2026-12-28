@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -54,49 +55,45 @@ export function CountSessionsPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Inventory counts
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Schedule, record, and post physical inventory counts.
-            </p>
-          </div>
-          <div className="mt-5 flex flex-wrap items-end gap-3 sm:mt-0">
-            <div className="grid gap-1.5 sm:min-w-40">
-              <span className="text-xs font-medium text-(--ink-soft)">Status</span>
-              <Select
-                value={status ?? 'ALL'}
-                onValueChange={(value) => {
-                  setStatus(value === 'ALL' ? undefined : (value as CountSessionStatus));
-                }}
+        <PageHeader
+          title="Inventory counts"
+          description="Schedule, record, and post physical inventory counts."
+          actions={
+            <>
+              <div className="grid gap-1.5 sm:min-w-40">
+                <span className="text-xs font-medium text-(--ink-soft)">Status</span>
+                <Select
+                  value={status ?? 'ALL'}
+                  onValueChange={(value) => {
+                    setStatus(value === 'ALL' ? undefined : (value as CountSessionStatus));
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All statuses</SelectItem>
+                    {statuses.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                asChild
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All statuses</SelectItem>
-                  {statuses.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {item}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/inventory/counts/new">
-                <Plus size={15} />
-                Create count
-              </Link>
-            </Button>
-          </div>
-        </div>
+                <Link to="/inventory/counts/new">
+                  <Plus size={15} />
+                  Create count
+                </Link>
+              </Button>
+            </>
+          }
+        />
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule)">

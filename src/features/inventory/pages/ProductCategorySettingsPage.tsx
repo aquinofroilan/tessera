@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
@@ -490,14 +491,10 @@ export const ProductCategorySettingsPage = () => {
   return (
     <DashboardShell>
       <div className="w-full">
-        <div className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Product categories
-          </h1>
-          <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-            Keep product categories consistent across your organization.
-          </p>
-        </div>
+        <PageHeader
+          title="Product categories"
+          description="Keep product categories consistent across your organization."
+        />
 
         <div className="grid w-full gap-5 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.4fr)]">
           <ProductCategoryEditor />

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
@@ -122,14 +123,10 @@ export function ReorderRuleCreatePage() {
   return (
     <DashboardShell>
       <div className="w-full max-w-3xl">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Create reorder rule
-          </h1>
-          <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-            Set thresholds for a product at a warehouse.
-          </p>
-        </header>
+        <PageHeader
+          title="Create reorder rule"
+          description="Set thresholds for a product at a warehouse."
+        />
 
         <Card>
           <CardHeader>

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -60,27 +61,23 @@ export function UnitOfMeasureDetailPage({ unitId }: UnitOfMeasureDetailPageProps
         </div>
       ) : unitQuery.data ? (
         <div className="w-full">
-          <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-            <div>
-              <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-                {unitQuery.data.code}
-              </p>
-              <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-                {unitQuery.data.name}
-              </h1>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${unitQuery.data.isActive ? 'bg-(--moss-soft) text-(--moss)' : 'bg-(--paper-2) text-(--muted)'}`}
-              >
-                {unitQuery.data.isActive ? 'Active' : 'Inactive'}
-              </span>
-              <UnitOfMeasureEditSheet unit={unitQuery.data} />
-              {unitQuery.data.isActive ? (
-                <UnitOfMeasureDeactivateDialog unit={unitQuery.data} />
-              ) : null}
-            </div>
-          </header>
+          <PageHeader
+            title={unitQuery.data.name}
+            context={unitQuery.data.code}
+            actions={
+              <>
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${unitQuery.data.isActive ? 'bg-(--moss-soft) text-(--moss)' : 'bg-(--paper-2) text-(--muted)'}`}
+                >
+                  {unitQuery.data.isActive ? 'Active' : 'Inactive'}
+                </span>
+                <UnitOfMeasureEditSheet unit={unitQuery.data} />
+                {unitQuery.data.isActive ? (
+                  <UnitOfMeasureDeactivateDialog unit={unitQuery.data} />
+                ) : null}
+              </>
+            }
+          />
 
           <div className="grid w-full gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
             <Card>

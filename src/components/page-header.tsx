@@ -2,15 +2,17 @@ import type { ReactNode } from 'react';
 
 type PageHeaderProps = Readonly<{
   title: string;
+  context?: string;
   description?: string;
   actions?: ReactNode;
 }>;
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export function PageHeader({ title, context, description, actions }: PageHeaderProps) {
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
       <div className="min-w-0">
-        <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
+        {context && <p className="mb-2 font-mono text-sm text-(--ink-soft)">{context}</p>}
+        <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em] break-words">
           {title}
         </h1>
         {description && (

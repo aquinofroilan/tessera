@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -115,44 +116,40 @@ export function CountSessionDetailPage({ countId }: CountSessionDetailPageProps)
         </div>
       ) : count ? (
         <>
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-            <div>
-              <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-                {count.code}
-              </h1>
-              <p className="mt-2 font-mono text-sm text-(--ink-soft)">
-                {warehouseQuery.data?.name ?? count.warehouseId}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex h-10 items-center rounded-full bg-(--paper-2) px-3 text-xs font-medium text-(--ink-soft)">
-                {count.status}
-              </span>
-              {canOperate ? (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  onClick={() => setPostOpen(true)}
-                  disabled={postMutation.isPending}
-                >
-                  Post count
-                </Button>
-              ) : null}
-              {canOperate ? (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="text-(--accent-deep) hover:bg-(--accent-soft)"
-                  onClick={() => setCancelOpen(true)}
-                  disabled={cancelMutation.isPending}
-                >
-                  <Trash2 size={15} />
-                  Cancel count
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          <PageHeader
+            title={count.code}
+            description={warehouseQuery.data?.name ?? count.warehouseId}
+            actions={
+              <>
+                <span className="inline-flex h-10 items-center rounded-full bg-(--paper-2) px-3 text-xs font-medium text-(--ink-soft)">
+                  {count.status}
+                </span>
+                {canOperate ? (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                    onClick={() => setPostOpen(true)}
+                    disabled={postMutation.isPending}
+                  >
+                    Post count
+                  </Button>
+                ) : null}
+                {canOperate ? (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="text-(--accent-deep) hover:bg-(--accent-soft)"
+                    onClick={() => setCancelOpen(true)}
+                    disabled={cancelMutation.isPending}
+                  >
+                    <Trash2 size={15} />
+                    Cancel count
+                  </Button>
+                ) : null}
+              </>
+            }
+          />
 
           <Card className="mb-5">
             <CardHeader>

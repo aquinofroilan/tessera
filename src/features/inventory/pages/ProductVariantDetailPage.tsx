@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { formatDistanceToNow } from 'date-fns';
 import type { ReactNode } from 'react';
 import { Tag } from '@/components/ui/hugeicons';
@@ -130,29 +131,27 @@ function VariantDetails({
 
   return (
     <>
-      <div className="mb-7 flex items-end justify-between gap-5 border-b border-(--rule) pb-6 max-sm:block">
-        <div className="min-w-0">
-          <p className="font-mono text-sm text-(--ink-soft)">{variant.code}</p>
-          <h1 className="font-display mt-1 text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-0.03em] break-words">
-            {variant.name}
-          </h1>
-        </div>
-        <div className="mt-5 flex shrink-0 items-center gap-2 sm:mt-0">
-          <ProductVariantEditSheet productId={productId} variant={variant} />
-          {variant.isActive && (
-            <ProductVariantDeactivateDialog
-              productId={productId}
-              variantId={variant.id}
-              variantName={variant.name}
-            />
-          )}
-          <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${statusClassName}`}
-          >
-            {statusLabel}
-          </span>
-        </div>
-      </div>
+      <PageHeader
+        title={variant.name}
+        context={variant.code}
+        actions={
+          <>
+            <ProductVariantEditSheet productId={productId} variant={variant} />
+            {variant.isActive && (
+              <ProductVariantDeactivateDialog
+                productId={productId}
+                variantId={variant.id}
+                variantName={variant.name}
+              />
+            )}
+            <span
+              className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${statusClassName}`}
+            >
+              {statusLabel}
+            </span>
+          </>
+        }
+      />
 
       <Card>
         <CardContent className="p-5 sm:p-6">

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Pencil, Trash2 } from '@/components/ui/hugeicons';
@@ -66,37 +67,32 @@ export function ReorderRuleDetailPage({ ruleId }: ReorderRuleDetailPageProps) {
         </div>
       ) : rule ? (
         <>
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-            <div>
-              <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-                Reorder rule
-              </h1>
-              <p className="mt-2 text-sm text-(--ink-soft)">
-                {productQuery.data?.name ?? 'Loading product…'} ·{' '}
-                {warehouseQuery.data?.name ?? 'Loading warehouse…'}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="pill-ghost"
-                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                onClick={() => setEditing(true)}
-              >
-                <Pencil size={15} />
-                Edit thresholds
-              </Button>
-              <Button
-                type="button"
-                variant="pill-ghost"
-                className="text-(--accent-deep) hover:bg-(--accent-soft)"
-                onClick={() => setDeleting(true)}
-              >
-                <Trash2 size={15} />
-                Delete
-              </Button>
-            </div>
-          </div>
+          <PageHeader
+            title="Reorder rule"
+            description={`${productQuery.data?.name ?? 'Loading product…'} · ${warehouseQuery.data?.name ?? 'Loading warehouse…'}`}
+            actions={
+              <>
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                  onClick={() => setEditing(true)}
+                >
+                  <Pencil size={15} />
+                  Edit thresholds
+                </Button>
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="text-(--accent-deep) hover:bg-(--accent-soft)"
+                  onClick={() => setDeleting(true)}
+                >
+                  <Trash2 size={15} />
+                  Delete
+                </Button>
+              </>
+            }
+          />
 
           <Card>
             <CardHeader>

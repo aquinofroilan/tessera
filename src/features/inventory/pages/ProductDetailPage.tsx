@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { Link } from '@tanstack/react-router';
 import { formatDistanceToNow } from 'date-fns';
 import type { ReactNode } from 'react';
@@ -60,20 +61,18 @@ function ProductDetails({ product }: Readonly<{ product: ProductResponse }>) {
 
   return (
     <>
-      <div className="mb-7 flex items-end justify-between gap-5 border-b border-(--rule) pb-6 max-sm:block">
-        <div className="min-w-0">
-          <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-none font-light tracking-[-0.03em] break-words">
-            {product.name}
-          </h1>
-          <p className="mt-2.5 font-mono text-sm text-(--ink-soft)">{product.sku}</p>
-        </div>
-        <div className="mt-5 flex shrink-0 flex-wrap gap-2 sm:mt-0">
-          <ProductEditSheet product={product} />
-          {product.isActive ? (
-            <ProductDeactivateDialog productId={product.id} productName={product.name} />
-          ) : null}
-        </div>
-      </div>
+      <PageHeader
+        title={product.name}
+        description={product.sku}
+        actions={
+          <>
+            <ProductEditSheet product={product} />
+            {product.isActive ? (
+              <ProductDeactivateDialog productId={product.id} productName={product.name} />
+            ) : null}
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
         <Card>
