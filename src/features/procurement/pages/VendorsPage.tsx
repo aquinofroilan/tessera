@@ -1,3 +1,4 @@
+import { VendorCreateSheet } from '@/src/features/procurement/components/VendorCreateSheet';
 import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -154,16 +155,18 @@ export function VendorsPage() {
           <p className="mx-auto mt-2 max-w-md text-sm text-(--muted)">
             Add a vendor to make it available for purchase requests and orders.
           </p>
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/procurement/vendors/new">
-              <Plus size={15} aria-hidden="true" />
-              Add vendor
-            </Link>
-          </Button>
+          <VendorCreateSheet
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add vendor
+              </Button>
+            }
+          />
         </div>
       );
     }
@@ -251,17 +254,19 @@ export function VendorsPage() {
               ) : null}
               {exportMutation.isPending ? 'Exporting…' : 'Export CSV'}
             </Button>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="default"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/procurement/vendors/new">
-                <Plus size={15} aria-hidden="true" />
-                Add vendor
-              </Link>
-            </Button>
+            <VendorCreateSheet
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  size="default"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Add vendor
+                </Button>
+              }
+            />
           </div>
         </header>
 

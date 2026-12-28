@@ -354,11 +354,14 @@ function BankReconciliation() {
 export function BankReconciliationPage() {
   const session = useAuthStore((state) => state.sessionVersion);
   return (
-    <DashboardShell>
-      <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
-        <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Bank reconciliation</h1>
-        </header>
+    <DashboardShell
+      pageHeader={{
+        title: 'Bank reconciliation',
+        description:
+          'Review imported bank statements and match transactions to recorded vendor bill payments.',
+      }}
+    >
+      <div className="w-full pb-10">
         <BankReconciliation key={session} />
       </div>
     </DashboardShell>

@@ -1,3 +1,4 @@
+import { UnitOfMeasureCreateDialog } from '@/src/features/inventory/components/UnitOfMeasureCreateDialog';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -162,17 +163,14 @@ export function InventoryPage() {
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Inventory',
+        description:
+          'An organization-wide view of products, variants, categories, and units of measure.',
+      }}
+    >
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Inventory
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            An organization-wide view of products, variants, categories, and units of measure.
-          </p>
-        </header>
-
         <section aria-labelledby="inventory-products-heading" className="mb-6 min-w-0">
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--rule) px-5 py-4 sm:px-6">
@@ -300,14 +298,18 @@ export function InventoryPage() {
                 <Button asChild variant="pill-ghost" size="sm" className="border border-(--rule)">
                   <Link to="/inventory/settings/uoms">Manage units</Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="pill-ghost"
-                  size="sm"
-                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                >
-                  <Link to="/inventory/settings/uoms/new">Add unit</Link>
-                </Button>
+                <UnitOfMeasureCreateDialog
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="pill-ghost"
+                      size="sm"
+                      className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                    >
+                      Add unit
+                    </Button>
+                  }
+                />
               </div>
             </div>
             <CardContent className="p-0">
@@ -356,13 +358,17 @@ export function InventoryPage() {
                   <p className="mt-2 text-sm text-(--muted)">
                     Units configured for this organization will appear here.
                   </p>
-                  <Button
-                    asChild
-                    variant="pill-ghost"
-                    className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  >
-                    <Link to="/inventory/settings/uoms/new">Create a unit</Link>
-                  </Button>
+                  <UnitOfMeasureCreateDialog
+                    trigger={
+                      <Button
+                        type="button"
+                        variant="pill-ghost"
+                        className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                      >
+                        Create a unit
+                      </Button>
+                    }
+                  />
                 </div>
               )}
             </CardContent>

@@ -199,119 +199,115 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
         </div>
       ) : (
         <div className="w-full">
-          <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-            <div>
-              <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-                {order.poNumber}
-              </h1>
-              <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-                {order.vendorName} · {order.orderDate}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex rounded-full bg-(--paper-2) px-2.5 py-1 text-xs font-medium text-(--ink-soft)">
-                {order.status.replaceAll('_', ' ')}
-              </span>
-              {order.status === 'DRAFT' ? (
-                <Button
-                  asChild
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                >
-                  <Link
-                    to="/procurement/purchase-orders/$purchaseOrderId/edit"
-                    params={{ purchaseOrderId: order.id }}
+          <DashboardShell.Header
+            title={order.poNumber}
+            description={`${order.vendorName} · ${order.orderDate}`}
+            actions={
+              <>
+                <span className="inline-flex rounded-full bg-(--paper-2) px-2.5 py-1 text-xs font-medium text-(--ink-soft)">
+                  {order.status.replaceAll('_', ' ')}
+                </span>
+                {order.status === 'DRAFT' ? (
+                  <Button
+                    asChild
+                    type="button"
+                    variant="pill-ghost"
+                    className="border border-(--rule)"
                   >
-                    Edit draft
-                  </Link>
-                </Button>
-              ) : null}
-              {order.status === 'DRAFT' ? (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  onClick={() => runAction('approve')}
-                  disabled={actionMutation.isPending}
-                >
-                  {actionMutation.isPending ? (
-                    <Spinner
-                      className="size-4 text-current"
-                      aria-label="Approving purchase order"
-                    />
-                  ) : (
+                    <Link
+                      to="/procurement/purchase-orders/$purchaseOrderId/edit"
+                      params={{ purchaseOrderId: order.id }}
+                    >
+                      Edit draft
+                    </Link>
+                  </Button>
+                ) : null}
+                {order.status === 'DRAFT' ? (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                    onClick={() => runAction('approve')}
+                    disabled={actionMutation.isPending}
+                  >
+                    {actionMutation.isPending ? (
+                      <Spinner
+                        className="size-4 text-current"
+                        aria-label="Approving purchase order"
+                      />
+                    ) : (
+                      <Check size={15} aria-hidden="true" />
+                    )}
+                    Approve
+                  </Button>
+                ) : null}
+                {canReceive && (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                    disabled={actionsPending}
+                    onClick={() => setReceivingId(order.id)}
+                  >
+                    Receive items
+                  </Button>
+                )}
+                {receivingId === order.id && (
+                  <ReceivePurchaseOrderDialog
+                    order={order}
+                    disabled={!canReceive || actionsPending}
+                    onClose={() => setReceivingId(null)}
+                  />
+                )}
+                {canBill && canPreviewBill && (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="border border-(--rule)"
+                    disabled={actionsPending}
+                    onClick={() => setBillingId(order.id)}
+                  >
+                    Review bill
+                  </Button>
+                )}
+                {billingId === order.id && (
+                  <PurchaseOrderBillDialog
+                    order={order}
+                    canGenerate={canGenerateBill}
+                    canViewBill={permissions.data?.permissions.includes('ap:read') ?? false}
+                    onClose={() => setBillingId(null)}
+                  />
+                )}
+                {canClose ? (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="border border-(--rule)"
+                    onClick={() => setConfirmAction('close')}
+                    disabled={closeDisabled}
+                  >
                     <Check size={15} aria-hidden="true" />
-                  )}
-                  Approve
+                    Close order
+                  </Button>
+                ) : null}
+                {canCancel ? (
+                  <Button
+                    type="button"
+                    variant="pill-ghost"
+                    className="border border-(--rule) text-(--accent-deep)"
+                    onClick={() => setConfirmAction('cancel')}
+                    disabled={cancelDisabled}
+                  >
+                    <X size={15} aria-hidden="true" />
+                    Cancel order
+                  </Button>
+                ) : null}
+                <Button asChild variant="pill-ghost" className="border border-(--rule)">
+                  <Link to="/procurement/purchase-orders">All purchase orders</Link>
                 </Button>
-              ) : null}
-              {canReceive && (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  disabled={actionsPending}
-                  onClick={() => setReceivingId(order.id)}
-                >
-                  Receive items
-                </Button>
-              )}
-              {receivingId === order.id && (
-                <ReceivePurchaseOrderDialog
-                  order={order}
-                  disabled={!canReceive || actionsPending}
-                  onClose={() => setReceivingId(null)}
-                />
-              )}
-              {canBill && canPreviewBill && (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                  disabled={actionsPending}
-                  onClick={() => setBillingId(order.id)}
-                >
-                  Review bill
-                </Button>
-              )}
-              {billingId === order.id && (
-                <PurchaseOrderBillDialog
-                  order={order}
-                  canGenerate={canGenerateBill}
-                  canViewBill={permissions.data?.permissions.includes('ap:read') ?? false}
-                  onClose={() => setBillingId(null)}
-                />
-              )}
-              {canClose ? (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                  onClick={() => setConfirmAction('close')}
-                  disabled={closeDisabled}
-                >
-                  <Check size={15} aria-hidden="true" />
-                  Close order
-                </Button>
-              ) : null}
-              {canCancel ? (
-                <Button
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule) text-(--accent-deep)"
-                  onClick={() => setConfirmAction('cancel')}
-                  disabled={cancelDisabled}
-                >
-                  <X size={15} aria-hidden="true" />
-                  Cancel order
-                </Button>
-              ) : null}
-              <Button asChild variant="pill-ghost" className="border border-(--rule)">
-                <Link to="/procurement/purchase-orders">All purchase orders</Link>
-              </Button>
-            </div>
-          </header>
+              </>
+            }
+          />
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
             <Card className="min-w-0">

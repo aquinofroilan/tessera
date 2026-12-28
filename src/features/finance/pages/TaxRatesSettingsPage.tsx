@@ -1,5 +1,5 @@
+import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -104,16 +104,17 @@ export function TaxRatesSettingsPage() {
               : `There are no ${statusFilter} tax rates for this organization.`}
           </p>
           {statusFilter === 'all' ? (
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/rates/new">
-                <Plus size={15} />
-                Create a tax rate
-              </Link>
-            </Button>
+            <TaxRateCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create a tax rate
+                </Button>
+              }
+            />
           ) : null}
         </div>
       );
@@ -183,18 +184,12 @@ export function TaxRatesSettingsPage() {
   };
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Tax rates
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Manage the rates available to this organization’s tax groups.
-            </p>
-          </div>
-          <div className="mt-5 flex flex-wrap items-end gap-3 sm:mt-0">
+    <DashboardShell
+      pageHeader={{
+        title: 'Tax rates',
+        description: 'Manage the rates available to this organization’s tax groups.',
+        actions: (
+          <>
             <div className="grid gap-1.5 sm:min-w-36">
               <label
                 htmlFor="tax-rate-status-filter"
@@ -219,20 +214,23 @@ export function TaxRatesSettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="lg"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/rates/new">
-                <Plus size={15} />
-                Create tax rate
-              </Link>
-            </Button>
-          </div>
-        </div>
-
+            <TaxRateCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  size="lg"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create tax rate
+                </Button>
+              }
+            />
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <section aria-labelledby="tax-rates-heading">
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">

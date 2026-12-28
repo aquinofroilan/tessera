@@ -8,11 +8,13 @@ export function AccountSettingsPage() {
   const session = useAuthStore((state) => state.sessionVersion);
 
   return (
-    <DashboardShell>
-      <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
-        <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Profile and password</h1>
-        </header>
+    <DashboardShell
+      pageHeader={{
+        title: 'Profile and password',
+        description: 'Review your account details and change your password.',
+      }}
+    >
+      <div className="w-full max-w-3xl space-y-5 pb-10">
         {user && (
           <Card>
             <CardHeader>
