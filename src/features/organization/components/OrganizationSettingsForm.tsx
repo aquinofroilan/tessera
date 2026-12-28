@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -16,7 +17,8 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useCurrencies } from '@/src/features/finance/api/currencies';
-import { toastApiError } from '@/src/lib/api-error';
+import { useTaxGroups } from '@/src/features/finance/api/taxGroups';
+import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
 import { useUpdateSettings } from '../api/settings';
 import type { OrganizationSettings, SettingsChanges } from '../types/settings';
 
@@ -25,12 +27,14 @@ type Props = Readonly<{
   session: number;
   canWrite: boolean;
   canReadCurrencies: boolean;
+  canReadTaxGroups: boolean;
 }>;
 
 const costing = { FIFO: 'First in, first out (FIFO)', WEIGHTED_AVERAGE: 'Weighted average' };
 const zones = Array.from(new Set(['UTC', ...Intl.supportedValuesOf('timeZone')]));
 const nameFields = { name: 'Organization name', legalName: 'Legal name', tradeName: 'Trade name' };
 const labelClass = 'grid min-w-0 gap-1.5 text-sm font-medium';
+const NO_DEFAULT_TAX_GROUP = 'none';
 
 function valuesFor(settings: OrganizationSettings) {
   return {
@@ -42,6 +46,7 @@ function valuesFor(settings: OrganizationSettings) {
     timezone: settings.timezone,
     fiscalYearStart: settings.fiscalYearStart,
     baseCurrency: settings.baseCurrency,
+    defaultTaxGroupId: settings.defaultTaxGroupId ?? null,
     inventoryCostingMethod: settings.inventoryCostingMethod,
     inventoryGlPostingEnabled: settings.inventoryGlPostingEnabled,
   };
@@ -61,6 +66,7 @@ export function OrganizationSettingsForm({
   session,
   canWrite,
   canReadCurrencies,
+  canReadTaxGroups,
 }: Props) {
   const {
     register,
@@ -73,6 +79,19 @@ export function OrganizationSettingsForm({
   const [review, setReview] = useState<SettingsChanges | null>(null);
   const currencies = useCurrencies(canReadCurrencies);
   const options = canReadCurrencies ? (currencies.data ?? []) : [];
+  const supportsDefaultTaxGroup = settings.defaultTaxGroupId !== undefined;
+  const taxGroups = useTaxGroups(
+    { activeOnly: false },
+    supportsDefaultTaxGroup && canReadTaxGroups,
+  );
+  const taxGroupOptions = canReadTaxGroups ? (taxGroups.data ?? []) : [];
+  const savedTaxGroup = taxGroupOptions.find((group) => group.id === settings.defaultTaxGroupId);
+  const taxGroupLabel = (id: string | null | undefined) => {
+    if (!id) return 'No default';
+    const group = taxGroupOptions.find((option) => option.id === id);
+    if (group) return `${group.code} · ${group.name}${group.isActive ? '' : ' (inactive)'}`;
+    return 'Configured tax group';
+  };
   const disabled = !canWrite || mutation.isPending;
 
   function save(changes: SettingsChanges) {
@@ -101,6 +120,7 @@ export function OrganizationSettingsForm({
     );
     if (
       changes.baseCurrency !== undefined ||
+      changes.defaultTaxGroupId !== undefined ||
       changes.inventoryCostingMethod !== undefined ||
       changes.inventoryGlPostingEnabled !== undefined
     ) {
@@ -242,6 +262,86 @@ export function OrganizationSettingsForm({
                   </span>
                 )}
               </div>
+              {supportsDefaultTaxGroup && (
+                <div className={labelClass}>
+                  <Label htmlFor="org-default-tax-group">Default vendor bill tax group</Label>
+                  <Controller
+                    name="defaultTaxGroupId"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value ?? NO_DEFAULT_TAX_GROUP}
+                        onValueChange={(value) => {
+                          mutation.reset();
+                          field.onChange(value === NO_DEFAULT_TAX_GROUP ? null : value);
+                        }}
+                        disabled={disabled || !canReadTaxGroups || !taxGroups.isSuccess}
+                      >
+                        <SelectTrigger
+                          id="org-default-tax-group"
+                          className="w-full"
+                          aria-describedby="org-default-tax-group-help"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={NO_DEFAULT_TAX_GROUP}>No default</SelectItem>
+                          {settings.defaultTaxGroupId && !savedTaxGroup?.isActive && (
+                            <SelectItem value={settings.defaultTaxGroupId} disabled>
+                              {taxGroupLabel(settings.defaultTaxGroupId)}
+                            </SelectItem>
+                          )}
+                          {taxGroupOptions
+                            .filter((group) => group.isActive)
+                            .map((group) => (
+                              <SelectItem key={group.id} value={group.id}>
+                                {group.code} · {group.name}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  <p id="org-default-tax-group-help" className="text-xs font-normal text-(--muted)">
+                    Applies to new vendor bill lines without another tax selection. Existing bills
+                    keep their saved tax.
+                  </p>
+                  {savedTaxGroup?.isActive === false && (
+                    <p className="text-xs text-(--muted)">
+                      The saved group is inactive and no longer applies. Choose an active group or
+                      clear the default.
+                    </p>
+                  )}
+                  {!canReadTaxGroups && (
+                    <p className="text-xs text-(--muted)">
+                      Tax group access is required to change the default.
+                    </p>
+                  )}
+                  {canReadTaxGroups && taxGroups.isPending && (
+                    <p role="status" className="text-xs text-(--muted)">
+                      Loading tax groups…
+                    </p>
+                  )}
+                  {canReadTaxGroups && taxGroups.isError && (
+                    <div role="alert" className="text-destructive flex items-center gap-2 text-xs">
+                      <span>Tax groups could not be loaded.</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void taxGroups.refetch()}
+                      >
+                        Retry
+                      </Button>
+                    </div>
+                  )}
+                  {dirtyFields.defaultTaxGroupId && mutation.isError && (
+                    <p role="alert" className="text-destructive text-xs">
+                      {getApiErrorMessage(mutation.error, 'Could not save the default tax group.')}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className={labelClass}>
                 <label htmlFor="org-fiscal-start">Fiscal year start</label>
                 <Controller
@@ -338,6 +438,12 @@ export function OrganizationSettingsForm({
             {review?.baseCurrency && (
               <li>
                 Base currency · {settings.baseCurrency} → {review.baseCurrency}
+              </li>
+            )}
+            {review?.defaultTaxGroupId !== undefined && (
+              <li>
+                Vendor bill tax group · {taxGroupLabel(settings.defaultTaxGroupId)} →{' '}
+                {taxGroupLabel(review.defaultTaxGroupId)}
               </li>
             )}
             {review?.inventoryCostingMethod && (
