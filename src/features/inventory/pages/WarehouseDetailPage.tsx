@@ -123,30 +123,26 @@ export function WarehouseDetailPage({ warehouseId }: WarehouseDetailPageProps) {
         </div>
       ) : (
         <div className="w-full">
-          <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-            <div>
-              <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-                {warehouse.code}
-              </p>
-              <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-                {warehouse.name}
-              </h1>
-              <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-                {[warehouse.addressLine, warehouse.city, warehouse.country]
-                  .filter(Boolean)
-                  .join(', ') || 'No address recorded'}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${warehouse.isActive ? 'bg-(--moss-soft) text-(--moss)' : 'bg-(--paper-2) text-(--muted)'}`}
-              >
-                {warehouse.isActive ? 'Active' : 'Inactive'}
-              </span>
-              <WarehouseEditSheet warehouse={warehouse} />
-              {warehouse.isActive ? <WarehouseDeactivateDialog warehouse={warehouse} /> : null}
-            </div>
-          </header>
+          <DashboardShell.Header
+            title={warehouse.name}
+            context={warehouse.code}
+            description={
+              [warehouse.addressLine, warehouse.city, warehouse.country]
+                .filter(Boolean)
+                .join(', ') || 'No address recorded'
+            }
+            actions={
+              <>
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${warehouse.isActive ? 'bg-(--moss-soft) text-(--moss)' : 'bg-(--paper-2) text-(--muted)'}`}
+                >
+                  {warehouse.isActive ? 'Active' : 'Inactive'}
+                </span>
+                <WarehouseEditSheet warehouse={warehouse} />
+                {warehouse.isActive ? <WarehouseDeactivateDialog warehouse={warehouse} /> : null}
+              </>
+            }
+          />
 
           <div className="grid w-full gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)]">
             <Card>

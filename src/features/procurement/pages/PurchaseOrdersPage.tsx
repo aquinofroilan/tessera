@@ -1,3 +1,4 @@
+import { PurchaseOrderCreateSheet } from '@/src/features/procurement/components/PurchaseOrderCreateSheet';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -109,35 +110,34 @@ export function PurchaseOrdersPage() {
   }, [refetchWarehouses, warehousesError, warehousesIsError]);
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Purchase orders
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Browse orders, review receiving progress, and manage purchasing lifecycle actions.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+    <DashboardShell
+      pageHeader={{
+        title: 'Purchase orders',
+        description:
+          'Browse orders, review receiving progress, and manage purchasing lifecycle actions.',
+        actions: (
+          <>
             <Button asChild variant="pill-ghost" size="default" className="border border-(--rule)">
               <Link to="/procurement/purchase-orders/convert">Convert approved request</Link>
             </Button>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="default"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/procurement/purchase-orders/new">
-                <Plus size={15} aria-hidden="true" />
-                Create purchase order
-              </Link>
-            </Button>
-          </div>
-        </header>
-
+            <PurchaseOrderCreateSheet
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  size="default"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Create purchase order
+                </Button>
+              }
+            />
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">

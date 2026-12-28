@@ -1,3 +1,4 @@
+import { CountSessionCreateDialog } from '@/src/features/inventory/components/CountSessionCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -52,18 +53,12 @@ export function CountSessionsPage() {
   );
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Inventory counts
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Schedule, record, and post physical inventory counts.
-            </p>
-          </div>
-          <div className="mt-5 flex flex-wrap items-end gap-3 sm:mt-0">
+    <DashboardShell
+      pageHeader={{
+        title: 'Inventory counts',
+        description: 'Schedule, record, and post physical inventory counts.',
+        actions: (
+          <>
             <div className="grid gap-1.5 sm:min-w-40">
               <span className="text-xs font-medium text-(--ink-soft)">Status</span>
               <Select
@@ -85,19 +80,23 @@ export function CountSessionsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/inventory/counts/new">
-                <Plus size={15} />
-                Create count
-              </Link>
-            </Button>
-          </div>
-        </div>
-
+            <CountSessionCreateDialog
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create count
+                </Button>
+              }
+            />
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule)">
             <h2 className="font-display text-lg font-[380]">Count sessions</h2>

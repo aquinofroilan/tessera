@@ -1,17 +1,16 @@
+import { useState, type ReactNode } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus } from '@/components/ui/hugeicons';
-import { useNavigate } from '@tanstack/react-router';
+import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardEyebrow,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -41,8 +40,8 @@ const defaultValues: TaxRateFormValues = {
   authority: '',
 };
 
-export function TaxRateCreateForm() {
-  const navigate = useNavigate();
+export function TaxRateCreateForm({ trigger }: Readonly<{ trigger: ReactNode }>) {
+  const [open, setOpen] = useState(false);
   const createMutation = useCreateTaxRate();
   const isPending = createMutation.isPending;
 
@@ -60,10 +59,10 @@ export function TaxRateCreateForm() {
         },
         {
           onSuccess: (created) => {
-            form.reset();
             toast.success('Tax rate created', {
               description: `${created.name} is ready to add to a tax group.`,
             });
+            close();
           },
           onError: (error) =>
             toastApiError(
@@ -78,190 +77,175 @@ export function TaxRateCreateForm() {
     },
   });
 
-  const returnToPreviousPage = () => {
-    if (window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-
-    void navigate({ to: '/dashboard' });
-  };
+  function close() {
+    form.reset();
+    setOpen(false);
+  }
 
   return (
-    <div className="w-full">
-      <div className="mb-6">
-        <Button
-          type="button"
-          variant="pill-ghost"
-          size="sm"
-          className="mb-5 -ml-2 text-(--ink-soft) hover:bg-(--paper-2)"
-          onClick={returnToPreviousPage}
-        >
-          <ArrowLeft size={15} />
-          Back
-        </Button>
-        <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-.035em]">
-          Add a tax rate
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-(--ink-soft)">
-          Create an organization tax rate that can be combined into a tax group.
-        </p>
-      </div>
-
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void form.handleSubmit();
-        }}
-        className="grid w-full gap-5"
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        if (nextOpen) setOpen(true);
+        else close();
+      }}
+    >
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isPending}
       >
-        <Card>
-          <CardHeader>
-            <CardEyebrow>Rate setup</CardEyebrow>
-            <CardTitle>Tax rate details</CardTitle>
-            <CardDescription>
-              Enter the rate and authority as they should appear in tax groups.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup className="grid gap-5 sm:grid-cols-2">
-              <form.Field name="name">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Name <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        placeholder="State Sales Tax"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="code">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Code <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        className="font-mono"
-                        placeholder="STATE-SALES"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="percentage">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Percentage <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <div className="relative">
-                        <Input
-                          id={field.name}
-                          name={field.name}
-                          type="number"
-                          min="0"
-                          step="any"
-                          inputMode="decimal"
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                          aria-invalid={isInvalid}
-                          className="pr-10"
-                          placeholder="6.5"
-                          disabled={isPending}
-                        />
-                        <span
-                          className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-(--muted)"
-                          aria-hidden="true"
-                        >
-                          %
-                        </span>
-                      </div>
-                      <FieldDescription>Enter a value greater than zero.</FieldDescription>
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="authority">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Tax authority <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        placeholder="State Revenue Department"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="pill-ghost"
-            className="border border-(--rule)"
-            onClick={returnToPreviousPage}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            disabled={isPending}
-          >
-            {isPending ? (
-              <Spinner className="size-4 text-current" aria-label="Creating tax rate" />
-            ) : (
-              <Plus size={15} />
-            )}
-            {isPending ? 'Creating…' : 'Create tax rate'}
-          </Button>
+        <div className="grid gap-2">
+          <DialogTitle>Add a tax rate</DialogTitle>
+          <DialogDescription>
+            Define a tax rate and authority for use in tax groups.
+          </DialogDescription>
         </div>
-      </form>
-    </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
+          className="grid w-full gap-5"
+        >
+          <FieldGroup className="grid gap-5 sm:grid-cols-2">
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Name <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      placeholder="State Sales Tax"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="code">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Code <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      className="font-mono"
+                      placeholder="STATE-SALES"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="percentage">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Percentage <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <div className="relative">
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        type="number"
+                        min="0"
+                        step="any"
+                        inputMode="decimal"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(event) => field.handleChange(event.target.value)}
+                        aria-invalid={isInvalid}
+                        className="pr-10"
+                        placeholder="6.5"
+                        disabled={isPending}
+                      />
+                      <span
+                        className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-(--muted)"
+                        aria-hidden="true"
+                      >
+                        %
+                      </span>
+                    </div>
+                    <FieldDescription>Enter a value greater than zero.</FieldDescription>
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="authority">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Tax authority <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      placeholder="State Revenue Department"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+          </FieldGroup>
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="pill-ghost"
+              className="border border-(--rule)"
+              onClick={close}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              disabled={isPending}
+            >
+              {isPending ? (
+                <Spinner className="size-4 text-current" aria-label="Creating tax rate" />
+              ) : (
+                <Plus size={15} />
+              )}
+              {isPending ? 'Creating…' : 'Create tax rate'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

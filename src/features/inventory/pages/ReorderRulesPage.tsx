@@ -1,3 +1,4 @@
+import { ReorderRuleCreateDialog } from '@/src/features/inventory/components/ReorderRuleCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Pencil, Trash2 } from '@/components/ui/hugeicons';
@@ -53,29 +54,27 @@ export function ReorderRulesPage() {
   const isLoading = rulesQuery.isPending || productsQuery.isPending || warehousesQuery.isPending;
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Reorder rules',
+        description: 'Configure reorder points and safety stock by product and warehouse.',
+        actions: (
+          <ReorderRuleCreateDialog
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} />
+                Create reorder rule
+              </Button>
+            }
+          />
+        ),
+      }}
+    >
       <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Reorder rules
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Configure reorder points and safety stock by product and warehouse.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent) sm:mt-0"
-          >
-            <Link to="/inventory/reorder-rules/new">
-              <Plus size={15} />
-              Create reorder rule
-            </Link>
-          </Button>
-        </div>
-
         <Card className="overflow-hidden">
           <CardContent className="p-0">
             {isLoading ? (

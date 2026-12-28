@@ -1,3 +1,5 @@
+import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
+import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -41,13 +43,16 @@ function TaxGroupsTable({ groups }: Readonly<{ groups: TaxGroupResponse[] }>) {
         <p className="mt-2 text-sm text-(--muted)">
           Tax groups configured for this organization will appear here.
         </p>
-        <Button
-          asChild
-          variant="pill-ghost"
-          className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-        >
-          <Link to="/finance/tax/groups/new">Create tax group</Link>
-        </Button>
+        <TaxGroupCreateForm
+          trigger={
+            <Button
+              variant="pill-ghost"
+              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              Create tax group
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -113,13 +118,16 @@ function TaxRatesTable({ rates }: Readonly<{ rates: TaxRateResponse[] }>) {
         <p className="mt-2 text-sm text-(--muted)">
           Tax rates configured for this organization will appear here.
         </p>
-        <Button
-          asChild
-          variant="pill-ghost"
-          className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-        >
-          <Link to="/finance/tax/rates/new">Create tax rate</Link>
-        </Button>
+        <TaxRateCreateForm
+          trigger={
+            <Button
+              variant="pill-ghost"
+              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              Create tax rate
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -166,27 +174,26 @@ export function FinanceHomePage() {
   );
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Finance',
+        description:
+          'Manage the chart of accounts, tax groups, and rates configured for this organization.',
+        actions: (
+          <>
+            <Button
+              asChild
+              variant="pill-ghost"
+              size="sm"
+              className="mt-4 shrink-0 border border-(--rule)"
+            >
+              <Link to="/finance/accounts">Chart of accounts</Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
       <div className="w-full">
-        <header className="mb-7 flex items-end justify-between gap-5 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Finance
-            </h1>
-            <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-              Manage the chart of accounts, tax groups, and rates configured for this organization.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            size="sm"
-            className="mt-4 shrink-0 border border-(--rule) sm:mt-0"
-          >
-            <Link to="/finance/accounts">Chart of accounts</Link>
-          </Button>
-        </header>
-
         <section aria-labelledby="finance-tax-groups-heading" className="mb-6 min-w-0">
           <Card className="overflow-hidden">
             <CardHeader className="flex-row items-center justify-between gap-4 border-b border-(--rule) px-5 py-4 sm:px-6">
