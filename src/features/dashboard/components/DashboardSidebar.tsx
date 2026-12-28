@@ -24,6 +24,7 @@ import {
   WorkflowSquare01Icon,
 } from '@/components/ui/hugeicons';
 import { useNavigate, useRouterState, type NavigateOptions } from '@tanstack/react-router';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -34,8 +35,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useUser } from '@/src/features/auth/api/getUser';
+import { useSessionChangePending, useSignOut } from '@/src/features/auth/api/accountSession';
 import { usePermissions } from '@/src/features/auth/api/permissions';
-import { useAuthStore } from '@/src/features/auth/stores/authStore';
+import { getSessionToken, useAuthStore } from '@/src/features/auth/stores/authStore';
+import { getApiErrorStatus } from '@/src/lib/api-error';
+import { Spinner } from '@/components/ui/spinner';
 import { DashboardNavItem } from './DashboardNavItem';
 
 type NavigationLink = Readonly<{
@@ -232,6 +236,8 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user, setUser, logout } = useAuthStore();
+  const signOut = useSignOut();
+  const sessionChanging = useSessionChangePending();
   const { data: sessionUser } = useUser();
   const { data: permissions, isSuccess: permissionsLoaded } = usePermissions();
   const canBrowseOrganization =
@@ -259,7 +265,7 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   }, [pathname, selectedView]);
 
   useEffect(() => {
-    if (sessionUser && localStorage.getItem('tessera_token')) setUser(sessionUser);
+    if (sessionUser && getSessionToken()) setUser(sessionUser);
   }, [sessionUser, setUser]);
 
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Your account';
@@ -271,9 +277,24 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
     if (to) void navigate({ to });
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (sessionChanging || signOut.isPending) return;
+    const { sessionVersion } = useAuthStore.getState();
+    try {
+      await signOut.mutateAsync();
+    } catch (error) {
+      if (
+        useAuthStore.getState().sessionVersion === sessionVersion &&
+        getApiErrorStatus(error) !== 401
+      ) {
+        toast.warning(
+          'Signed out on this device. The server could not confirm session revocation.',
+        );
+      }
+    }
+    if (useAuthStore.getState().sessionVersion !== sessionVersion) return;
     logout();
-    navigate({ to: '/auth/signin', replace: true });
+    void navigate({ to: '/auth/signin', replace: true });
   };
 
   return (
@@ -363,6 +384,7 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
             size="nav"
             className="flex w-full items-center justify-start rounded-[10px] border border-(--rule) bg-(--paper) text-left transition-colors duration-150 hover:border-(--muted-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
             aria-label={`Account menu for ${displayName}`}
+            disabled={sessionChanging}
           >
             <span
               className="font-display grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-(--plum) to-(--accent) text-[13px] font-medium text-(--paper) shadow-[inset_0_0_0_2px_rgb(255_255_255_/_20%)]"
@@ -378,7 +400,11 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
                 {user?.role ?? 'Workspace member'}
               </small>
             </span>
-            <ArrowDown01Icon className="shrink-0 text-(--muted)" size={16} aria-hidden="true" />
+            {signOut.isPending ? (
+              <Spinner aria-label="Signing out" />
+            ) : (
+              <ArrowDown01Icon className="shrink-0 text-(--muted)" size={16} aria-hidden="true" />
+            )}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="end" className="w-[232px]">
@@ -401,7 +427,11 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
             <Settings01Icon size={16} aria-hidden="true" />
             Account settings
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={sessionChanging}
+            onSelect={() => void handleLogout()}
+          >
             <Logout01Icon size={16} aria-hidden="true" />
             Sign out
           </DropdownMenuItem>
