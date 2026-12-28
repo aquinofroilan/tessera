@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Pencil, Plus, X } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -89,7 +89,7 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
     );
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = values.name.trim();
     const pairs = attributes
