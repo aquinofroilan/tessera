@@ -33,11 +33,14 @@ type VendorBill = VendorBillSummary &
     taxGroupId: string | null;
     journalEntryId: string | null;
     lines: ReadonlyArray<{
+      id?: string;
       accountId: string;
       accountCode: string;
       accountName: string;
       description: string | null;
       amount: number;
+      taxGroupId?: string | null;
+      taxAmount?: number | null;
     }>;
   }>;
 
