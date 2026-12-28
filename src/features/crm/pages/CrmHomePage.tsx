@@ -1,12 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { Analytics01Icon, CalendarClock, UserGroupIcon } from '@/components/ui/hugeicons';
+import { Link } from '@tanstack/react-router';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 
 const crmAreas = [
   {
-    title: 'Leads and opportunities',
-    description: 'Qualify prospects and keep potential deals moving.',
+    title: 'Leads',
+    description: 'Capture and qualify new prospects.',
     icon: <Analytics01Icon size={18} />,
+    to: '/crm/leads',
+  },
+  {
+    title: 'Opportunities',
+    description: 'Track potential deals and expected close dates.',
+    icon: <Analytics01Icon size={18} />,
+    to: '/crm/opportunities',
   },
   {
     title: 'Sales pipeline',
@@ -20,7 +29,9 @@ const crmAreas = [
   },
 ] as const;
 
-export function CrmHomePage() {
+export const CrmHomePage = () => {
+  const access = usePermissions();
+  const canRead = access.data?.permissions.includes('crm:read') ?? false;
   return (
     <DashboardShell
       pageHeader={{
@@ -39,14 +50,13 @@ export function CrmHomePage() {
             </CardHeader>
             <CardContent className="pt-0">
               <p className="max-w-3xl text-sm leading-6 text-(--ink-soft)">
-                The CRM workspace is ready. Lead and opportunity tracking, pipeline management,
-                contacts, and sales activity views are being added as the module is built out.
+                Browse leads and opportunities for the active workspace.
               </p>
             </CardContent>
           </Card>
         </section>
 
-        <section aria-label="CRM areas in development">
+        <section aria-label="CRM areas">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4">
             {crmAreas.map((area) => (
               <Card key={area.title}>
@@ -63,9 +73,18 @@ export function CrmHomePage() {
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <span className="font-mono text-[10px] tracking-[0.12em] text-(--muted) uppercase">
-                    In development
-                  </span>
+                  {'to' in area ? (
+                    canRead && (
+                      <Link
+                        to={area.to}
+                        className="text-sm font-medium underline underline-offset-4"
+                      >
+                        View {area.title.toLowerCase()}
+                      </Link>
+                    )
+                  ) : (
+                    <span className="text-xs text-(--muted)">In development</span>
+                  )}
                 </CardContent>
               </Card>
             ))}
@@ -74,4 +93,4 @@ export function CrmHomePage() {
       </div>
     </DashboardShell>
   );
-}
+};
