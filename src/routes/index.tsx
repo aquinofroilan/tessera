@@ -277,6 +277,15 @@ const financeHomeRoute = createRoute({
   component: FinanceHomePage,
 });
 
+const bankReconciliationRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/finance/banking/reconciliation',
+  component: lazyRouteComponent(
+    () => import('@/src/features/finance/pages/BankReconciliationPage'),
+    'BankReconciliationPage',
+  ),
+});
+
 const vendorBillsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/ap/bills',
@@ -667,6 +676,7 @@ const routeTree = rootRoute.addChildren([
     accountCreateRoute,
     accountDetailRoute,
     vendorBillsRoute,
+    bankReconciliationRoute,
     vendorBillDetailRoute,
     vendorsRoute,
     vendorCreateRoute,
