@@ -244,6 +244,15 @@ const organizationSettingsRoute = createRoute({
   ),
 });
 
+const activeSessionsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/account/settings/sessions',
+  component: lazyRouteComponent(
+    () => import('@/src/features/auth/pages/ActiveSessionsPage'),
+    'ActiveSessionsPage',
+  ),
+});
+
 const organizationMembersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/organization/users',
@@ -651,6 +660,7 @@ const routeTree = rootRoute.addChildren([
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
+    activeSessionsRoute,
     organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,

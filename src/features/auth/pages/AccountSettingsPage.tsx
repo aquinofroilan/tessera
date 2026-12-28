@@ -11,7 +11,7 @@ export function AccountSettingsPage() {
     <DashboardShell>
       <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
         <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Account settings</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">Profile and password</h1>
         </header>
         {user && (
           <Card>
