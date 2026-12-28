@@ -36,7 +36,7 @@ const signupSchema = z.object({
   orgName: z.string().min(1, { message: 'Organization name is required' }),
   orgSlug: z.string().min(1, { message: 'Organization slug is required' }),
   orgBaseCurrency: z.enum(['USD', 'EUR', 'GBP', 'JPY', 'PHP'], {
-    required_error: 'Base currency is required',
+    error: 'Base currency is required',
   }),
   orgDescription: z.string().optional(),
   orgFiscalYearStart: z.string().min(1, { message: 'Fiscal year start is required' }),
