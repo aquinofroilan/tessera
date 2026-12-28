@@ -321,7 +321,9 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
                 <DashboardNavItem
                   label="Settings"
                   icon={<Settings01Icon size={18} />}
-                  onClick={onClose}
+                  active={pathname === '/account/settings'}
+                  ariaCurrent={pathname === '/account/settings' ? 'page' : undefined}
+                  onClick={() => handleNavigate('/account/settings')}
                 />
                 <DashboardNavItem
                   label="Help center"
@@ -372,6 +374,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
             ) : null}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => handleNavigate('/account/settings')}>
+            <Settings01Icon size={16} aria-hidden="true" />
+            Account settings
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
             <Logout01Icon size={16} aria-hidden="true" />
             Sign out
