@@ -65,7 +65,19 @@ const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Overview', icon: <DashboardSquare01Icon size={18} />, to: '/dashboard' },
   { label: 'Assets / Fixed Assets', icon: <Building01Icon size={18} /> },
   { label: 'Authentication & Users', icon: <SecurityCheckIcon size={18} /> },
-  { label: 'CRM', icon: <UserGroupIcon size={18} /> },
+  {
+    label: 'CRM',
+    icon: <UserGroupIcon size={18} />,
+    section: '/crm',
+    links: [
+      {
+        label: 'Overview',
+        icon: <DashboardSquare01Icon size={17} />,
+        to: '/crm',
+        matches: (path) => path === '/crm',
+      },
+    ],
+  },
   {
     label: 'Finance & Accounting',
     icon: <Wallet01Icon size={18} />,
