@@ -50,7 +50,7 @@ export function HrHomePage() {
             </CardHeader>
             <CardContent className="pt-0">
               <p className="text-sm leading-6 text-(--ink-soft)">
-                Attendance, leave, and employee self-service are being added to this workspace.
+                Leave and employee self-service are being added to this workspace.
               </p>
             </CardContent>
           </Card>

@@ -6,6 +6,7 @@ import {
   Briefcase01Icon,
   Building01Icon,
   Building03Icon,
+  CalendarClock,
   Chart01Icon,
   CloudServerIcon,
   DashboardSquare01Icon,
@@ -118,6 +119,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         matches: (path) => path === '/hr',
       },
       { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+      {
+        label: 'Attendance',
+        icon: <CalendarClock size={17} />,
+        to: '/hr/attendance',
+        permission: 'hr:read',
+      },
     ],
   },
   {
