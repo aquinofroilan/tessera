@@ -1,3 +1,4 @@
+import { AttendanceEntryDialog } from '@/src/features/hr/components/AttendanceEntryDialog';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -217,15 +218,20 @@ export function AttendancePage() {
     <AttendanceAccess
       title="Attendance"
       description="Record employee clock times and review attendance by work date."
-      actions={(canWrite) =>
+      actions={(canWrite, organizationId) =>
         canWrite && (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/hr/attendance/new">Record attendance</Link>
-          </Button>
+          <AttendanceEntryDialog
+            organizationId={organizationId}
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                Record attendance
+              </Button>
+            }
+          />
         )
       }
     >

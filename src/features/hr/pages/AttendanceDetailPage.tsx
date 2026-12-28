@@ -1,3 +1,4 @@
+import { AttendanceEntryDialog } from '@/src/features/hr/components/AttendanceEntryDialog';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -70,11 +71,15 @@ function AttendanceDetails({
         </dl>
         {canWrite && (
           <div>
-            <Button asChild variant="pill-ghost" className="border border-(--rule)">
-              <Link to="/hr/attendance/new" search={{ recordId: record.id }}>
-                Correct record
-              </Link>
-            </Button>
+            <AttendanceEntryDialog
+              organizationId={organizationId}
+              record={record}
+              trigger={
+                <Button type="button" variant="pill-ghost" className="border border-(--rule)">
+                  Correct record
+                </Button>
+              }
+            />
           </div>
         )}
       </CardContent>

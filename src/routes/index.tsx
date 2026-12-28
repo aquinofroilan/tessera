@@ -252,20 +252,6 @@ const attendanceRoute = createRoute({
   ),
 });
 
-const AttendanceEntryPage = lazyRouteComponent(
-  () => import('@/src/features/hr/pages/AttendanceEntryPage'),
-  'AttendanceEntryPage',
-);
-const attendanceEntryRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/hr/attendance/new',
-  validateSearch: z.object({ recordId: z.uuid().optional().catch(undefined) }),
-  component: function AttendanceEntryRoute() {
-    const { recordId } = attendanceEntryRoute.useSearch();
-    return <AttendanceEntryPage recordId={recordId} />;
-  },
-});
-
 const AttendanceDetailPage = lazyRouteComponent(
   () => import('@/src/features/hr/pages/AttendanceDetailPage'),
   'AttendanceDetailPage',
@@ -651,7 +637,6 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     hrHomeRoute,
     attendanceRoute,
-    attendanceEntryRoute,
     attendanceDetailRoute,
     employeesRoute,
     crmHomeRoute,

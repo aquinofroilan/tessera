@@ -8,26 +8,25 @@ import { DashboardShell } from '@/src/features/dashboard/components/DashboardShe
 type AttendanceAccessProps = Readonly<{
   title: string;
   description: string;
-  requireWrite?: boolean;
-  actions?: (canWrite: boolean) => ReactNode;
+  actions?: (canWrite: boolean, organizationId: string) => ReactNode;
   children: (access: { organizationId: string; canWrite: boolean }) => ReactNode;
 }>;
 
-export function AttendanceAccess({
-  title,
-  description,
-  requireWrite,
-  actions,
-  children,
-}: AttendanceAccessProps) {
+export function AttendanceAccess({ title, description, actions, children }: AttendanceAccessProps) {
   const access = usePermissions();
   const organizationId = access.data?.organizationId;
   const canRead = access.data?.permissions.includes('hr:read') ?? false;
   const canWrite = access.data?.permissions.includes('hr:write') ?? false;
-  const allowed = Boolean(organizationId && canRead && (!requireWrite || canWrite));
+  const allowed = organizationId && canRead;
 
   return (
-    <DashboardShell pageHeader={{ title, description, actions: allowed && actions?.(canWrite) }}>
+    <DashboardShell
+      pageHeader={{
+        title,
+        description,
+        actions: allowed ? actions?.(canWrite, organizationId) : undefined,
+      }}
+    >
       {access.isPending ? (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Spinner className="size-4" /> Checking attendance access…
