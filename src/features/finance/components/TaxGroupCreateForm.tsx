@@ -1,12 +1,17 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { useState, type ReactNode, useEffect } from 'react';
-import { TaxCreateSheet } from './TaxCreateSheet';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Field,
   FieldDescription,
@@ -107,176 +112,167 @@ export function TaxGroupCreateForm({ trigger }: Readonly<{ trigger: ReactNode }>
   }
 
   return (
-    <TaxCreateSheet
-      trigger={trigger}
-      title="Create a tax group"
-      description="Combine organization tax rates into a group for products and transactions."
+    <Dialog
       open={open}
-      onOpenChange={(nextOpen) => (nextOpen ? setOpen(true) : close())}
-      pending={isPending}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        if (nextOpen) setOpen(true);
+        else close();
+      }}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void form.handleSubmit();
-        }}
-        className="grid w-full gap-5"
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isPending}
       >
-        <Card>
-          <CardHeader>
-            <CardTitle>Group details</CardTitle>
-            <CardDescription>Give this group a clear name and code.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup className="grid gap-5 sm:grid-cols-2">
-              <form.Field name="name">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Name <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        placeholder="Standard VAT"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="code">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Code <span className="text-(--accent)">*</span>
-                      </FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={isInvalid}
-                        className="font-mono"
-                        placeholder="VAT-STD"
-                        disabled={isPending}
-                      />
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Tax rates</CardTitle>
-            <CardDescription>
-              Select one or more active tax rates from this organization.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {taxRatesQuery.isPending ? (
-              <div
-                className="flex items-center gap-2 py-5 text-sm text-(--muted)"
-                aria-live="polite"
-              >
-                <Spinner className="size-4 text-(--accent)" aria-label="Loading tax rates" />
-                <span>Loading tax rates…</span>
-              </div>
-            ) : taxRatesQuery.isError ? (
-              <p className="text-sm text-(--muted)">
-                Tax rates are unavailable. Retry from the notification.
-              </p>
-            ) : taxRates.length === 0 ? (
-              <div className="grid justify-items-start gap-3">
-                <FieldDescription>
-                  No active tax rates are configured for this organization. Add a tax rate before
-                  creating a group.
-                </FieldDescription>
-                <TaxRateCreateForm
-                  trigger={
-                    <Button type="button" variant="pill-ghost" className="border border-(--rule)">
-                      <Plus size={15} />
-                      Create a tax rate
-                    </Button>
-                  }
-                />
-              </div>
-            ) : (
-              <form.Field name="taxRateIds">
-                {(field) => {
-                  const isInvalid = field.state.meta.errors.length > 0;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldSet aria-invalid={isInvalid}>
-                        <FieldLegend variant="label">
-                          Select tax rates <span className="text-(--accent)">*</span>
-                        </FieldLegend>
-                        <TaxRateCombobox
-                          id={field.name}
-                          value={field.state.value}
-                          rates={taxRates}
-                          onBlur={field.handleBlur}
-                          onValueChange={field.handleChange}
-                          disabled={isPending}
-                          invalid={isInvalid}
-                        />
-                        <FieldDescription>
-                          Choose at least one tax rate. Combined rate is calculated by the server.
-                        </FieldDescription>
-                      </FieldSet>
-                      {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="pill-ghost"
-            className="border border-(--rule)"
-            onClick={() => {
-              close();
-            }}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            disabled={
-              isPending || taxRatesQuery.isPending || taxRatesQuery.isError || !taxRates.length
-            }
-          >
-            {isPending ? (
-              <Spinner className="size-4 text-current" aria-label="Creating tax group" />
-            ) : (
-              <Plus size={15} />
-            )}
-            {isPending ? 'Creating…' : 'Create tax group'}
-          </Button>
+        <div className="grid gap-2">
+          <DialogTitle>Create a tax group</DialogTitle>
+          <DialogDescription>
+            Combine organization tax rates into a group for products and transactions.
+          </DialogDescription>
         </div>
-      </form>
-    </TaxCreateSheet>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
+          className="grid w-full gap-5"
+        >
+          <FieldGroup className="grid gap-5 sm:grid-cols-2">
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Name <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      placeholder="Standard VAT"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="code">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Code <span className="text-(--accent)">*</span>
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={isInvalid}
+                      className="font-mono"
+                      placeholder="VAT-STD"
+                      disabled={isPending}
+                    />
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+          </FieldGroup>
+
+          {taxRatesQuery.isPending ? (
+            <div className="flex items-center gap-2 py-5 text-sm text-(--muted)" aria-live="polite">
+              <Spinner className="size-4 text-(--accent)" aria-label="Loading tax rates" />
+              <span>Loading tax rates…</span>
+            </div>
+          ) : taxRatesQuery.isError ? (
+            <p className="text-sm text-(--muted)">
+              Tax rates are unavailable. Retry from the notification.
+            </p>
+          ) : taxRates.length === 0 ? (
+            <div className="grid justify-items-start gap-3">
+              <FieldDescription>
+                No active tax rates are configured for this organization. Add a tax rate before
+                creating a group.
+              </FieldDescription>
+              <TaxRateCreateForm
+                trigger={
+                  <Button type="button" variant="pill-ghost" className="border border-(--rule)">
+                    <Plus size={15} />
+                    Create a tax rate
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <form.Field name="taxRateIds">
+              {(field) => {
+                const isInvalid = field.state.meta.errors.length > 0;
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldSet aria-invalid={isInvalid}>
+                      <FieldLegend variant="label">
+                        Select tax rates <span className="text-(--accent)">*</span>
+                      </FieldLegend>
+                      <TaxRateCombobox
+                        id={field.name}
+                        value={field.state.value}
+                        rates={taxRates}
+                        onBlur={field.handleBlur}
+                        onValueChange={field.handleChange}
+                        disabled={isPending}
+                        invalid={isInvalid}
+                      />
+                      <FieldDescription>
+                        Choose at least one tax rate. Combined rate is calculated by the server.
+                      </FieldDescription>
+                    </FieldSet>
+                    {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+                  </Field>
+                );
+              }}
+            </form.Field>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="pill-ghost"
+              className="border border-(--rule)"
+              onClick={() => {
+                close();
+              }}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              disabled={
+                isPending || taxRatesQuery.isPending || taxRatesQuery.isError || !taxRates.length
+              }
+            >
+              {isPending ? (
+                <Spinner className="size-4 text-current" aria-label="Creating tax group" />
+              ) : (
+                <Plus size={15} />
+              )}
+              {isPending ? 'Creating…' : 'Create tax group'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
