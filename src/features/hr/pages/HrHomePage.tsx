@@ -8,20 +8,20 @@ export function HrHomePage() {
   const employees = useEmployees();
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Human Resources',
+        description: 'Manage your people and everyday employee workflows.',
+      }}
+    >
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Human Resources
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Manage your people and everyday employee workflows.
-          </p>
-        </header>
         <div className="grid gap-5 sm:grid-cols-2">
           <Card>
             <CardHeader className="flex-row items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-lg bg-(--paper-2)" aria-hidden="true">
+              <span
+                className="grid size-10 place-items-center rounded-lg bg-(--paper-2)"
+                aria-hidden="true"
+              >
                 <UserGroupIcon size={19} />
               </span>
               <div>

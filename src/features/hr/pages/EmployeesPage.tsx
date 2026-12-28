@@ -31,25 +31,26 @@ export function EmployeesPage() {
   }, [employees.data, search]);
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Employees',
+        description: 'Browse and search employee records for the active organization.',
+        actions: (
+          <Link to="/hr" className="text-sm underline underline-offset-4">
+            Human Resources
+          </Link>
+        ),
+      }}
+    >
       <div className="w-full">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-(--rule) pb-6">
-          <div>
-            <p className="mb-2 text-sm text-(--muted)">
-              <Link to="/hr" className="underline underline-offset-4">Human Resources</Link>
-            </p>
-            <h1 className="font-display text-[clamp(34px,4vw,44px)] leading-none font-light tracking-[-0.03em]">
-              Employees
-            </h1>
-          </div>
-          <p className="text-sm text-(--ink-soft)">
-            {employees.data?.length ?? 0} employees
-          </p>
-        </header>
-
         <Card>
           <CardHeader className="gap-4 border-b border-(--rule)">
             <CardTitle>Employee directory</CardTitle>
+            {employees.isSuccess && (
+              <p className="text-sm text-(--ink-soft)">
+                {employees.data.length} {employees.data.length === 1 ? 'employee' : 'employees'}
+              </p>
+            )}
             <Input
               type="search"
               value={search}
@@ -61,7 +62,10 @@ export function EmployeesPage() {
           </CardHeader>
           <CardContent className="p-0">
             {employees.isPending ? (
-              <div className="flex items-center gap-2 p-6 text-sm text-(--muted)" aria-live="polite">
+              <div
+                className="flex items-center gap-2 p-6 text-sm text-(--muted)"
+                aria-live="polite"
+              >
                 <Spinner className="size-4" aria-label="Loading employees" />
                 Loading employees…
               </div>
@@ -71,7 +75,9 @@ export function EmployeesPage() {
               </div>
             ) : visibleEmployees.length === 0 ? (
               <p className="p-8 text-center text-sm text-(--muted)">
-                {employees.data?.length ? 'No employees match your search.' : 'No employees have been added yet.'}
+                {employees.data?.length
+                  ? 'No employees match your search.'
+                  : 'No employees have been added yet.'}
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -88,13 +94,19 @@ export function EmployeesPage() {
                     {visibleEmployees.map((employee) => (
                       <tr key={employee.id} className="border-b border-(--rule) last:border-0">
                         <td className="px-5 py-3.5">
-                          <p className="font-medium">{employee.firstName} {employee.lastName}</p>
-                          <p className="text-xs text-(--muted)">{employee.email || employee.employeeNumber}</p>
+                          <p className="font-medium">
+                            {employee.firstName} {employee.lastName}
+                          </p>
+                          <p className="text-xs text-(--muted)">
+                            {employee.email || employee.employeeNumber}
+                          </p>
                         </td>
                         <td className="px-5 py-3.5">{employee.jobTitle || '—'}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap">{employee.hireDate}</td>
                         <td className="px-5 py-3.5">
-                          <span className={`rounded-full px-2.5 py-1 text-xs ${statusClass(employee.status)}`}>
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs ${statusClass(employee.status)}`}
+                          >
                             {employee.status.replace('_', ' ')}
                           </span>
                         </td>
