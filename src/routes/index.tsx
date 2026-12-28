@@ -55,10 +55,6 @@ const ProductCategorySettingsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductCategorySettingsPage'),
   'ProductCategorySettingsPage',
 );
-const UnitOfMeasureCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/UnitOfMeasureCreatePage'),
-  'UnitOfMeasureCreatePage',
-);
 const UnitOfMeasureDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/UnitOfMeasureDetailPage'),
   'UnitOfMeasureDetailPage',
@@ -452,7 +448,9 @@ const unitOfMeasureSettingsRoute = createRoute({
 const unitOfMeasureCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/settings/uoms/new',
-  component: UnitOfMeasureCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/inventory/settings/uoms', replace: true });
+  },
 });
 
 const unitOfMeasureDetailRoute = createRoute({

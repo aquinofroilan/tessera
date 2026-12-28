@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { UnitOfMeasureCreateDialog } from '@/src/features/inventory/components/UnitOfMeasureCreateDialog';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -21,16 +21,18 @@ export function UnitOfMeasureSettingsPage() {
         title: 'Units of measure',
         description: 'Manage inventory units and their base-unit conversions.',
         actions: (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/settings/uoms/new">
-              <Plus size={15} aria-hidden="true" />
-              Add unit
-            </Link>
-          </Button>
+          <UnitOfMeasureCreateDialog
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add unit
+              </Button>
+            }
+          />
         ),
       }}
     >
@@ -100,16 +102,18 @@ export function UnitOfMeasureSettingsPage() {
                   <p className="mt-2 text-sm text-(--muted)">
                     Units configured for this organization will appear here.
                   </p>
-                  <Button
-                    asChild
-                    variant="pill-ghost"
-                    className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-                  >
-                    <Link to="/inventory/settings/uoms/new">
-                      <Plus size={15} aria-hidden="true" />
-                      Create a unit
-                    </Link>
-                  </Button>
+                  <UnitOfMeasureCreateDialog
+                    trigger={
+                      <Button
+                        type="button"
+                        variant="pill-ghost"
+                        className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                      >
+                        <Plus size={15} aria-hidden="true" />
+                        Create a unit
+                      </Button>
+                    }
+                  />
                 </div>
               )}
             </CardContent>
