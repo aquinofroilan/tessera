@@ -29,6 +29,7 @@ export type VendorBillSummary = Readonly<{
 type VendorBill = VendorBillSummary &
   Readonly<{
     referenceNumber: string | null;
+    supplierInvoiceNumber: string | null;
     taxGroupId: string | null;
     journalEntryId: string | null;
     lines: ReadonlyArray<{
@@ -102,6 +103,16 @@ export function useUpdateVendorBillTaxGroup(billId: string) {
     billId,
     (taxGroupId: string | null): Promise<VendorBill> =>
       axios.put(`${endpoint}/${encodeURIComponent(billId)}/tax-group`, { taxGroupId }),
+  );
+}
+
+export function useUpdateSupplierInvoiceNumber(billId: string) {
+  return useVendorBillMutation(
+    billId,
+    (supplierInvoiceNumber: string | null): Promise<VendorBill> =>
+      axios.put(`${endpoint}/${encodeURIComponent(billId)}/supplier-invoice-number`, {
+        supplierInvoiceNumber,
+      }),
   );
 }
 
