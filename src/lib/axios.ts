@@ -1,7 +1,7 @@
 import Axios from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
-import { useAuthStore } from '@/src/features/auth/stores/authStore';
+import { getSessionToken, useAuthStore } from '@/src/features/auth/stores/authStore';
 import { markApiErrorToastHandled, toastApiError } from '@/src/lib/api-error';
 
 const LONG_REQUEST_DELAY_MS = 1_500;
@@ -56,7 +56,7 @@ export const axios = Axios.create({
 
 axios.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('tessera_token');
+    const token = getSessionToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -104,7 +104,9 @@ axios.interceptors.response.use(
       typeof window !== 'undefined' &&
       !isAuthenticationRequest
     ) {
-      if (!isRedirectingForUnauthorized) {
+      const token = getSessionToken();
+      const requestToken = error.config?.headers.get('Authorization');
+      if (token && requestToken === `Bearer ${token}` && !isRedirectingForUnauthorized) {
         isRedirectingForUnauthorized = true;
         useAuthStore.getState().logout();
         toastApiError(
