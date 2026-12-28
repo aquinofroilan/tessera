@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@tanstack/react-router';
 import { cn } from '@/lib/utils';
 
 type TesseraLogoProps = Readonly<{
@@ -14,7 +14,7 @@ const sizeClass = {
 export function TesseraLogo({ size = 'sm', className }: TesseraLogoProps) {
   return (
     <Link
-      href="/"
+      to="/"
       className={cn(
         'font-display text-foreground inline-flex items-baseline gap-1 tracking-[-0.02em] italic',
         sizeClass[size],

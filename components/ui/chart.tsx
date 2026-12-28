@@ -305,7 +305,7 @@ function ChartLegendContent({
         .filter((item) => item.type !== 'none')
         .map((item) => {
           const configKey = `${nameKey ?? item.dataKey ?? 'value'}`;
-          const itemKey = `${item.dataKey ?? item.name ?? item.color ?? configKey}`;
+          const itemKey = `${item.dataKey ?? item.value ?? item.color ?? configKey}`;
           const itemConfig = getPayloadConfigFromPayload(config, item, configKey);
 
           return (

@@ -115,14 +115,14 @@ export function UnitOfMeasureEditSheet({ unit }: UnitOfMeasureEditSheetProps) {
     (option) => option.id !== unit.id && !descendants.has(option.id),
   );
 
-  const form = useForm<UnitFormValues>({
+  const form = useForm({
     defaultValues: {
       name: unit.name,
       description: unit.description ?? '',
       baseUomId: unit.baseUomId ?? '',
       conversionFactor: String(unit.conversionFactor),
       isActive: unit.isActive,
-    },
+    } satisfies UnitFormValues,
     validators: { onSubmit: unitSchema },
     onSubmit: ({ value }) => {
       updateMutation.mutate(

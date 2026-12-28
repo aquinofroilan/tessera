@@ -41,7 +41,7 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
   const [open, setOpen] = useState(false);
   const updateMutation = useUpdateWarehouse(warehouse.id);
 
-  const form = useForm<WarehouseFormValues>({
+  const form = useForm({
     defaultValues: {
       name: warehouse.name,
       description: warehouse.description ?? '',
@@ -49,7 +49,7 @@ export function WarehouseEditSheet({ warehouse }: WarehouseEditSheetProps) {
       city: warehouse.city ?? '',
       country: warehouse.country ?? '',
       allowNegativeStock: warehouse.allowNegativeStock,
-    },
+    } satisfies WarehouseFormValues,
     validators: { onSubmit: warehouseSchema },
     onSubmit: ({ value }) => {
       updateMutation.mutate(
