@@ -356,7 +356,7 @@ export function BankReconciliationPage() {
   const session = useAuthStore((state) => state.sessionVersion);
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
+      <div className="w-full pb-10">
         <PageHeader
           title="Bank reconciliation"
           description="Review imported bank statements and match transactions to recorded vendor bill payments."
