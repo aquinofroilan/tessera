@@ -1,3 +1,4 @@
+import { PurchaseOrderCreateSheet } from '@/src/features/procurement/components/PurchaseOrderCreateSheet';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -119,17 +120,19 @@ export function PurchaseOrdersPage() {
             <Button asChild variant="pill-ghost" size="default" className="border border-(--rule)">
               <Link to="/procurement/purchase-orders/convert">Convert approved request</Link>
             </Button>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="default"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/procurement/purchase-orders/new">
-                <Plus size={15} aria-hidden="true" />
-                Create purchase order
-              </Link>
-            </Button>
+            <PurchaseOrderCreateSheet
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  size="default"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Create purchase order
+                </Button>
+              }
+            />
           </>
         ),
       }}

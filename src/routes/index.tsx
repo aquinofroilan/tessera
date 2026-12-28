@@ -139,10 +139,6 @@ const PurchaseOrdersPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/PurchaseOrdersPage'),
   'PurchaseOrdersPage',
 );
-const PurchaseOrderCreatePage = lazyRouteComponent(
-  () => import('@/src/features/procurement/pages/PurchaseOrderCreatePage'),
-  'PurchaseOrderCreatePage',
-);
 const PurchaseOrderConvertPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/PurchaseOrderConvertPage'),
   'PurchaseOrderConvertPage',
@@ -369,7 +365,9 @@ const purchaseOrdersRoute = createRoute({
 const purchaseOrderCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/purchase-orders/new',
-  component: PurchaseOrderCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/procurement/purchase-orders', replace: true });
+  },
 });
 
 const purchaseOrderConvertRoute = createRoute({
