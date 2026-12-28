@@ -237,6 +237,21 @@ const financeHomeRoute = createRoute({
   component: FinanceHomePage,
 });
 
+const hrHomeRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr',
+  component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrHomePage'), 'HrHomePage'),
+});
+
+const employeesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/employees',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/EmployeesPage'),
+    'EmployeesPage',
+  ),
+});
+
 const crmHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm',
@@ -598,6 +613,8 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    hrHomeRoute,
+    employeesRoute,
     crmHomeRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
