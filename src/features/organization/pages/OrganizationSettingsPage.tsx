@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Link } from '@tanstack/react-router';
@@ -13,29 +14,32 @@ export function OrganizationSettingsPage() {
 
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-6xl pb-10">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-            Organization settings
-          </h1>
-          {organization && !canWrite && (
-            <span className="rounded-full bg-(--paper-2) px-3 py-1 text-sm">Read only</span>
-          )}
-          {organization && (
-            <div className="flex flex-wrap gap-2">
-              {access.data?.permissions.includes('user:read') && (
-                <Button asChild variant="pill-ghost" className="border border-(--rule)">
-                  <Link to="/organization/users">Members</Link>
-                </Button>
+      <div className="w-full pb-10">
+        <PageHeader
+          title="Organization settings"
+          description="Manage settings and defaults for the active organization."
+          actions={
+            <>
+              {organization && !canWrite && (
+                <span className="rounded-full bg-(--paper-2) px-3 py-1 text-sm">Read only</span>
               )}
-              {access.data?.permissions.includes('invitation:read') && (
-                <Button asChild variant="pill-ghost" className="border border-(--rule)">
-                  <Link to="/organization/invitations">Pending invitations</Link>
-                </Button>
+              {organization && (
+                <div className="flex flex-wrap gap-2">
+                  {access.data?.permissions.includes('user:read') && (
+                    <Button asChild variant="pill-ghost" className="border border-(--rule)">
+                      <Link to="/organization/users">Members</Link>
+                    </Button>
+                  )}
+                  {access.data?.permissions.includes('invitation:read') && (
+                    <Button asChild variant="pill-ghost" className="border border-(--rule)">
+                      <Link to="/organization/invitations">Pending invitations</Link>
+                    </Button>
+                  )}
+                </div>
               )}
-            </div>
-          )}
-        </header>
+            </>
+          }
+        />
         {failed ? (
           <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
             {getApiErrorMessage(failed.error, 'Organization settings could not be loaded.', {

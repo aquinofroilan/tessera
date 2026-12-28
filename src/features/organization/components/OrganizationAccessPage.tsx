@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -55,13 +56,8 @@ export function OrganizationAccessPage({ title, description, readPermission, chi
 
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-6xl space-y-6 pb-10">
-        <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(34px,4vw,48px)] leading-tight font-light tracking-[-0.03em]">
-            {title}
-          </h1>
-          <p className="mt-2 text-sm text-(--muted)">{description}</p>
-        </header>
+      <div className="w-full pb-10">
+        <PageHeader title={title} description={description} />
         {content}
       </div>
     </DashboardShell>

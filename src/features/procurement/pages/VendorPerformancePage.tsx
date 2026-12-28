@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { useState, type SubmitEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -413,15 +414,18 @@ export function VendorPerformancePage({ vendorId, onSelectVendor }: Navigation) 
   const session = useAuthStore((state) => state.sessionVersion);
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Vendor performance</h1>
-          {vendorId && (
+      <PageHeader
+        title="Vendor performance"
+        description="Review vendor scores for delivery, fulfillment, and price accuracy."
+        actions={
+          vendorId && (
             <Button variant="outline" type="button" onClick={() => onSelectVendor()}>
               All vendor scores
             </Button>
-          )}
-        </header>
+          )
+        }
+      />
+      <div className="space-y-5 pb-10">
         <PerformanceContent key={session} vendorId={vendorId} onSelectVendor={onSelectVendor} />
       </div>
     </DashboardShell>
