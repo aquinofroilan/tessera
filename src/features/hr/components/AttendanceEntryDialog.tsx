@@ -31,7 +31,7 @@ import {
 import { useEmployees } from '@/src/features/hr/api/employees';
 import { AttendanceEmployeeSelect } from '@/src/features/hr/components/AttendanceEmployeeSelect';
 import { attendanceEmployeeName } from '@/src/features/hr/components/AttendanceRecordValues';
-import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
+import { toastApiError } from '@/src/lib/api-error';
 
 const AttendanceEntryForm = ({
   organizationId,

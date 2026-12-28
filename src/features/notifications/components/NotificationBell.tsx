@@ -19,7 +19,7 @@ function NotificationPreview({
 
   if (inbox.isPending) {
     return (
-      <p role="status" className="flex items-center gap-2 px-4 py-4 text-(--muted)">
+      <p role="status" className="flex items-center gap-2 p-4 text-(--muted)">
         <Spinner className="size-4" /> Loading notifications…
       </p>
     );
@@ -106,7 +106,7 @@ export function NotificationBell() {
         {organizationId ? (
           <NotificationPreview session={session} organizationId={organizationId} />
         ) : (
-          <p className="px-4 py-4 text-(--muted)">
+          <p className="p-4 text-(--muted)">
             {access.isPending
               ? 'Loading workspace…'
               : access.isError
