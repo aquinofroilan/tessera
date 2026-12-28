@@ -146,6 +146,11 @@ export function VendorDetailPage({ vendorId }: VendorDetailPageProps) {
               >
                 {vendor.status.toLowerCase()}
               </span>
+              <Button asChild variant="outline">
+                <Link to="/procurement/vendor-performance" search={{ vendorId: vendor.id }}>
+                  View performance
+                </Link>
+              </Button>
               <Button asChild variant="pill-ghost" className="bg-ink text-paper hover:bg-accent">
                 <Link to="/procurement/vendors/$vendorId/edit" params={{ vendorId: vendor.id }}>
                   Edit vendor

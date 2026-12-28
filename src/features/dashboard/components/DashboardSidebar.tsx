@@ -174,6 +174,11 @@ const moduleNavigation: readonly NavigationModule[] = [
     links: [
       { label: 'Vendors', icon: <UserGroupIcon size={17} />, to: '/procurement/vendors' },
       {
+        label: 'Vendor performance',
+        icon: <Chart01Icon size={17} />,
+        to: '/procurement/vendor-performance',
+      },
+      {
         label: 'Purchase orders',
         icon: <ShoppingCart01Icon size={17} />,
         to: '/procurement/purchase-orders',

@@ -326,6 +326,29 @@ function AccountDetailRouteComponent() {
   return <AccountDetailPage accountId={accountId} />;
 }
 
+const VendorPerformancePage = lazyRouteComponent(
+  () => import('@/src/features/procurement/pages/VendorPerformancePage'),
+  'VendorPerformancePage',
+);
+
+const vendorPerformanceRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/vendor-performance',
+  validateSearch: z.object({ vendorId: z.uuid().optional().catch(undefined) }),
+  component: VendorPerformanceRouteComponent,
+});
+
+function VendorPerformanceRouteComponent() {
+  const { vendorId } = vendorPerformanceRoute.useSearch();
+  const navigate = vendorPerformanceRoute.useNavigate();
+  return (
+    <VendorPerformancePage
+      vendorId={vendorId}
+      onSelectVendor={(id) => void navigate({ search: { vendorId: id } })}
+    />
+  );
+}
+
 const vendorsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/vendors',
@@ -679,6 +702,7 @@ const routeTree = rootRoute.addChildren([
     bankReconciliationRoute,
     vendorBillDetailRoute,
     vendorsRoute,
+    vendorPerformanceRoute,
     vendorCreateRoute,
     vendorDetailRoute,
     vendorEditRoute,
