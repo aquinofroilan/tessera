@@ -277,6 +277,15 @@ const financeHomeRoute = createRoute({
   component: FinanceHomePage,
 });
 
+const crmHomeRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/CrmHomePage'),
+    'CrmHomePage',
+  ),
+});
+
 const bankReconciliationRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/banking/reconciliation',
@@ -689,6 +698,7 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    crmHomeRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
