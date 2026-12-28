@@ -43,10 +43,6 @@ const ProductsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductsPage'),
   'ProductsPage',
 );
-const ProductCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/ProductCreatePage'),
-  'ProductCreatePage',
-);
 const ProductDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductDetailPage'),
   'ProductDetailPage',
@@ -58,10 +54,6 @@ const ProductVariantDetailPage = lazyRouteComponent(
 const ProductCategorySettingsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductCategorySettingsPage'),
   'ProductCategorySettingsPage',
-);
-const UnitOfMeasureCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/UnitOfMeasureCreatePage'),
-  'UnitOfMeasureCreatePage',
 );
 const UnitOfMeasureDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/UnitOfMeasureDetailPage'),
@@ -75,10 +67,6 @@ const WarehousesPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/WarehousesPage'),
   'WarehousesPage',
 );
-const WarehouseCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/WarehouseCreatePage'),
-  'WarehouseCreatePage',
-);
 const WarehouseDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/WarehouseDetailPage'),
   'WarehouseDetailPage',
@@ -87,10 +75,6 @@ const ReorderRulesPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ReorderRulesPage'),
   'ReorderRulesPage',
 );
-const ReorderRuleCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/ReorderRuleCreatePage'),
-  'ReorderRuleCreatePage',
-);
 const ReorderRuleDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ReorderRuleDetailPage'),
   'ReorderRuleDetailPage',
@@ -98,10 +82,6 @@ const ReorderRuleDetailPage = lazyRouteComponent(
 const CountSessionsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/CountSessionsPage'),
   'CountSessionsPage',
-);
-const CountSessionCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/CountSessionCreatePage'),
-  'CountSessionCreatePage',
 );
 const CountSessionDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/CountSessionDetailPage'),
@@ -127,10 +107,6 @@ const VendorBillDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/VendorBillDetailPage'),
   'VendorBillDetailPage',
 );
-const AccountCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/AccountCreatePage'),
-  'AccountCreatePage',
-);
 const AccountDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/AccountDetailPage'),
   'AccountDetailPage',
@@ -138,10 +114,6 @@ const AccountDetailPage = lazyRouteComponent(
 const TaxGroupSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupSettingsPage'),
   'TaxGroupSettingsPage',
-);
-const TaxGroupCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/TaxGroupCreatePage'),
-  'TaxGroupCreatePage',
 );
 const TaxGroupDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupDetailPage'),
@@ -151,17 +123,9 @@ const TaxRatesSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxRatesSettingsPage'),
   'TaxRatesSettingsPage',
 );
-const TaxRateCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/TaxRateCreatePage'),
-  'TaxRateCreatePage',
-);
 const VendorsPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorsPage'),
   'VendorsPage',
-);
-const VendorCreatePage = lazyRouteComponent(
-  () => import('@/src/features/procurement/pages/VendorCreatePage'),
-  'VendorCreatePage',
 );
 const VendorDetailPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorDetailPage'),
@@ -174,10 +138,6 @@ const VendorEditPage = lazyRouteComponent(
 const PurchaseOrdersPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/PurchaseOrdersPage'),
   'PurchaseOrdersPage',
-);
-const PurchaseOrderCreatePage = lazyRouteComponent(
-  () => import('@/src/features/procurement/pages/PurchaseOrderCreatePage'),
-  'PurchaseOrderCreatePage',
 );
 const PurchaseOrderConvertPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/PurchaseOrderConvertPage'),
@@ -277,6 +237,52 @@ const financeHomeRoute = createRoute({
   component: FinanceHomePage,
 });
 
+const hrHomeRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr',
+  component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrHomePage'), 'HrHomePage'),
+});
+
+const attendanceRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/attendance',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/AttendancePage'),
+    'AttendancePage',
+  ),
+});
+
+const AttendanceDetailPage = lazyRouteComponent(
+  () => import('@/src/features/hr/pages/AttendanceDetailPage'),
+  'AttendanceDetailPage',
+);
+const attendanceDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/attendance/$attendanceId',
+  component: () => {
+    const { attendanceId } = attendanceDetailRoute.useParams();
+    return <AttendanceDetailPage attendanceId={attendanceId} />;
+  },
+});
+
+const employeesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/employees',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/EmployeesPage'),
+    'EmployeesPage',
+  ),
+});
+
+const crmHomeRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/CrmHomePage'),
+    'CrmHomePage',
+  ),
+});
+
 const bankReconciliationRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/banking/reconciliation',
@@ -307,12 +313,6 @@ const accountsSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/accounts',
   component: AccountsSettingsPage,
-});
-
-const accountCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/accounts/new',
-  component: AccountCreatePage,
 });
 
 const accountDetailRoute = createRoute({
@@ -355,12 +355,6 @@ const vendorsRoute = createRoute({
   component: VendorsPage,
 });
 
-const vendorCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/procurement/vendors/new',
-  component: VendorCreatePage,
-});
-
 const vendorDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/vendors/$vendorId',
@@ -387,12 +381,6 @@ const purchaseOrdersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/purchase-orders',
   component: PurchaseOrdersPage,
-});
-
-const purchaseOrderCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/procurement/purchase-orders/new',
-  component: PurchaseOrderCreatePage,
 });
 
 const purchaseOrderConvertRoute = createRoute({
@@ -423,12 +411,6 @@ function PurchaseOrderEditRouteComponent() {
   return <PurchaseOrderEditPage purchaseOrderId={purchaseOrderId} />;
 }
 
-const productCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/products/new',
-  component: ProductCreatePage,
-});
-
 const productDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/item/$uuid',
@@ -452,22 +434,10 @@ const unitOfMeasureSettingsRoute = createRoute({
   component: UnitOfMeasureSettingsPage,
 });
 
-const unitOfMeasureCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/settings/uoms/new',
-  component: UnitOfMeasureCreatePage,
-});
-
 const unitOfMeasureDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/settings/uoms/$uomId',
   component: UnitOfMeasureDetailRouteComponent,
-});
-
-const warehouseCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/warehouses/new',
-  component: WarehouseCreatePage,
 });
 
 const warehouseDetailRoute = createRoute({
@@ -487,12 +457,6 @@ const reorderRulesRoute = createRoute({
   component: ReorderRulesPage,
 });
 
-const reorderRuleCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/reorder-rules/new',
-  component: ReorderRuleCreatePage,
-});
-
 const reorderRuleDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/reorder-rules/$ruleId',
@@ -508,12 +472,6 @@ const countsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/counts',
   component: CountSessionsPage,
-});
-
-const countCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/counts/new',
-  component: CountSessionCreatePage,
 });
 
 const countDetailRoute = createRoute({
@@ -538,12 +496,6 @@ function UnitOfMeasureDetailRouteComponent() {
   return <UnitOfMeasureDetailPage unitId={uomId} />;
 }
 
-const taxRateCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/tax/rates/new',
-  component: TaxRateCreatePage,
-});
-
 const taxRatesSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/rates',
@@ -560,12 +512,6 @@ const taxGroupSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/groups',
   component: TaxGroupSettingsPage,
-});
-
-const taxGroupCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/tax/groups/new',
-  component: TaxGroupCreatePage,
 });
 
 const taxGroupDetailRoute = createRoute({
@@ -678,6 +624,15 @@ const indexRoute = createRoute({
   },
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/notifications',
+  component: lazyRouteComponent(
+    () => import('@/src/features/notifications/pages/NotificationsPage'),
+    'NotificationsPage',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
@@ -689,6 +644,12 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   protectedLayoutRoute.addChildren([
     dashboardRoute,
+    notificationsRoute,
+    hrHomeRoute,
+    attendanceRoute,
+    attendanceDetailRoute,
+    employeesRoute,
+    crmHomeRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
@@ -696,18 +657,15 @@ const routeTree = rootRoute.addChildren([
     organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
-    accountCreateRoute,
     accountDetailRoute,
     vendorBillsRoute,
     bankReconciliationRoute,
     vendorBillDetailRoute,
     vendorsRoute,
     vendorPerformanceRoute,
-    vendorCreateRoute,
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
-    purchaseOrderCreateRoute,
     purchaseOrderConvertRoute,
     purchaseOrderDetailRoute,
     purchaseOrderEditRoute,
@@ -716,27 +674,20 @@ const routeTree = rootRoute.addChildren([
     inventoryVariantsRoute,
     stockMovementsRoute,
     warehousesRoute,
-    warehouseCreateRoute,
     warehouseDetailRoute,
     reorderRulesRoute,
-    reorderRuleCreateRoute,
     reorderRuleDetailRoute,
     countsRoute,
-    countCreateRoute,
     countDetailRoute,
     inventoryReportsRoute,
-    productCreateRoute,
     productDetailRoute,
     productVariantDetailRoute,
     productCategorySettingsRoute,
     unitOfMeasureSettingsRoute,
-    unitOfMeasureCreateRoute,
     unitOfMeasureDetailRoute,
     taxGroupSettingsRoute,
-    taxGroupCreateRoute,
     taxGroupDetailRoute,
     taxRatesSettingsRoute,
-    taxRateCreateRoute,
   ]),
 ]);
 

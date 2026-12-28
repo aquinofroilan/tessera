@@ -3,17 +3,14 @@ import { InventoryVariantsTable } from '@/src/features/inventory/components/Inve
 
 export function InventoryVariantsPage() {
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Product variants',
+        description:
+          'Review variants and their attributes across all products in this organization.',
+      }}
+    >
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Product variants
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Review variants and their attributes across all products in this organization.
-          </p>
-        </header>
-
         <InventoryVariantsTable className="mt-0" showHeading={false} />
       </div>
     </DashboardShell>

@@ -6,6 +6,7 @@ import {
   Briefcase01Icon,
   Building01Icon,
   Building03Icon,
+  CalendarClock,
   Chart01Icon,
   CloudServerIcon,
   DashboardSquare01Icon,
@@ -65,7 +66,19 @@ const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Overview', icon: <DashboardSquare01Icon size={18} />, to: '/dashboard' },
   { label: 'Assets / Fixed Assets', icon: <Building01Icon size={18} /> },
   { label: 'Authentication & Users', icon: <SecurityCheckIcon size={18} /> },
-  { label: 'CRM', icon: <UserGroupIcon size={18} /> },
+  {
+    label: 'CRM',
+    icon: <UserGroupIcon size={18} />,
+    section: '/crm',
+    links: [
+      {
+        label: 'Overview',
+        icon: <DashboardSquare01Icon size={17} />,
+        to: '/crm',
+        matches: (path) => path === '/crm',
+      },
+    ],
+  },
   {
     label: 'Finance & Accounting',
     icon: <Wallet01Icon size={18} />,
@@ -94,7 +107,26 @@ const moduleNavigation: readonly NavigationModule[] = [
       },
     ],
   },
-  { label: 'Human Resources', icon: <UserShield01Icon size={18} /> },
+  {
+    label: 'Human Resources',
+    icon: <UserShield01Icon size={18} />,
+    section: '/hr',
+    links: [
+      {
+        label: 'Overview',
+        icon: <DashboardSquare01Icon size={17} />,
+        to: '/hr',
+        matches: (path) => path === '/hr',
+      },
+      { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+      {
+        label: 'Attendance',
+        icon: <CalendarClock size={17} />,
+        to: '/hr/attendance',
+        permission: 'hr:read',
+      },
+    ],
+  },
   {
     label: 'Inventory',
     icon: <PackageIcon size={18} />,
@@ -140,7 +172,7 @@ const moduleNavigation: readonly NavigationModule[] = [
     ],
   },
   { label: 'Manufacturing', icon: <ToolsIcon size={18} /> },
-  { label: 'Notifications', icon: <Notification01Icon size={18} /> },
+  { label: 'Notifications', icon: <Notification01Icon size={18} />, to: '/notifications' },
   {
     label: 'Organization Management',
     icon: <Building03Icon size={18} />,

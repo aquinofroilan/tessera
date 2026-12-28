@@ -1,3 +1,4 @@
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -130,33 +131,37 @@ function VendorBillDetail({ billId }: Props) {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-      <header className="border-b border-(--rule) pb-6">
-        {backLink}
-        <h1 className="font-display mt-3 text-4xl font-light tracking-tight">{bill.billNumber}</h1>
-        <p className="mt-2 text-sm text-(--ink-soft)">
-          {bill.vendorName} · {billStatusLabels[bill.status] ?? bill.status}
-        </p>
-        {canApprove && bill.status === 'DRAFT' && (
-          <Button
-            className="mt-3"
-            type="button"
-            disabled={
-              hasUnsavedTax || taxUpdate.isPending || hasUnsavedInvoice || invoiceUpdate.isPending
-            }
-            onClick={() => {
-              approval.reset();
-              setShowApproval(true);
-            }}
-          >
-            Approve bill
-          </Button>
-        )}
-        {canRecordPayment && (
-          <Button className="mt-3" type="button" onClick={() => setShowPayment(true)}>
-            Record payment
-          </Button>
-        )}
-      </header>
+      <DashboardShell.Header
+        title={bill.billNumber}
+        context={backLink}
+        description={`${bill.vendorName} · ${billStatusLabels[bill.status] ?? bill.status}`}
+        actions={
+          <>
+            {canApprove && bill.status === 'DRAFT' && (
+              <Button
+                type="button"
+                disabled={
+                  hasUnsavedTax ||
+                  taxUpdate.isPending ||
+                  hasUnsavedInvoice ||
+                  invoiceUpdate.isPending
+                }
+                onClick={() => {
+                  approval.reset();
+                  setShowApproval(true);
+                }}
+              >
+                Approve bill
+              </Button>
+            )}
+            {canRecordPayment && (
+              <Button type="button" onClick={() => setShowPayment(true)}>
+                Record payment
+              </Button>
+            )}
+          </>
+        }
+      />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(250px,1fr)]">
         <Card className="min-w-0">
           <CardHeader>

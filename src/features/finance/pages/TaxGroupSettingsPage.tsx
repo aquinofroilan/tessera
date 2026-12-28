@@ -1,3 +1,4 @@
+import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
@@ -197,18 +198,12 @@ export function TaxGroupSettingsPage() {
   };
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Tax settings
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Review the tax groups and rates configured for this organization.
-            </p>
-          </div>
-          <div className="mt-5 flex flex-wrap items-end gap-3 sm:mt-0">
+    <DashboardShell
+      pageHeader={{
+        title: 'Tax settings',
+        description: 'Review the tax groups and rates configured for this organization.',
+        actions: (
+          <>
             <div className="grid gap-1.5 sm:min-w-40">
               <label
                 htmlFor="tax-group-status-filter"
@@ -233,20 +228,23 @@ export function TaxGroupSettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="lg"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/groups/new">
-                <Plus size={15} />
-                Create tax group
-              </Link>
-            </Button>
-          </div>
-        </div>
-
+            <TaxGroupCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  size="lg"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create tax group
+                </Button>
+              }
+            />
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <section aria-labelledby="tax-groups-heading">
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">

@@ -1,4 +1,5 @@
-import { IconBell, IconMenu2, IconPlus, IconSearch } from '@/components/ui/hugeicons';
+import { NotificationBell } from '@/src/features/notifications/components/NotificationBell';
+import { IconMenu2, IconPlus, IconSearch } from '@/components/ui/hugeicons';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
@@ -44,19 +45,7 @@ export const DashboardTopbar = () => {
         </kbd>
       </Button>
 
-      <Button
-        type="button"
-        variant="pill-ghost"
-        size="icon-sm"
-        className="relative grid shrink-0 place-items-center rounded-lg border border-transparent text-(--ink-soft) transition-colors hover:border-(--rule) hover:bg-(--paper-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
-        aria-label="View notifications"
-      >
-        <IconBell size={18} aria-hidden="true" />
-        <span
-          className="absolute top-[7px] right-[7px] size-[7px] rounded-full border-2 border-(--paper) bg-(--accent)"
-          aria-hidden="true"
-        />
-      </Button>
+      <NotificationBell />
 
       <Button
         type="button"

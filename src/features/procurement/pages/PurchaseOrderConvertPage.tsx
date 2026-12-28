@@ -234,22 +234,18 @@ export function PurchaseOrderConvertPage() {
   };
 
   return (
-    <DashboardShell>
-      <div className="w-full max-w-5xl">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Convert purchase request
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Convert an approved request to a draft purchase order.
-            </p>
-          </div>
+    <DashboardShell
+      pageHeader={{
+        title: 'Convert purchase request',
+        description: 'Convert an approved request to a draft purchase order.',
+        actions: (
           <Button asChild variant="pill-ghost" className="border border-(--rule)">
             <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
           </Button>
-        </header>
-
+        ),
+      }}
+    >
+      <div className="w-full max-w-5xl">
         <form onSubmit={submit} className="grid gap-5">
           <Card>
             <CardHeader>

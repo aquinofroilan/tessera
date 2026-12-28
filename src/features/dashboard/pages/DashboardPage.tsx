@@ -3,6 +3,8 @@ import { DashboardShell } from '@/src/features/dashboard/components/DashboardShe
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { Button } from '@/components/ui/button';
 
+const dashboardDateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
+
 const placeholderSlots = [
   {
     label: 'Primary content slot',
@@ -25,16 +27,19 @@ const placeholderSlots = [
 export const DashboardPage = () => {
   const user = useAuthStore((state) => state.user);
   const firstName = user?.firstName || 'there';
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
     <DashboardShell>
       <div className="mb-7 flex w-full items-end justify-between gap-7 border-b border-(--rule) pb-6 max-sm:block">
         <div>
           <p className="mb-3 font-mono text-[10px] tracking-[0.14em] text-(--muted) uppercase">
-            Monday, November 2, 2026
+            {dashboardDateFormatter.format(now)}
           </p>
           <h1 className="font-display mb-2.5 text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Good morning, <em className="text-(--accent)">{firstName}.</em>
+            {greeting}, <em className="text-(--accent)">{firstName}.</em>
           </h1>
           <p className="text-[15px] text-(--ink-soft)">A calm starting point for the whole shop.</p>
         </div>
