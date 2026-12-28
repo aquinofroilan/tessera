@@ -48,6 +48,8 @@ type VendorBillPayment = Readonly<{
   id: string;
   paymentDate: string;
   amount: number;
+  baseCurrencyAmount: number;
+  journalEntryId: string | null;
   paymentMethod: string;
   referenceNumber: string | null;
   fundingAccountId?: string | null;
@@ -135,11 +137,12 @@ function useVendorBillMutation<T>(billId: string, mutationFn: (value: T) => Prom
   });
 }
 
-export function useVendorBills() {
+export function useVendorBills(enabled = true) {
   const session = useAuthStore((state) => state.sessionVersion);
   return useQuery({
     queryKey: [...vendorBillsQueryKey, session, 'list'],
     queryFn: (): Promise<VendorBillSummary[]> => axios.get(endpoint),
+    enabled,
     retry: false,
   });
 }

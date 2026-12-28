@@ -82,6 +82,12 @@ const moduleNavigation: readonly NavigationModule[] = [
       },
       { label: 'Tax groups', icon: <Tag size={17} />, to: '/finance/tax/groups' },
       { label: 'Tax rates', icon: <Tag size={17} />, to: '/finance/tax/rates' },
+      {
+        label: 'Bank reconciliation',
+        icon: <Wallet01Icon size={17} />,
+        to: '/finance/banking/reconciliation',
+        permission: 'bank:read',
+      },
     ],
   },
   { label: 'Human Resources', icon: <UserShield01Icon size={18} /> },
