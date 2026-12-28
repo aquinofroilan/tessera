@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { axios } from '@/src/lib/axios';
 
@@ -29,12 +29,18 @@ export type VendorBillSummary = Readonly<{
 type VendorBill = VendorBillSummary &
   Readonly<{
     referenceNumber: string | null;
+    supplierInvoiceNumber: string | null;
+    taxGroupId: string | null;
+    journalEntryId: string | null;
     lines: ReadonlyArray<{
+      id?: string;
       accountId: string;
       accountCode: string;
       accountName: string;
       description: string | null;
       amount: number;
+      taxGroupId?: string | null;
+      taxAmount?: number | null;
     }>;
   }>;
 
@@ -44,7 +50,90 @@ type VendorBillPayment = Readonly<{
   amount: number;
   paymentMethod: string;
   referenceNumber: string | null;
+  fundingAccountId?: string | null;
 }>;
+
+type FundingAccount = Readonly<{ id: string; code: string; name: string }>;
+
+export const paymentMethodLabels = {
+  BANK_TRANSFER: 'Bank transfer',
+  CASH: 'Cash',
+  CHECK: 'Check',
+  CREDIT_CARD: 'Credit card',
+  OTHER: 'Other',
+} as const;
+
+type RecordPaymentRequest = Readonly<{
+  paymentDate: string;
+  amount: number;
+  paymentMethod: keyof typeof paymentMethodLabels;
+  referenceNumber?: string;
+  fundingAccountId: string;
+}>;
+
+export function useBillFundingAccounts(enabled: boolean) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: ['finance', 'bill-funding-accounts', session],
+    queryFn: (): Promise<FundingAccount[]> => axios.get(`${endpoint}/funding-accounts`),
+    enabled,
+    retry: false,
+  });
+}
+
+export function useRecordVendorBillPayment(billId: string) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RecordPaymentRequest): Promise<VendorBillPayment> =>
+      axios.post(`${endpoint}/${encodeURIComponent(billId)}/payments`, body),
+    retry: false,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: [...vendorBillsQueryKey, session] });
+    },
+  });
+}
+
+export function useApproveVendorBill(billId: string) {
+  return useVendorBillMutation<void>(
+    billId,
+    (): Promise<VendorBill> => axios.post(`${endpoint}/${encodeURIComponent(billId)}/approve`),
+  );
+}
+
+export function useUpdateVendorBillTaxGroup(billId: string) {
+  return useVendorBillMutation(
+    billId,
+    (taxGroupId: string | null): Promise<VendorBill> =>
+      axios.put(`${endpoint}/${encodeURIComponent(billId)}/tax-group`, { taxGroupId }),
+  );
+}
+
+export function useUpdateSupplierInvoiceNumber(billId: string) {
+  return useVendorBillMutation(
+    billId,
+    (supplierInvoiceNumber: string | null): Promise<VendorBill> =>
+      axios.put(`${endpoint}/${encodeURIComponent(billId)}/supplier-invoice-number`, {
+        supplierInvoiceNumber,
+      }),
+  );
+}
+
+function useVendorBillMutation<T>(billId: string, mutationFn: (value: T) => Promise<VendorBill>) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  const client = useQueryClient();
+  const billsKey = [...vendorBillsQueryKey, session] as const;
+  const detailKey = [...billsKey, billId] as const;
+  return useMutation({
+    mutationFn,
+    retry: false,
+    onSuccess: async (bill) => {
+      await client.cancelQueries({ queryKey: detailKey, exact: true });
+      client.setQueryData(detailKey, bill);
+      await client.invalidateQueries({ queryKey: billsKey });
+    },
+  });
+}
 
 export function useVendorBills() {
   const session = useAuthStore((state) => state.sessionVersion);

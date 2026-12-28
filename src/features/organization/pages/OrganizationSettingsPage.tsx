@@ -60,6 +60,7 @@ export function OrganizationSettingsPage() {
             session={session}
             canWrite={canWrite}
             canReadCurrencies={canReadCurrencies}
+            canReadTaxGroups={access.data?.permissions.includes('tax:read') ?? false}
           />
         ) : (
           <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm">

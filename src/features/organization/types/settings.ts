@@ -6,6 +6,7 @@ export type OrganizationSettings = {
   legalName: string;
   tradeName: string;
   baseCurrency: string;
+  defaultTaxGroupId?: string | null;
   fiscalYearStart: string;
   timezone: string;
   logoUrl: string | null;
