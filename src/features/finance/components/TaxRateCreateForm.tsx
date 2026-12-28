@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -90,7 +90,7 @@ export function TaxRateCreateForm() {
 
   return (
     <div className="w-full">
-      <PageHeader
+      <DashboardShell.Header
         title="Add a tax rate"
         context={
           <Button

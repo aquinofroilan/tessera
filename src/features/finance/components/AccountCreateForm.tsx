@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -86,7 +86,7 @@ export function AccountCreateForm() {
 
   return (
     <div className="w-full">
-      <PageHeader
+      <DashboardShell.Header
         title="Create an account"
         description="Add an account to this organization’s chart of accounts."
       />

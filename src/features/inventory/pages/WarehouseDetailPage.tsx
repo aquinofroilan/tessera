@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -124,7 +123,7 @@ export function WarehouseDetailPage({ warehouseId }: WarehouseDetailPageProps) {
         </div>
       ) : (
         <div className="w-full">
-          <PageHeader
+          <DashboardShell.Header
             title={warehouse.name}
             context={warehouse.code}
             description={

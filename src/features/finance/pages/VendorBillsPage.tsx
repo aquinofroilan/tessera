@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Card, CardContent } from '@/components/ui/card';
@@ -48,7 +48,7 @@ function VendorBillList() {
 
   return (
     <div className="w-full min-w-0">
-      <PageHeader
+      <DashboardShell.Header
         title="Vendor bills"
         description="Review supplier invoices, track outstanding balances, and view payment history."
       />

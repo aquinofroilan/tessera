@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Pencil, Trash2 } from '@/components/ui/hugeicons';
@@ -67,7 +66,7 @@ export function ReorderRuleDetailPage({ ruleId }: ReorderRuleDetailPageProps) {
         </div>
       ) : rule ? (
         <>
-          <PageHeader
+          <DashboardShell.Header
             title="Reorder rule"
             description={`${productQuery.data?.name ?? 'Loading product…'} · ${warehouseQuery.data?.name ?? 'Loading warehouse…'}`}
             actions={

@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -116,7 +115,7 @@ export function CountSessionDetailPage({ countId }: CountSessionDetailPageProps)
         </div>
       ) : count ? (
         <>
-          <PageHeader
+          <DashboardShell.Header
             title={count.code}
             description={warehouseQuery.data?.name ?? count.warehouseId}
             actions={

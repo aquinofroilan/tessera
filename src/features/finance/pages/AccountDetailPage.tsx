@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -133,7 +132,7 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
           </div>
         ) : account ? (
           <>
-            <PageHeader
+            <DashboardShell.Header
               title={account.name}
               description={account.code}
               actions={

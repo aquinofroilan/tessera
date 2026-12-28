@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Check, X } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/src/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
@@ -200,7 +199,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
         </div>
       ) : (
         <div className="w-full">
-          <PageHeader
+          <DashboardShell.Header
             title={order.poNumber}
             description={`${order.vendorName} · ${order.orderDate}`}
             actions={

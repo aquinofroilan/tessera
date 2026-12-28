@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { Link } from '@tanstack/react-router';
 import { formatDistanceToNow } from 'date-fns';
 import type { ReactNode } from 'react';
@@ -61,7 +60,7 @@ function ProductDetails({ product }: Readonly<{ product: ProductResponse }>) {
 
   return (
     <>
-      <PageHeader
+      <DashboardShell.Header
         title={product.name}
         description={product.sku}
         actions={

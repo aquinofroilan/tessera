@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -61,7 +60,7 @@ export function UnitOfMeasureDetailPage({ unitId }: UnitOfMeasureDetailPageProps
         </div>
       ) : unitQuery.data ? (
         <div className="w-full">
-          <PageHeader
+          <DashboardShell.Header
             title={unitQuery.data.name}
             context={unitQuery.data.code}
             actions={

@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate, Link } from '@tanstack/react-router';
@@ -103,7 +103,7 @@ export function TaxGroupCreateForm() {
 
   return (
     <div className="w-full">
-      <PageHeader
+      <DashboardShell.Header
         title="Create a tax group"
         description="Combine organization tax rates into a group for products and transactions."
       />

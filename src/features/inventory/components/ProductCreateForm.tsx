@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
@@ -175,7 +175,7 @@ export const ProductCreateForm = () => {
 
   return (
     <div className="w-full">
-      <PageHeader
+      <DashboardShell.Header
         title="Add a product"
         description="Create a product master record to use across inventory, sales, and purchasing."
       />

@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { formatDistanceToNow } from 'date-fns';
 import type { ReactNode } from 'react';
 import { Tag } from '@/components/ui/hugeicons';
@@ -131,7 +130,7 @@ function VariantDetails({
 
   return (
     <>
-      <PageHeader
+      <DashboardShell.Header
         title={variant.name}
         context={variant.code}
         actions={

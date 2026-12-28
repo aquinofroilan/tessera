@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Pencil, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -96,7 +95,7 @@ export function TaxGroupDetailPage({ groupId }: TaxGroupDetailPageProps) {
           </div>
         ) : group ? (
           <>
-            <PageHeader
+            <DashboardShell.Header
               title={group.name}
               description={group.code}
               actions={

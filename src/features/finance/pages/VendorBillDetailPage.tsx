@@ -1,4 +1,4 @@
-import { PageHeader } from '@/src/components/page-header';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -131,7 +131,7 @@ function VendorBillDetail({ billId }: Props) {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-      <PageHeader
+      <DashboardShell.Header
         title={bill.billNumber}
         context={backLink}
         description={`${bill.vendorName} · ${billStatusLabels[bill.status] ?? bill.status}`}
