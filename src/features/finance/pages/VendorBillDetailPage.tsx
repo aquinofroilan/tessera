@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { TaxGroupSelector } from '@/src/features/inventory/components/TaxGroupSelector';
 import {
   Table,
@@ -20,6 +21,7 @@ import {
   billStatusLabels,
   useApproveVendorBill,
   useBillFundingAccounts,
+  useUpdateSupplierInvoiceNumber,
   useUpdateVendorBillTaxGroup,
   useVendorBill,
   useVendorBillPayments,
@@ -44,6 +46,8 @@ function VendorBillDetail({ billId }: Props) {
   const [showApproval, setShowApproval] = useState(false);
   const approval = useApproveVendorBill(billId);
   const taxUpdate = useUpdateVendorBillTaxGroup(billId);
+  const invoiceUpdate = useUpdateSupplierInvoiceNumber(billId);
+  const [invoiceInput, setInvoiceInput] = useState<string>();
   const [taxSelection, setTaxSelection] = useState<string>();
   const canEditTax =
     permissions.isSuccess &&
@@ -84,6 +88,11 @@ function VendorBillDetail({ billId }: Props) {
   }
 
   const bill = billQuery.data;
+  const canEditInvoice =
+    bill.status === 'DRAFT' && permissions.data?.permissions.includes('ap:create');
+  const savedInvoice = bill.supplierInvoiceNumber ?? '';
+  const invoiceNumber = invoiceInput ?? savedInvoice;
+  const hasUnsavedInvoice = canEditInvoice && invoiceNumber.trim() !== savedInvoice;
   const savedTaxGroup = bill.taxGroupId ?? '';
   const selectedTaxGroup = taxSelection ?? savedTaxGroup;
   const hasUnsavedTax = canEditTax && selectedTaxGroup !== savedTaxGroup;
@@ -98,6 +107,7 @@ function VendorBillDetail({ billId }: Props) {
     ['Bill date', bill.date],
     ['Due date', bill.dueDate],
     ['Reference', bill.referenceNumber || '—'],
+    ...(!canEditInvoice ? [['Supplier invoice number', savedInvoice || '—']] : []),
     ['Subtotal', amount(bill.totalAmount - bill.taxAmount)],
     ['Tax', amount(bill.taxAmount)],
     ['Total', amount(bill.totalAmount)],
@@ -118,7 +128,9 @@ function VendorBillDetail({ billId }: Props) {
           <Button
             className="mt-3"
             type="button"
-            disabled={hasUnsavedTax || taxUpdate.isPending}
+            disabled={
+              hasUnsavedTax || taxUpdate.isPending || hasUnsavedInvoice || invoiceUpdate.isPending
+            }
             onClick={() => {
               approval.reset();
               setShowApproval(true);
@@ -172,6 +184,56 @@ function VendorBillDetail({ billId }: Props) {
                 </div>
               ))}
             </dl>
+            {canEditInvoice && (
+              <form
+                className="mt-4 space-y-2 border-t border-(--rule) pt-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!hasUnsavedInvoice || invoiceUpdate.isPending || showApproval) return;
+                  invoiceUpdate.mutate(invoiceNumber.trim() || null, {
+                    onSuccess: () => {
+                      setInvoiceInput(undefined);
+                      toast.success('Supplier invoice number updated');
+                    },
+                  });
+                }}
+              >
+                <Label htmlFor="supplier-invoice-number">Supplier invoice number</Label>
+                <Input
+                  id="supplier-invoice-number"
+                  value={invoiceNumber}
+                  maxLength={255}
+                  disabled={invoiceUpdate.isPending || showApproval}
+                  aria-invalid={invoiceUpdate.isError}
+                  aria-describedby={
+                    invoiceUpdate.isError ? 'supplier-invoice-number-error' : undefined
+                  }
+                  onChange={(event) => {
+                    invoiceUpdate.reset();
+                    setInvoiceInput(event.target.value);
+                  }}
+                />
+                {invoiceUpdate.isError && (
+                  <p
+                    id="supplier-invoice-number-error"
+                    role="alert"
+                    className="text-destructive text-sm"
+                  >
+                    {getApiErrorMessage(
+                      invoiceUpdate.error,
+                      'Could not save the supplier invoice number.',
+                    )}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  variant="outline"
+                  disabled={!hasUnsavedInvoice || invoiceUpdate.isPending || showApproval}
+                >
+                  {invoiceUpdate.isPending ? 'Saving…' : 'Save invoice number'}
+                </Button>
+              </form>
+            )}
             {canEditTax && bill.status === 'DRAFT' && (
               <div className="mt-4 space-y-2 border-t border-(--rule) pt-4">
                 <Label htmlFor="vendor-bill-tax-group">Tax group</Label>
