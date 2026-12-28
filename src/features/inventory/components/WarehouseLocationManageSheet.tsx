@@ -396,9 +396,7 @@ export function WarehouseLocationManageSheet({
       >
         <DialogContent className="top-[20%]">
           <div className="grid gap-1.5 pr-7">
-            <DialogTitle className="font-display text-2xl font-normal">
-              Deactivate location?
-            </DialogTitle>
+            <DialogTitle className="font-display font-normal">Deactivate location?</DialogTitle>
             <DialogDescription>
               {location?.code} will be marked inactive and kept for reference. Active child
               locations must be deactivated or reparented first.

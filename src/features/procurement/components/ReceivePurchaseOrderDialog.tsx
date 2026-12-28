@@ -139,8 +139,8 @@ export function ReceivePurchaseOrderDialog({ order, disabled, onClose }: Props) 
         showCloseButton={!receipt.isPending}
         className="top-[5%] max-h-[90dvh] w-[95vw] max-w-2xl overflow-y-auto"
       >
-        <DialogTitle className="text-xl font-medium">Receive {order.poNumber}</DialogTitle>
-        <DialogDescription className="text-sm text-(--muted)">
+        <DialogTitle className="font-medium">Receive {order.poNumber}</DialogTitle>
+        <DialogDescription>
           Enter quantities to add to inventory. Leave a line blank to skip it.
         </DialogDescription>
         <div className="flex items-center justify-between gap-2">

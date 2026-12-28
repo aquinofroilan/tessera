@@ -80,7 +80,7 @@ export function ReorderRuleEditDialog({ rule, onOpenChange }: ReorderRuleEditDia
     >
       <DialogContent className="top-[16%] sm:max-w-lg">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">Edit reorder rule</DialogTitle>
+          <DialogTitle className="font-display font-normal">Edit reorder rule</DialogTitle>
           <DialogDescription>
             Update the reorder point and safety stock thresholds.
           </DialogDescription>

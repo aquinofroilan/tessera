@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -100,9 +100,11 @@ function VendorBillList() {
             </div>
           </div>
           {visibleBills.length === 0 ? (
-            <p role="status" className="p-5 text-sm text-(--muted)">
-              {entries.length === 0 ? 'No vendor bills yet.' : 'No bills match these filters.'}
-            </p>
+            <CardContent className="pt-5">
+              <p role="status" className="text-sm text-(--muted)">
+                {entries.length === 0 ? 'No vendor bills yet.' : 'No bills match these filters.'}
+              </p>
+            </CardContent>
           ) : (
             <Table>
               <TableHeader>

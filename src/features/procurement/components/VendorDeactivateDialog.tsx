@@ -51,9 +51,7 @@ export function VendorDeactivateDialog({
     >
       <DialogContent className="top-[20%]">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Deactivate vendor?
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Deactivate vendor?</DialogTitle>
           <DialogDescription>
             <span className="text-ink font-medium">{vendor.name}</span> will be marked inactive and
             will no longer be available for new procurement workflows. Existing references will

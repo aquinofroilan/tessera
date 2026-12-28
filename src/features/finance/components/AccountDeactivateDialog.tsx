@@ -43,9 +43,7 @@ export function AccountDeactivateDialog({ account, onOpenChange }: AccountDeacti
     >
       <DialogContent className="top-[20%]">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Deactivate account?
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Deactivate account?</DialogTitle>
           <DialogDescription>
             <span className="font-medium text-(--ink)">
               {account.code} · {account.name}

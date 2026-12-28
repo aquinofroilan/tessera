@@ -77,7 +77,7 @@ export function TaxRateEditDialog({ rate, onOpenChange }: TaxRateEditDialogProps
     >
       <DialogContent className="top-[12%] max-h-[80dvh] overflow-y-auto duration-200 sm:max-w-xl">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">Edit tax rate</DialogTitle>
+          <DialogTitle className="font-display font-normal">Edit tax rate</DialogTitle>
           <DialogDescription>
             Update the rate details. Its code remains fixed after creation.
           </DialogDescription>
