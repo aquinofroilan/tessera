@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -35,11 +34,6 @@ export function EmployeesPage() {
       pageHeader={{
         title: 'Employees',
         description: 'Browse and search employee records for the active organization.',
-        actions: (
-          <Link to="/hr" className="text-sm underline underline-offset-4">
-            Human Resources
-          </Link>
-        ),
       }}
     >
       <div className="w-full">
