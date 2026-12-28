@@ -29,6 +29,8 @@ export type VendorBillSummary = Readonly<{
 type VendorBill = VendorBillSummary &
   Readonly<{
     referenceNumber: string | null;
+    taxGroupId: string | null;
+    journalEntryId: string | null;
     lines: ReadonlyArray<{
       accountId: string;
       accountCode: string;
@@ -84,6 +86,37 @@ export function useRecordVendorBillPayment(billId: string) {
     retry: false,
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: [...vendorBillsQueryKey, session] });
+    },
+  });
+}
+
+export function useApproveVendorBill(billId: string) {
+  return useVendorBillMutation<void>(
+    billId,
+    (): Promise<VendorBill> => axios.post(`${endpoint}/${encodeURIComponent(billId)}/approve`),
+  );
+}
+
+export function useUpdateVendorBillTaxGroup(billId: string) {
+  return useVendorBillMutation(
+    billId,
+    (taxGroupId: string | null): Promise<VendorBill> =>
+      axios.put(`${endpoint}/${encodeURIComponent(billId)}/tax-group`, { taxGroupId }),
+  );
+}
+
+function useVendorBillMutation<T>(billId: string, mutationFn: (value: T) => Promise<VendorBill>) {
+  const session = useAuthStore((state) => state.sessionVersion);
+  const client = useQueryClient();
+  const billsKey = [...vendorBillsQueryKey, session] as const;
+  const detailKey = [...billsKey, billId] as const;
+  return useMutation({
+    mutationFn,
+    retry: false,
+    onSuccess: async (bill) => {
+      await client.cancelQueries({ queryKey: detailKey, exact: true });
+      client.setQueryData(detailKey, bill);
+      await client.invalidateQueries({ queryKey: billsKey });
     },
   });
 }
