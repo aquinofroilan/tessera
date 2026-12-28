@@ -1,3 +1,4 @@
+import { ReorderRuleCreateDialog } from '@/src/features/inventory/components/ReorderRuleCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Pencil, Trash2 } from '@/components/ui/hugeicons';
@@ -58,16 +59,18 @@ export function ReorderRulesPage() {
         title: 'Reorder rules',
         description: 'Configure reorder points and safety stock by product and warehouse.',
         actions: (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/reorder-rules/new">
-              <Plus size={15} />
-              Create reorder rule
-            </Link>
-          </Button>
+          <ReorderRuleCreateDialog
+            trigger={
+              <Button
+                type="button"
+                variant="pill-ghost"
+                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <Plus size={15} />
+                Create reorder rule
+              </Button>
+            }
+          />
         ),
       }}
     >

@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { Link } from '@tanstack/react-router';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { getApiErrorMessage } from '@/src/lib/api-error';
 import { useOrganizationSettings } from '../api/settings';
@@ -16,26 +15,8 @@ export function OrganizationSettingsPage() {
       pageHeader={{
         title: 'Organization settings',
         description: 'Manage settings and defaults for the active organization.',
-        actions: (
-          <>
-            {organization && !canWrite && (
-              <span className="rounded-full bg-(--paper-2) px-3 py-1 text-sm">Read only</span>
-            )}
-            {organization && (
-              <div className="flex flex-wrap gap-2">
-                {access.data?.permissions.includes('user:read') && (
-                  <Button asChild variant="pill-ghost" className="border border-(--rule)">
-                    <Link to="/organization/users">Members</Link>
-                  </Button>
-                )}
-                {access.data?.permissions.includes('invitation:read') && (
-                  <Button asChild variant="pill-ghost" className="border border-(--rule)">
-                    <Link to="/organization/invitations">Pending invitations</Link>
-                  </Button>
-                )}
-              </div>
-            )}
-          </>
+        actions: organization && !canWrite && (
+          <span className="rounded-full bg-(--paper-2) px-3 py-1 text-sm">Read only</span>
         ),
       }}
     >

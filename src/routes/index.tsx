@@ -75,10 +75,6 @@ const ReorderRulesPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ReorderRulesPage'),
   'ReorderRulesPage',
 );
-const ReorderRuleCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/ReorderRuleCreatePage'),
-  'ReorderRuleCreatePage',
-);
 const ReorderRuleDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ReorderRuleDetailPage'),
   'ReorderRuleDetailPage',
@@ -86,10 +82,6 @@ const ReorderRuleDetailPage = lazyRouteComponent(
 const CountSessionsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/CountSessionsPage'),
   'CountSessionsPage',
-);
-const CountSessionCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/CountSessionCreatePage'),
-  'CountSessionCreatePage',
 );
 const CountSessionDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/CountSessionDetailPage'),
@@ -483,7 +475,9 @@ const reorderRulesRoute = createRoute({
 const reorderRuleCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/reorder-rules/new',
-  component: ReorderRuleCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/inventory/reorder-rules', replace: true });
+  },
 });
 
 const reorderRuleDetailRoute = createRoute({
@@ -506,7 +500,9 @@ const countsRoute = createRoute({
 const countCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/counts/new',
-  component: CountSessionCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/inventory/counts', replace: true });
+  },
 });
 
 const countDetailRoute = createRoute({

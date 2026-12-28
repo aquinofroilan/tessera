@@ -1,3 +1,4 @@
+import { CountSessionCreateDialog } from '@/src/features/inventory/components/CountSessionCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -79,16 +80,18 @@ export function CountSessionsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/inventory/counts/new">
-                <Plus size={15} />
-                Create count
-              </Link>
-            </Button>
+            <CountSessionCreateDialog
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create count
+                </Button>
+              }
+            />
           </>
         ),
       }}
