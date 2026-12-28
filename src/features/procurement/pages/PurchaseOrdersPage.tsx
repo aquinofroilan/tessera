@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Select,
@@ -111,16 +112,11 @@ export function PurchaseOrdersPage() {
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-5 border-b border-(--rule) pb-6">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Purchase orders
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Browse orders, review receiving progress, and manage purchasing lifecycle actions.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        <PageHeader
+          title="Purchase orders"
+          description="Browse orders, review receiving progress, and manage purchasing lifecycle actions."
+          actions={
+            <>
             <Button asChild variant="pill-ghost" size="default" className="border border-(--rule)">
               <Link to="/procurement/purchase-orders/convert">Convert approved request</Link>
             </Button>
@@ -135,8 +131,9 @@ export function PurchaseOrdersPage() {
                 Create purchase order
               </Link>
             </Button>
-          </div>
-        </header>
+            </>
+          }
+        />
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">
