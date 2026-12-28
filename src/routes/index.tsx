@@ -243,6 +243,28 @@ const hrHomeRoute = createRoute({
   component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrHomePage'), 'HrHomePage'),
 });
 
+const attendanceRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/attendance',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/AttendancePage'),
+    'AttendancePage',
+  ),
+});
+
+const AttendanceDetailPage = lazyRouteComponent(
+  () => import('@/src/features/hr/pages/AttendanceDetailPage'),
+  'AttendanceDetailPage',
+);
+const attendanceDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/attendance/$attendanceId',
+  component: () => {
+    const { attendanceId } = attendanceDetailRoute.useParams();
+    return <AttendanceDetailPage attendanceId={attendanceId} />;
+  },
+});
+
 const employeesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/hr/employees',
@@ -624,6 +646,8 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notificationsRoute,
     hrHomeRoute,
+    attendanceRoute,
+    attendanceDetailRoute,
     employeesRoute,
     crmHomeRoute,
     accountSettingsRoute,
