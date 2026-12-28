@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,7 +52,7 @@ function PendingInvitations({ organizationId, session, permissions }: Organizati
     ? role
     : (availableRoles[0]?.name ?? '');
 
-  function sendInvitation(event: React.FormEvent<HTMLFormElement>) {
+  function sendInvitation(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
       !canWriteInvitations ||

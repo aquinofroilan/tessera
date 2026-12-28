@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Pencil } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -107,7 +107,7 @@ export const ProductEditSheet = ({ product }: ProductEditSheetProps) => {
     setValues((previous) => ({ ...previous, [key]: value }));
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const sku = values.sku.trim();
     const name = values.name.trim();
