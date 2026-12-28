@@ -1,3 +1,4 @@
+import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
@@ -227,17 +228,18 @@ export function TaxGroupSettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="lg"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/groups/new">
-                <Plus size={15} />
-                Create tax group
-              </Link>
-            </Button>
+            <TaxGroupCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  size="lg"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create tax group
+                </Button>
+              }
+            />
           </>
         ),
       }}

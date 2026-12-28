@@ -1,3 +1,5 @@
+import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
+import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -41,13 +43,16 @@ function TaxGroupsTable({ groups }: Readonly<{ groups: TaxGroupResponse[] }>) {
         <p className="mt-2 text-sm text-(--muted)">
           Tax groups configured for this organization will appear here.
         </p>
-        <Button
-          asChild
-          variant="pill-ghost"
-          className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-        >
-          <Link to="/finance/tax/groups/new">Create tax group</Link>
-        </Button>
+        <TaxGroupCreateForm
+          trigger={
+            <Button
+              variant="pill-ghost"
+              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              Create tax group
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -113,13 +118,16 @@ function TaxRatesTable({ rates }: Readonly<{ rates: TaxRateResponse[] }>) {
         <p className="mt-2 text-sm text-(--muted)">
           Tax rates configured for this organization will appear here.
         </p>
-        <Button
-          asChild
-          variant="pill-ghost"
-          className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-        >
-          <Link to="/finance/tax/rates/new">Create tax rate</Link>
-        </Button>
+        <TaxRateCreateForm
+          trigger={
+            <Button
+              variant="pill-ghost"
+              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              Create tax rate
+            </Button>
+          }
+        />
       </div>
     );
   }

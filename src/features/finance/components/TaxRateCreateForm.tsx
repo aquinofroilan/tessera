@@ -1,9 +1,9 @@
-import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { useState, type ReactNode } from 'react';
+import { TaxCreateSheet } from './TaxCreateSheet';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus } from '@/components/ui/hugeicons';
-import { useNavigate } from '@tanstack/react-router';
+import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -42,8 +42,8 @@ const defaultValues: TaxRateFormValues = {
   authority: '',
 };
 
-export function TaxRateCreateForm() {
-  const navigate = useNavigate();
+export function TaxRateCreateForm({ trigger }: Readonly<{ trigger: ReactNode }>) {
+  const [open, setOpen] = useState(false);
   const createMutation = useCreateTaxRate();
   const isPending = createMutation.isPending;
 
@@ -61,10 +61,10 @@ export function TaxRateCreateForm() {
         },
         {
           onSuccess: (created) => {
-            form.reset();
             toast.success('Tax rate created', {
               description: `${created.name} is ready to add to a tax group.`,
             });
+            close();
           },
           onError: (error) =>
             toastApiError(
@@ -79,34 +79,20 @@ export function TaxRateCreateForm() {
     },
   });
 
-  const returnToPreviousPage = () => {
-    if (window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-
-    void navigate({ to: '/dashboard' });
-  };
+  function close() {
+    form.reset();
+    setOpen(false);
+  }
 
   return (
-    <div className="w-full">
-      <DashboardShell.Header
-        title="Add a tax rate"
-        context={
-          <Button
-            type="button"
-            variant="pill-ghost"
-            size="sm"
-            className="mb-5 -ml-2 text-(--ink-soft) hover:bg-(--paper-2)"
-            onClick={returnToPreviousPage}
-          >
-            <ArrowLeft size={15} />
-            Back
-          </Button>
-        }
-        description="Create an organization tax rate that can be combined into a tax group."
-      />
-
+    <TaxCreateSheet
+      trigger={trigger}
+      title="Add a tax rate"
+      description="Define a tax rate and authority for use in tax groups."
+      open={open}
+      onOpenChange={(nextOpen) => (nextOpen ? setOpen(true) : close())}
+      pending={isPending}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -241,7 +227,7 @@ export function TaxRateCreateForm() {
             type="button"
             variant="pill-ghost"
             className="border border-(--rule)"
-            onClick={returnToPreviousPage}
+            onClick={close}
             disabled={isPending}
           >
             Cancel
@@ -261,6 +247,6 @@ export function TaxRateCreateForm() {
           </Button>
         </div>
       </form>
-    </div>
+    </TaxCreateSheet>
   );
 }

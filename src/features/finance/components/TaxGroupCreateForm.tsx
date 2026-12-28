@@ -1,7 +1,7 @@
-import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
-import { useEffect } from 'react';
+import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
+import { useState, type ReactNode, useEffect } from 'react';
+import { TaxCreateSheet } from './TaxCreateSheet';
 import { useForm } from '@tanstack/react-form';
-import { useNavigate, Link } from '@tanstack/react-router';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Plus } from '@/components/ui/hugeicons';
@@ -37,8 +37,8 @@ const defaultValues: TaxGroupFormValues = {
   taxRateIds: [],
 };
 
-export function TaxGroupCreateForm() {
-  const navigate = useNavigate();
+export function TaxGroupCreateForm({ trigger }: Readonly<{ trigger: ReactNode }>) {
+  const [open, setOpen] = useState(false);
   const createMutation = useCreateTaxGroup();
   const taxRatesQuery = useTaxRates({ activeOnly: true });
   const isPending = createMutation.isPending;
@@ -86,7 +86,7 @@ export function TaxGroupCreateForm() {
             toast.success('Tax group created', {
               description: `${createdGroup.name} is ready to use.`,
             });
-            void navigate({ to: '/finance/tax/groups' });
+            close();
           },
           onError: (error) =>
             toastApiError(
@@ -101,13 +101,20 @@ export function TaxGroupCreateForm() {
     },
   });
 
-  return (
-    <div className="w-full">
-      <DashboardShell.Header
-        title="Create a tax group"
-        description="Combine organization tax rates into a group for products and transactions."
-      />
+  function close() {
+    form.reset();
+    setOpen(false);
+  }
 
+  return (
+    <TaxCreateSheet
+      trigger={trigger}
+      title="Create a tax group"
+      description="Combine organization tax rates into a group for products and transactions."
+      open={open}
+      onOpenChange={(nextOpen) => (nextOpen ? setOpen(true) : close())}
+      pending={isPending}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -200,17 +207,14 @@ export function TaxGroupCreateForm() {
                   No active tax rates are configured for this organization. Add a tax rate before
                   creating a group.
                 </FieldDescription>
-                <Button
-                  asChild
-                  type="button"
-                  variant="pill-ghost"
-                  className="border border-(--rule)"
-                >
-                  <Link to="/finance/tax/rates/new">
-                    <Plus size={15} />
-                    Create a tax rate
-                  </Link>
-                </Button>
+                <TaxRateCreateForm
+                  trigger={
+                    <Button type="button" variant="pill-ghost" className="border border-(--rule)">
+                      <Plus size={15} />
+                      Create a tax rate
+                    </Button>
+                  }
+                />
               </div>
             ) : (
               <form.Field name="taxRateIds">
@@ -250,7 +254,7 @@ export function TaxGroupCreateForm() {
             variant="pill-ghost"
             className="border border-(--rule)"
             onClick={() => {
-              void navigate({ to: '/finance/tax/groups' });
+              close();
             }}
             disabled={isPending}
           >
@@ -273,6 +277,6 @@ export function TaxGroupCreateForm() {
           </Button>
         </div>
       </form>
-    </div>
+    </TaxCreateSheet>
   );
 }

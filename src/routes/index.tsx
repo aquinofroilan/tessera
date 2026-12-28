@@ -139,10 +139,6 @@ const TaxGroupSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupSettingsPage'),
   'TaxGroupSettingsPage',
 );
-const TaxGroupCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/TaxGroupCreatePage'),
-  'TaxGroupCreatePage',
-);
 const TaxGroupDetailPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxGroupDetailPage'),
   'TaxGroupDetailPage',
@@ -150,10 +146,6 @@ const TaxGroupDetailPage = lazyRouteComponent(
 const TaxRatesSettingsPage = lazyRouteComponent(
   () => import('@/src/features/finance/pages/TaxRatesSettingsPage'),
   'TaxRatesSettingsPage',
-);
-const TaxRateCreatePage = lazyRouteComponent(
-  () => import('@/src/features/finance/pages/TaxRateCreatePage'),
-  'TaxRateCreatePage',
 );
 const VendorsPage = lazyRouteComponent(
   () => import('@/src/features/procurement/pages/VendorsPage'),
@@ -550,7 +542,9 @@ function UnitOfMeasureDetailRouteComponent() {
 const taxRateCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/rates/new',
-  component: TaxRateCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/finance/tax/rates', replace: true });
+  },
 });
 
 const taxRatesSettingsRoute = createRoute({
@@ -574,7 +568,9 @@ const taxGroupSettingsRoute = createRoute({
 const taxGroupCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/groups/new',
-  component: TaxGroupCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/finance/tax/groups', replace: true });
+  },
 });
 
 const taxGroupDetailRoute = createRoute({

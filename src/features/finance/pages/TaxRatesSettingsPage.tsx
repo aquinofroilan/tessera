@@ -1,5 +1,5 @@
+import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -104,16 +104,17 @@ export function TaxRatesSettingsPage() {
               : `There are no ${statusFilter} tax rates for this organization.`}
           </p>
           {statusFilter === 'all' ? (
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/rates/new">
-                <Plus size={15} />
-                Create a tax rate
-              </Link>
-            </Button>
+            <TaxRateCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  className="mt-4 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create a tax rate
+                </Button>
+              }
+            />
           ) : null}
         </div>
       );
@@ -213,17 +214,18 @@ export function TaxRatesSettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="lg"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/finance/tax/rates/new">
-                <Plus size={15} />
-                Create tax rate
-              </Link>
-            </Button>
+            <TaxRateCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  size="lg"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  <Plus size={15} />
+                  Create tax rate
+                </Button>
+              }
+            />
           </>
         ),
       }}
