@@ -173,8 +173,8 @@ export function PurchaseOrderBillDialog({ order, canGenerate, canViewBill, onClo
         showCloseButton={!busy}
         className="top-[5%] max-h-[90dvh] w-[95vw] max-w-4xl overflow-y-auto"
       >
-        <DialogTitle className="text-xl font-medium">Review bill for {order.poNumber}</DialogTitle>
-        <DialogDescription className="text-sm text-(--muted)">
+        <DialogTitle className="font-medium">Review bill for {order.poNumber}</DialogTitle>
+        <DialogDescription>
           Select received quantities and enter the vendor&apos;s billed unit cost. Preview checks
           the PO and receipt without creating a bill.
         </DialogDescription>

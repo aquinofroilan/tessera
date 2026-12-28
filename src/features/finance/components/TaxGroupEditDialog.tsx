@@ -116,7 +116,7 @@ export function TaxGroupEditDialog({ group, onOpenChange }: TaxGroupEditDialogPr
     >
       <DialogContent className="top-[12%] max-h-[80dvh] overflow-y-auto duration-200 sm:max-w-xl">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">Edit tax group</DialogTitle>
+          <DialogTitle className="font-display font-normal">Edit tax group</DialogTitle>
           <DialogDescription>
             Update the group name and component tax rates. Its code remains fixed.
           </DialogDescription>

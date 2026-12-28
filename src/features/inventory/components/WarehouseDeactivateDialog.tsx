@@ -59,9 +59,7 @@ export function WarehouseDeactivateDialog({ warehouse }: WarehouseDeactivateDial
       >
         <DialogContent className="top-[20%]">
           <div className="grid gap-1.5 pr-7">
-            <DialogTitle className="font-display text-2xl font-normal">
-              Deactivate warehouse?
-            </DialogTitle>
+            <DialogTitle className="font-display font-normal">Deactivate warehouse?</DialogTitle>
             <DialogDescription>
               <span className="font-medium text-(--ink)">
                 {warehouse.name} ({warehouse.code})

@@ -58,9 +58,7 @@ export function ProductDeactivateDialog({ productId, productName }: ProductDeact
       >
         <DialogContent showCloseButton={!mutation.isPending} className="top-[20%]">
           <div className="grid gap-1.5 pr-7">
-            <DialogTitle className="font-display text-2xl font-normal">
-              Deactivate product?
-            </DialogTitle>
+            <DialogTitle className="font-display font-normal">Deactivate product?</DialogTitle>
             <DialogDescription>
               <span className="font-medium text-(--ink)">{productName}</span> will be marked
               inactive. The product record and its variants will remain available for reference.

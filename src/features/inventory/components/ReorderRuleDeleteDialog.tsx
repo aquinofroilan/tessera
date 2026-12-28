@@ -49,9 +49,7 @@ export function ReorderRuleDeleteDialog({
     >
       <DialogContent className="top-[20%] sm:max-w-md">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Delete reorder rule?
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Delete reorder rule?</DialogTitle>
           <DialogDescription>
             This permanently removes the reorder thresholds for this product and warehouse.
           </DialogDescription>

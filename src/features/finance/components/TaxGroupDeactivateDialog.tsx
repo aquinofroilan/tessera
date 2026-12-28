@@ -43,9 +43,7 @@ export function TaxGroupDeactivateDialog({ group, onOpenChange }: TaxGroupDeacti
     >
       <DialogContent className="top-[20%]">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Deactivate tax group?
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Deactivate tax group?</DialogTitle>
           <DialogDescription>
             <span className="font-medium text-(--ink)">
               {group.name} ({group.code})
