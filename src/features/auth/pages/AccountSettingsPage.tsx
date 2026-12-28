@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChangePasswordForm } from '@/src/features/auth/components/ChangePasswordForm';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
@@ -12,11 +10,8 @@ export function AccountSettingsPage() {
   return (
     <DashboardShell>
       <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Account settings</h1>
-          <Button asChild variant="outline">
-            <Link to="/account/settings/sessions">Active sessions</Link>
-          </Button>
+        <header className="border-b border-(--rule) pb-6">
+          <h1 className="font-display text-4xl font-light tracking-tight">Profile and password</h1>
         </header>
         {user && (
           <Card>

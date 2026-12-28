@@ -1,10 +1,17 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 import { useActiveSessions, useRevokeSessions } from '@/src/features/auth/api/sessions';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
@@ -71,39 +78,46 @@ function ActiveSessions() {
           Sign out all other sessions
         </Button>
       )}
-      <ul className="divide-y divide-(--rule) border-y border-(--rule)">
-        {rows.map((session) => (
-          <li key={session.id} className="flex flex-wrap justify-between gap-3 py-4">
-            <div className="min-w-0 flex-1 space-y-2 text-sm">
-              <h3 className="font-medium">
+      <Table aria-label="Active sessions">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Session</TableHead>
+            <TableHead>Browser</TableHead>
+            <TableHead>IP address</TableHead>
+            <TableHead>Started</TableHead>
+            <TableHead>Expires</TableHead>
+            {canRevoke && <TableHead className="text-right">Actions</TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((session) => (
+            <TableRow key={session.id}>
+              <TableCell className="font-medium">
                 {session.current ? 'Current session' : 'Other session'}
-              </h3>
-              <p className="break-words text-(--ink-soft)">
-                {session.userAgent || 'Browser information unavailable'}
-              </p>
-              <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-(--muted)">
-                <div>
-                  <dt>IP address</dt>
-                  <dd>{session.ipAddress || '—'}</dd>
-                </div>
-                <div>
-                  <dt>Started</dt>
-                  <dd>{formatSessionTime(session.createdAt)}</dd>
-                </div>
-                <div>
-                  <dt>Expires</dt>
-                  <dd>{formatSessionTime(session.expiresAt)}</dd>
-                </div>
-              </dl>
-            </div>
-            {canRevoke && !session.current && (
-              <Button type="button" variant="outline" onClick={() => openConfirmation(session.id)}>
-                Sign out
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
+              </TableCell>
+              <TableCell className="min-w-48 break-words whitespace-normal">
+                {session.userAgent || '—'}
+              </TableCell>
+              <TableCell>{session.ipAddress || '—'}</TableCell>
+              <TableCell>{formatSessionTime(session.createdAt)}</TableCell>
+              <TableCell>{formatSessionTime(session.expiresAt)}</TableCell>
+              {canRevoke && (
+                <TableCell className="text-right">
+                  {!session.current && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => openConfirmation(session.id)}
+                    >
+                      Sign out
+                    </Button>
+                  )}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       {confirmation && (
         <Dialog
           open
@@ -159,17 +173,11 @@ export function ActiveSessionsPage() {
   const session = useAuthStore((state) => state.sessionVersion);
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Account settings</h1>
-          <Button asChild variant="outline">
-            <Link to="/account/settings">Profile and password</Link>
-          </Button>
+      <div className="mx-auto w-full max-w-6xl space-y-5 pb-10">
+        <header className="border-b border-(--rule) pb-6">
+          <h1 className="font-display text-4xl font-light tracking-tight">Active sessions</h1>
         </header>
-        <Card>
-          <CardHeader>
-            <CardTitle>Active sessions</CardTitle>
-          </CardHeader>
+        <Card className="min-w-0">
           <CardContent>
             <ActiveSessions key={session} />
           </CardContent>
