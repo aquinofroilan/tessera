@@ -29,11 +29,11 @@ type AttendanceAction =
   | { action: 'clock-in' | 'clock-out'; employeeId: string }
   | { action: 'record'; record: ManualAttendance };
 
-export function useAttendanceList(
+export const useAttendanceList = (
   organizationId: string,
   filters: AttendanceFilters,
   enabled: boolean,
-) {
+) => {
   const session = useAuthStore((state) => state.sessionVersion);
   return useQuery({
     queryKey: ['hr', 'attendance', session, organizationId, 'list', filters],
@@ -41,9 +41,9 @@ export function useAttendanceList(
       axios.get<AttendanceRecord[], AttendanceRecord[]>(endpoint, { params: filters, signal }),
     enabled,
   });
-}
+};
 
-export function useAttendanceRecord(organizationId: string, id: string) {
+export const useAttendanceRecord = (organizationId: string, id: string) => {
   const session = useAuthStore((state) => state.sessionVersion);
   return useQuery({
     queryKey: ['hr', 'attendance', session, organizationId, 'detail', id],
@@ -53,9 +53,9 @@ export function useAttendanceRecord(organizationId: string, id: string) {
       }),
     enabled: Boolean(id),
   });
-}
+};
 
-export function useSaveAttendance(organizationId: string) {
+export const useSaveAttendance = (organizationId: string) => {
   const session = useAuthStore((state) => state.sessionVersion);
   const client = useQueryClient();
   return useMutation({
@@ -66,4 +66,4 @@ export function useSaveAttendance(organizationId: string) {
     onSuccess: () =>
       client.invalidateQueries({ queryKey: ['hr', 'attendance', session, organizationId] }),
   });
-}
+};

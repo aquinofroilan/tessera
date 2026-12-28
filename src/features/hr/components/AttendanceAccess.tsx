@@ -12,7 +12,12 @@ type AttendanceAccessProps = Readonly<{
   children: (access: { organizationId: string; canWrite: boolean }) => ReactNode;
 }>;
 
-export function AttendanceAccess({ title, description, actions, children }: AttendanceAccessProps) {
+export const AttendanceAccess = ({
+  title,
+  description,
+  actions,
+  children,
+}: AttendanceAccessProps) => {
   const access = usePermissions();
   const organizationId = access.data?.organizationId;
   const canRead = access.data?.permissions.includes('hr:read') ?? false;
@@ -50,4 +55,4 @@ export function AttendanceAccess({ title, description, actions, children }: Atte
       )}
     </DashboardShell>
   );
-}
+};

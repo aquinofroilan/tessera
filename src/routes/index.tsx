@@ -259,7 +259,7 @@ const AttendanceDetailPage = lazyRouteComponent(
 const attendanceDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/hr/attendance/$attendanceId',
-  component: function AttendanceDetailRoute() {
+  component: () => {
     const { attendanceId } = attendanceDetailRoute.useParams();
     return <AttendanceDetailPage attendanceId={attendanceId} />;
   },

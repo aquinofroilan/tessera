@@ -4,7 +4,7 @@ import { DashboardShell } from '@/src/features/dashboard/components/DashboardShe
 import { UserGroupIcon } from '@/components/ui/hugeicons';
 import { useEmployees } from '@/src/features/hr/api/employees';
 
-export function HrHomePage() {
+export const HrHomePage = () => {
   const employees = useEmployees();
 
   return (
@@ -58,4 +58,4 @@ export function HrHomePage() {
       </div>
     </DashboardShell>
   );
-}
+};

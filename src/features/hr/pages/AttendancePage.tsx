@@ -27,10 +27,10 @@ import {
 import { AttendanceStatusBadge } from '@/src/features/hr/components/AttendanceStatusBadge';
 import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
 
-function Timesheet({
+const Timesheet = ({
   organizationId,
   canWrite,
-}: Readonly<{ organizationId: string; canWrite: boolean }>) {
+}: Readonly<{ organizationId: string; canWrite: boolean }>) => {
   const employees = useEmployees(organizationId);
   const [employeeId, setEmployeeId] = useState('');
   const [clockEmployeeId, setClockEmployeeId] = useState('');
@@ -50,7 +50,7 @@ function Timesheet({
     employees.isSuccess &&
     clockEmployees.some(({ id }) => id === clockEmployeeId);
 
-  function clock(action: 'clock-in' | 'clock-out') {
+  const clock = (action: 'clock-in' | 'clock-out') => {
     if (!canClock) return;
     save.mutate(
       { action, employeeId: clockEmployeeId },
@@ -60,7 +60,7 @@ function Timesheet({
         onError: (error) => toastApiError(error, 'Could not record attendance.'),
       },
     );
-  }
+  };
 
   return (
     <div className="grid min-w-0 gap-5">
@@ -211,9 +211,9 @@ function Timesheet({
       </Card>
     </div>
   );
-}
+};
 
-export function AttendancePage() {
+export const AttendancePage = () => {
   return (
     <AttendanceAccess
       title="Attendance"
@@ -240,4 +240,4 @@ export function AttendancePage() {
       )}
     </AttendanceAccess>
   );
-}
+};

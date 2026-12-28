@@ -17,14 +17,14 @@ type EmployeeSelectProps = Readonly<{
   allowAll?: boolean;
 }>;
 
-export function AttendanceEmployeeSelect({
+export const AttendanceEmployeeSelect = ({
   id,
   employees,
   value,
   onChange,
   disabled,
   allowAll,
-}: EmployeeSelectProps) {
+}: EmployeeSelectProps) => {
   return (
     <div className="grid min-w-0 gap-1.5">
       <Label htmlFor={id}>Employee</Label>
@@ -47,4 +47,4 @@ export function AttendanceEmployeeSelect({
       </Select>
     </div>
   );
-}
+};

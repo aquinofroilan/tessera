@@ -14,11 +14,11 @@ import {
 import { AttendanceStatusBadge } from '@/src/features/hr/components/AttendanceStatusBadge';
 import { getApiErrorMessage } from '@/src/lib/api-error';
 
-function AttendanceDetails({
+const AttendanceDetails = ({
   organizationId,
   attendanceId,
   canWrite,
-}: Readonly<{ organizationId: string; attendanceId: string; canWrite: boolean }>) {
+}: Readonly<{ organizationId: string; attendanceId: string; canWrite: boolean }>) => {
   const query = useAttendanceRecord(organizationId, attendanceId);
   const employees = useEmployees(organizationId);
 
@@ -85,9 +85,9 @@ function AttendanceDetails({
       </CardContent>
     </Card>
   );
-}
+};
 
-export function AttendanceDetailPage({ attendanceId }: Readonly<{ attendanceId: string }>) {
+export const AttendanceDetailPage = ({ attendanceId }: Readonly<{ attendanceId: string }>) => {
   return (
     <AttendanceAccess
       title="Attendance record"
@@ -107,4 +107,4 @@ export function AttendanceDetailPage({ attendanceId }: Readonly<{ attendanceId: 
       )}
     </AttendanceAccess>
   );
-}
+};

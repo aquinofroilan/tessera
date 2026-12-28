@@ -6,7 +6,7 @@ const colors: Record<AttendanceStatus, string> = {
   ON_LEAVE: 'bg-(--ochre-soft) text-(--ochre)',
 };
 
-export function AttendanceStatusBadge({ status }: Readonly<{ status: AttendanceStatus }>) {
+export const AttendanceStatusBadge = ({ status }: Readonly<{ status: AttendanceStatus }>) => {
   return (
     <span
       className={
@@ -17,4 +17,4 @@ export function AttendanceStatusBadge({ status }: Readonly<{ status: AttendanceS
       {attendanceStatuses[status]}
     </span>
   );
-}
+};

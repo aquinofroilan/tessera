@@ -33,7 +33,7 @@ import { AttendanceEmployeeSelect } from '@/src/features/hr/components/Attendanc
 import { attendanceEmployeeName } from '@/src/features/hr/components/AttendanceRecordValues';
 import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
 
-function AttendanceEntryForm({
+const AttendanceEntryForm = ({
   organizationId,
   record,
   save,
@@ -45,7 +45,7 @@ function AttendanceEntryForm({
   save: ReturnType<typeof useSaveAttendance>;
   onClose: () => void;
   onCorrect: (record: AttendanceRecord) => void;
-}>) {
+}>) => {
   const navigate = useNavigate();
   const employees = useEmployees(organizationId);
   const [employeeId, setEmployeeId] = useState(record?.employeeId ?? '');
@@ -80,7 +80,7 @@ function AttendanceEntryForm({
     (Boolean(record) ||
       (employees.isSuccess && matches.isSuccess && !existing && !matches.isFetching));
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
     save.mutate(
@@ -104,7 +104,7 @@ function AttendanceEntryForm({
         onError: (error) => toastApiError(error, 'Could not save attendance.'),
       },
     );
-  }
+  };
 
   return (
     <form onSubmit={submit} className="grid gap-5">
@@ -248,9 +248,9 @@ function AttendanceEntryForm({
       </div>
     </form>
   );
-}
+};
 
-function ClockFields({
+const ClockFields = ({
   id,
   label,
   date,
@@ -266,7 +266,7 @@ function ClockFields({
   onDateChange: (value: string) => void;
   onTimeChange: (value: string) => void;
   disabled: boolean;
-}>) {
+}>) => {
   return (
     <fieldset className="grid min-w-0 gap-2">
       <legend className="mb-1 text-sm font-medium">{label} (UTC)</legend>
@@ -293,9 +293,9 @@ function ClockFields({
       />
     </fieldset>
   );
-}
+};
 
-export function AttendanceEntryDialog({
+export const AttendanceEntryDialog = ({
   organizationId,
   record,
   trigger,
@@ -303,16 +303,16 @@ export function AttendanceEntryDialog({
   organizationId: string;
   record?: AttendanceRecord;
   trigger: ReactNode;
-}>) {
+}>) => {
   const [open, setOpen] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<AttendanceRecord>();
   const save = useSaveAttendance(organizationId);
   const entry = selectedRecord ?? record;
 
-  function close() {
+  const close = () => {
     setOpen(false);
     setSelectedRecord(undefined);
-  }
+  };
 
   return (
     <Dialog
@@ -349,4 +349,4 @@ export function AttendanceEntryDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
