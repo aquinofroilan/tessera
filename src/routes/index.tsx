@@ -43,10 +43,6 @@ const ProductsPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductsPage'),
   'ProductsPage',
 );
-const ProductCreatePage = lazyRouteComponent(
-  () => import('@/src/features/inventory/pages/ProductCreatePage'),
-  'ProductCreatePage',
-);
 const ProductDetailPage = lazyRouteComponent(
   () => import('@/src/features/inventory/pages/ProductDetailPage'),
   'ProductDetailPage',
@@ -425,7 +421,9 @@ function PurchaseOrderEditRouteComponent() {
 const productCreateRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/products/new',
-  component: ProductCreatePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/inventory/products', replace: true });
+  },
 });
 
 const productDetailRoute = createRoute({

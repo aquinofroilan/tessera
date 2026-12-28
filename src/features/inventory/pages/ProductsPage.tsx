@@ -1,3 +1,4 @@
+import { ProductCreateForm } from '@/src/features/inventory/components/ProductCreateForm';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -272,16 +273,17 @@ export const ProductsPage = ({
             Clear filters
           </Button>
         ) : (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/products/new">
-              <PackagePlus size={16} aria-hidden="true" />
-              Add product
-            </Link>
-          </Button>
+          <ProductCreateForm
+            trigger={
+              <Button
+                variant="pill-ghost"
+                className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <PackagePlus size={16} aria-hidden="true" />
+                Add product
+              </Button>
+            }
+          />
         )}
       </div>
     );
@@ -293,17 +295,18 @@ export const ProductsPage = ({
         title: 'Products',
         description: 'Manage the product records used across your inventory and sales workflows.',
         actions: (
-          <Button
-            asChild
-            variant="pill-ghost"
-            size="default"
-            className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
-          >
-            <Link to="/inventory/products/new">
-              <PackagePlus size={16} aria-hidden="true" />
-              Add product
-            </Link>
-          </Button>
+          <ProductCreateForm
+            trigger={
+              <Button
+                variant="pill-ghost"
+                size="default"
+                className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+              >
+                <PackagePlus size={16} aria-hidden="true" />
+                Add product
+              </Button>
+            }
+          />
         ),
       }}
     >
