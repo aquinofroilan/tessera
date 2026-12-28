@@ -1,3 +1,4 @@
+import { PageHeader } from '@/src/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChangePasswordForm } from '@/src/features/auth/components/ChangePasswordForm';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
@@ -9,10 +10,11 @@ export function AccountSettingsPage() {
 
   return (
     <DashboardShell>
-      <div className="mx-auto w-full max-w-3xl space-y-5 pb-10">
-        <header className="border-b border-(--rule) pb-6">
-          <h1 className="font-display text-4xl font-light tracking-tight">Profile and password</h1>
-        </header>
+      <PageHeader
+        title="Profile and password"
+        description="Review your account details and change your password."
+      />
+      <div className="w-full max-w-3xl space-y-5 pb-10">
         {user && (
           <Card>
             <CardHeader>
