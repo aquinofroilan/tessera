@@ -48,7 +48,10 @@ function VendorBillList() {
 
   return (
     <div className="w-full min-w-0">
-      <PageHeader title="Vendor bills" context="Accounts Payable" />
+      <PageHeader
+        title="Vendor bills"
+        description="Review supplier invoices, track outstanding balances, and view payment history."
+      />
       {bills.isPending && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Spinner className="size-4" /> Loading vendor bills…
