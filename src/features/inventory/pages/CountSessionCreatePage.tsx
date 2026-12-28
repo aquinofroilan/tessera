@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -73,12 +72,13 @@ export function CountSessionCreatePage() {
   const isPending = createMutation.isPending;
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Create inventory count',
+        description: 'Start a physical count session for an active warehouse.',
+      }}
+    >
       <div className="w-full max-w-3xl">
-        <PageHeader
-          title="Create inventory count"
-          description="Start a physical count session for an active warehouse."
-        />
         <Card>
           <CardHeader>
             <CardTitle>Count details</CardTitle>

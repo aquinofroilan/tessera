@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-type PageHeaderProps = Readonly<{
+export type PageHeaderProps = Readonly<{
   title: string;
   context?: ReactNode;
   description?: string;

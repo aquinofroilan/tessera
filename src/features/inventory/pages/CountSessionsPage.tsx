@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -53,48 +52,48 @@ export function CountSessionsPage() {
   );
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <PageHeader
-          title="Inventory counts"
-          description="Schedule, record, and post physical inventory counts."
-          actions={
-            <>
-              <div className="grid gap-1.5 sm:min-w-40">
-                <span className="text-xs font-medium text-(--ink-soft)">Status</span>
-                <Select
-                  value={status ?? 'ALL'}
-                  onValueChange={(value) => {
-                    setStatus(value === 'ALL' ? undefined : (value as CountSessionStatus));
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">All statuses</SelectItem>
-                    {statuses.map((item) => (
-                      <SelectItem key={item} value={item}>
-                        {item}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                asChild
-                variant="pill-ghost"
-                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+    <DashboardShell
+      pageHeader={{
+        title: 'Inventory counts',
+        description: 'Schedule, record, and post physical inventory counts.',
+        actions: (
+          <>
+            <div className="grid gap-1.5 sm:min-w-40">
+              <span className="text-xs font-medium text-(--ink-soft)">Status</span>
+              <Select
+                value={status ?? 'ALL'}
+                onValueChange={(value) => {
+                  setStatus(value === 'ALL' ? undefined : (value as CountSessionStatus));
+                }}
               >
-                <Link to="/inventory/counts/new">
-                  <Plus size={15} />
-                  Create count
-                </Link>
-              </Button>
-            </>
-          }
-        />
-
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All statuses</SelectItem>
+                  {statuses.map((item) => (
+                    <SelectItem key={item} value={item}>
+                      {item}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              asChild
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/inventory/counts/new">
+                <Plus size={15} />
+                Create count
+              </Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule)">
             <h2 className="font-display text-lg font-[380]">Count sessions</h2>

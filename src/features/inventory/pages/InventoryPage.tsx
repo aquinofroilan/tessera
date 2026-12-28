@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -163,13 +162,14 @@ export function InventoryPage() {
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Inventory',
+        description:
+          'An organization-wide view of products, variants, categories, and units of measure.',
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Inventory"
-          description="An organization-wide view of products, variants, categories, and units of measure."
-        />
-
         <section aria-labelledby="inventory-products-heading" className="mb-6 min-w-0">
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--rule) px-5 py-4 sm:px-6">

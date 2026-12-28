@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChangePasswordForm } from '@/src/features/auth/components/ChangePasswordForm';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
@@ -9,11 +8,12 @@ export function AccountSettingsPage() {
   const session = useAuthStore((state) => state.sessionVersion);
 
   return (
-    <DashboardShell>
-      <PageHeader
-        title="Profile and password"
-        description="Review your account details and change your password."
-      />
+    <DashboardShell
+      pageHeader={{
+        title: 'Profile and password',
+        description: 'Review your account details and change your password.',
+      }}
+    >
       <div className="w-full max-w-3xl space-y-5 pb-10">
         {user && (
           <Card>

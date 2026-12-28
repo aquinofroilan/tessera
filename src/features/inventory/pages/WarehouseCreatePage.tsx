@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -90,13 +89,13 @@ export function WarehouseCreatePage() {
   const isPending = createMutation.isPending;
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Add a warehouse',
+        description: 'Set up a facility and define whether it can hold stock below zero.',
+      }}
+    >
       <div className="w-full max-w-4xl">
-        <PageHeader
-          title="Add a warehouse"
-          description="Set up a facility and define whether it can hold stock below zero."
-        />
-
         <Card>
           <CardHeader>
             <CardEyebrow>Warehouse setup</CardEyebrow>

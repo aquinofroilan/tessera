@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
@@ -184,52 +183,52 @@ export function TaxRatesSettingsPage() {
   };
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <PageHeader
-          title="Tax rates"
-          description="Manage the rates available to this organization’s tax groups."
-          actions={
-            <>
-              <div className="grid gap-1.5 sm:min-w-36">
-                <label
-                  htmlFor="tax-rate-status-filter"
-                  className="text-xs font-medium text-(--ink-soft)"
-                >
-                  Rate status
-                </label>
-                <Select
-                  value={statusFilter}
-                  onValueChange={(value) => {
-                    if (value === 'all' || value === 'active' || value === 'inactive')
-                      setStatusFilter(value);
-                  }}
-                >
-                  <SelectTrigger id="tax-rate-status-filter">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All rates</SelectItem>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                asChild
-                variant="pill-ghost"
-                size="lg"
-                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+    <DashboardShell
+      pageHeader={{
+        title: 'Tax rates',
+        description: 'Manage the rates available to this organization’s tax groups.',
+        actions: (
+          <>
+            <div className="grid gap-1.5 sm:min-w-36">
+              <label
+                htmlFor="tax-rate-status-filter"
+                className="text-xs font-medium text-(--ink-soft)"
               >
-                <Link to="/finance/tax/rates/new">
-                  <Plus size={15} />
-                  Create tax rate
-                </Link>
-              </Button>
-            </>
-          }
-        />
-
+                Rate status
+              </label>
+              <Select
+                value={statusFilter}
+                onValueChange={(value) => {
+                  if (value === 'all' || value === 'active' || value === 'inactive')
+                    setStatusFilter(value);
+                }}
+              >
+                <SelectTrigger id="tax-rate-status-filter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All rates</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              asChild
+              variant="pill-ghost"
+              size="lg"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/finance/tax/rates/new">
+                <Plus size={15} />
+                Create tax rate
+              </Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
+      <div className="w-full">
         <section aria-labelledby="tax-rates-heading">
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">

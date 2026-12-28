@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { Check, Plus, Trash2 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/src/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -377,31 +376,29 @@ export function PurchaseOrderCreatePage({ purchaseOrder }: PurchaseOrderCreatePa
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: purchaseOrder ? 'Edit purchase order' : 'Create purchase order',
+        description: purchaseOrder
+          ? `Update the details and lines on draft ${purchaseOrder.poNumber}.`
+          : 'Add an active vendor, warehouse, dates, and one or more product lines.',
+        actions: (
+          <Button asChild variant="pill-ghost" className="border border-(--rule)">
+            {purchaseOrder ? (
+              <Link
+                to="/procurement/purchase-orders/$purchaseOrderId"
+                params={{ purchaseOrderId: purchaseOrder.id }}
+              >
+                Back to purchase order
+              </Link>
+            ) : (
+              <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
+            )}
+          </Button>
+        ),
+      }}
+    >
       <div className="w-full max-w-5xl">
-        <PageHeader
-          title={purchaseOrder ? 'Edit purchase order' : 'Create purchase order'}
-          description={
-            purchaseOrder
-              ? `Update the details and lines on draft ${purchaseOrder.poNumber}.`
-              : 'Add an active vendor, warehouse, dates, and one or more product lines.'
-          }
-          actions={
-            <Button asChild variant="pill-ghost" className="border border-(--rule)">
-              {purchaseOrder ? (
-                <Link
-                  to="/procurement/purchase-orders/$purchaseOrderId"
-                  params={{ purchaseOrderId: purchaseOrder.id }}
-                >
-                  Back to purchase order
-                </Link>
-              ) : (
-                <Link to="/procurement/purchase-orders">Back to purchase orders</Link>
-              )}
-            </Button>
-          }
-        />
-
         <form onSubmit={submit} className="grid gap-5">
           <Card>
             <CardHeader>

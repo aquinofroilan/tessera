@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/src/components/page-header';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Select,
@@ -110,36 +109,32 @@ export function PurchaseOrdersPage() {
   }, [refetchWarehouses, warehousesError, warehousesIsError]);
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Purchase orders',
+        description:
+          'Browse orders, review receiving progress, and manage purchasing lifecycle actions.',
+        actions: (
+          <>
+            <Button asChild variant="pill-ghost" size="default" className="border border-(--rule)">
+              <Link to="/procurement/purchase-orders/convert">Convert approved request</Link>
+            </Button>
+            <Button
+              asChild
+              variant="pill-ghost"
+              size="default"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/procurement/purchase-orders/new">
+                <Plus size={15} aria-hidden="true" />
+                Create purchase order
+              </Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Purchase orders"
-          description="Browse orders, review receiving progress, and manage purchasing lifecycle actions."
-          actions={
-            <>
-              <Button
-                asChild
-                variant="pill-ghost"
-                size="default"
-                className="border border-(--rule)"
-              >
-                <Link to="/procurement/purchase-orders/convert">Convert approved request</Link>
-              </Button>
-              <Button
-                asChild
-                variant="pill-ghost"
-                size="default"
-                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-              >
-                <Link to="/procurement/purchase-orders/new">
-                  <Plus size={15} aria-hidden="true" />
-                  Create purchase order
-                </Link>
-              </Button>
-            </>
-          }
-        />
-
         <Card className="overflow-hidden">
           <CardHeader className="border-b border-(--rule) px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">

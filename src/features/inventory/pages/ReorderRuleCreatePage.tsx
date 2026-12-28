@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
@@ -121,13 +120,13 @@ export function ReorderRuleCreatePage() {
   const selectionsUnavailable = productsQuery.isError || warehousesQuery.isError;
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Create reorder rule',
+        description: 'Set thresholds for a product at a warehouse.',
+      }}
+    >
       <div className="w-full max-w-3xl">
-        <PageHeader
-          title="Create reorder rule"
-          description="Set thresholds for a product at a warehouse."
-        />
-
         <Card>
           <CardHeader>
             <CardTitle>Reorder thresholds</CardTitle>

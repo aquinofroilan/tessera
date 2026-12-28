@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -355,12 +354,14 @@ function BankReconciliation() {
 export function BankReconciliationPage() {
   const session = useAuthStore((state) => state.sessionVersion);
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Bank reconciliation',
+        description:
+          'Review imported bank statements and match transactions to recorded vendor bill payments.',
+      }}
+    >
       <div className="w-full pb-10">
-        <PageHeader
-          title="Bank reconciliation"
-          description="Review imported bank statements and match transactions to recorded vendor bill payments."
-        />
         <BankReconciliation key={session} />
       </div>
     </DashboardShell>

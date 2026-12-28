@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -173,11 +172,12 @@ function ActiveSessions() {
 export function ActiveSessionsPage() {
   const session = useAuthStore((state) => state.sessionVersion);
   return (
-    <DashboardShell>
-      <PageHeader
-        title="Active sessions"
-        description="Review where you’re signed in and revoke sessions you no longer use."
-      />
+    <DashboardShell
+      pageHeader={{
+        title: 'Active sessions',
+        description: 'Review where you’re signed in and revoke sessions you no longer use.',
+      }}
+    >
       <div className="w-full space-y-5 pb-10">
         <Card className="min-w-0">
           <CardContent>

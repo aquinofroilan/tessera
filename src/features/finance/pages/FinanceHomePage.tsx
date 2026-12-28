@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -167,25 +166,26 @@ export function FinanceHomePage() {
   );
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Finance',
+        description:
+          'Manage the chart of accounts, tax groups, and rates configured for this organization.',
+        actions: (
+          <>
+            <Button
+              asChild
+              variant="pill-ghost"
+              size="sm"
+              className="mt-4 shrink-0 border border-(--rule)"
+            >
+              <Link to="/finance/accounts">Chart of accounts</Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Finance"
-          description="Manage the chart of accounts, tax groups, and rates configured for this organization."
-          actions={
-            <>
-              <Button
-                asChild
-                variant="pill-ghost"
-                size="sm"
-                className="mt-4 shrink-0 border border-(--rule)"
-              >
-                <Link to="/finance/accounts">Chart of accounts</Link>
-              </Button>
-            </>
-          }
-        />
-
         <section aria-labelledby="finance-tax-groups-heading" className="mb-6 min-w-0">
           <Card className="overflow-hidden">
             <CardHeader className="flex-row items-center justify-between gap-4 border-b border-(--rule) px-5 py-4 sm:px-6">

@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -289,26 +288,26 @@ export const ProductsPage = ({
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Products',
+        description: 'Manage the product records used across your inventory and sales workflows.',
+        actions: (
+          <Button
+            asChild
+            variant="pill-ghost"
+            size="default"
+            className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+          >
+            <Link to="/inventory/products/new">
+              <PackagePlus size={16} aria-hidden="true" />
+              Add product
+            </Link>
+          </Button>
+        ),
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Products"
-          description="Manage the product records used across your inventory and sales workflows."
-          actions={
-            <Button
-              asChild
-              variant="pill-ghost"
-              size="default"
-              className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
-            >
-              <Link to="/inventory/products/new">
-                <PackagePlus size={16} aria-hidden="true" />
-                Add product
-              </Link>
-            </Button>
-          }
-        />
-
         <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_minmax(180px,0.7fr)_180px]">
           <div className="grid gap-1.5">
             <label

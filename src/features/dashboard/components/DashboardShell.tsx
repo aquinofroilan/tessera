@@ -1,3 +1,4 @@
+import { PageHeader, type PageHeaderProps } from '@/src/components/page-header';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { DashboardSidebar } from './DashboardSidebar';
@@ -5,9 +6,10 @@ import { DashboardTopbar } from './DashboardTopbar';
 
 type DashboardShellProps = Readonly<{
   children: ReactNode;
+  pageHeader?: PageHeaderProps;
 }>;
 
-export const DashboardShell = ({ children }: DashboardShellProps) => {
+export const DashboardShell = ({ children, pageHeader }: DashboardShellProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = () => setSidebarOpen(false);
 
@@ -30,6 +32,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
             {!sidebarOpen && <DashboardSidebar />}
           </aside>
           <main className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 lg:px-7 lg:py-7">
+            {pageHeader && <PageHeader {...pageHeader} />}
             {children}
           </main>
         </div>

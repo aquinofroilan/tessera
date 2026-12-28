@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus } from '@/components/ui/hugeicons';
@@ -51,27 +50,27 @@ export function AccountsSettingsPage() {
   const hasFilters = statusFilter !== 'all' || typeFilter !== 'all' || parentFilter !== 'all';
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Chart of accounts',
+        description: 'Manage the accounts used to classify this organization’s financial activity.',
+        actions: (
+          <>
+            <Button
+              asChild
+              variant="pill-ghost"
+              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+            >
+              <Link to="/finance/accounts/new">
+                <Plus size={15} aria-hidden="true" />
+                Add account
+              </Link>
+            </Button>
+          </>
+        ),
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Chart of accounts"
-          description="Manage the accounts used to classify this organization’s financial activity."
-          actions={
-            <>
-              <Button
-                asChild
-                variant="pill-ghost"
-                className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-              >
-                <Link to="/finance/accounts/new">
-                  <Plus size={15} aria-hidden="true" />
-                  Add account
-                </Link>
-              </Button>
-            </>
-          }
-        />
-
         <section aria-labelledby="accounts-heading">
           <Card className="overflow-hidden">
             <CardHeader className="flex-row flex-wrap items-end justify-between gap-4 border-b border-(--rule) px-5 py-4 sm:px-6">

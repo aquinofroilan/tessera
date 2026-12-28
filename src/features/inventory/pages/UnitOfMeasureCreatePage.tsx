@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
@@ -126,13 +125,13 @@ export function UnitOfMeasureCreatePage() {
   });
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Add a unit of measure',
+        description: 'Define a unit or set its conversion to an existing base unit.',
+      }}
+    >
       <div className="w-full max-w-3xl">
-        <PageHeader
-          title="Add a unit of measure"
-          description="Define a unit or set its conversion to an existing base unit."
-        />
-
         <Card>
           <CardHeader>
             <CardEyebrow>Unit setup</CardEyebrow>

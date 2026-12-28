@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus, Search } from '@/components/ui/hugeicons';
@@ -96,14 +95,14 @@ export function StockMovementsPage() {
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Stock movements',
+        description: 'Review the immutable movement ledger and record inventory changes.',
+        actions: <CreateMovementSheet />,
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Stock movements"
-          description="Review the immutable movement ledger and record inventory changes."
-          actions={<CreateMovementSheet />}
-        />
-
         <StockAvailabilityPanel />
 
         <Card>

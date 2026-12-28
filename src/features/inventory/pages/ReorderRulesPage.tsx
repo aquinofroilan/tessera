@@ -1,4 +1,3 @@
-import { PageHeader } from '@/src/components/page-header';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Pencil, Trash2 } from '@/components/ui/hugeicons';
@@ -54,25 +53,25 @@ export function ReorderRulesPage() {
   const isLoading = rulesQuery.isPending || productsQuery.isPending || warehousesQuery.isPending;
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Reorder rules',
+        description: 'Configure reorder points and safety stock by product and warehouse.',
+        actions: (
+          <Button
+            asChild
+            variant="pill-ghost"
+            className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+          >
+            <Link to="/inventory/reorder-rules/new">
+              <Plus size={15} />
+              Create reorder rule
+            </Link>
+          </Button>
+        ),
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="Reorder rules"
-          description="Configure reorder points and safety stock by product and warehouse."
-          actions={
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/inventory/reorder-rules/new">
-                <Plus size={15} />
-                Create reorder rule
-              </Link>
-            </Button>
-          }
-        />
-
         <Card className="overflow-hidden">
           <CardContent className="p-0">
             {isLoading ? (

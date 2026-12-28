@@ -1,40 +1,41 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { PageHeader } from '@/src/components/page-header'
-import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell'
-import { Analytics01Icon, CalendarClock, UserGroupIcon } from '@/components/ui/hugeicons'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { Analytics01Icon, CalendarClock, UserGroupIcon } from '@/components/ui/hugeicons';
 
 const crmAreas = [
   {
     title: 'Leads and opportunities',
     description: 'Qualify prospects and keep potential deals moving.',
-    icon: <Analytics01Icon size={ 18 } />,
+    icon: <Analytics01Icon size={18} />,
   },
   {
     title: 'Sales pipeline',
     description: 'See active opportunities by stage as the pipeline takes shape.',
-    icon: <CalendarClock size={ 18 } />,
+    icon: <CalendarClock size={18} />,
   },
   {
     title: 'Contacts',
     description: 'Keep customer and prospect details together.',
-    icon: <UserGroupIcon size={ 18 } />,
+    icon: <UserGroupIcon size={18} />,
   },
-] as const
+] as const;
 
-export function CrmHomePage ()
-{
+export function CrmHomePage() {
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'CRM',
+        description:
+          'Build and maintain customer relationships from first conversation through opportunity.',
+      }}
+    >
       <div className="w-full">
-        <PageHeader
-          title="CRM"
-          description="Build and maintain customer relationships from first conversation through opportunity."
-        />
-
         <section aria-labelledby="crm-getting-started-heading" className="mb-6">
           <Card>
             <CardHeader>
-              <CardTitle id="crm-getting-started-heading">Customer relationships, connected</CardTitle>
+              <CardTitle id="crm-getting-started-heading">
+                Customer relationships, connected
+              </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <p className="max-w-3xl text-sm leading-6 text-(--ink-soft)">
@@ -47,18 +48,18 @@ export function CrmHomePage ()
 
         <section aria-label="CRM areas in development">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4">
-            { crmAreas.map( ( area ) => (
-              <Card key={ area.title }>
+            {crmAreas.map((area) => (
+              <Card key={area.title}>
                 <CardHeader className="flex-row items-start gap-3">
                   <span
                     className="grid size-9 shrink-0 place-items-center rounded-lg text-(--ink-soft)"
                     aria-hidden="true"
                   >
-                    { area.icon }
+                    {area.icon}
                   </span>
                   <div className="min-w-0">
-                    <CardTitle>{ area.title }</CardTitle>
-                    <p className="mt-1 text-sm text-(--ink-soft)">{ area.description }</p>
+                    <CardTitle>{area.title}</CardTitle>
+                    <p className="mt-1 text-sm text-(--ink-soft)">{area.description}</p>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
@@ -67,10 +68,10 @@ export function CrmHomePage ()
                   </span>
                 </CardContent>
               </Card>
-            ) ) }
+            ))}
           </div>
         </section>
       </div>
     </DashboardShell>
-  )
+  );
 }
