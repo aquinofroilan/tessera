@@ -278,14 +278,6 @@ const accountsSettingsRoute = createRoute({
   component: AccountsSettingsPage,
 });
 
-const accountCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/accounts/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/finance/accounts', replace: true });
-  },
-});
-
 const accountDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/accounts/$accountId',
@@ -326,14 +318,6 @@ const vendorsRoute = createRoute({
   component: VendorsPage,
 });
 
-const vendorCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/procurement/vendors/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/procurement/vendors', replace: true });
-  },
-});
-
 const vendorDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/vendors/$vendorId',
@@ -360,14 +344,6 @@ const purchaseOrdersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/purchase-orders',
   component: PurchaseOrdersPage,
-});
-
-const purchaseOrderCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/procurement/purchase-orders/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/procurement/purchase-orders', replace: true });
-  },
 });
 
 const purchaseOrderConvertRoute = createRoute({
@@ -398,14 +374,6 @@ function PurchaseOrderEditRouteComponent() {
   return <PurchaseOrderEditPage purchaseOrderId={purchaseOrderId} />;
 }
 
-const productCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/products/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/inventory/products', replace: true });
-  },
-});
-
 const productDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/item/$uuid',
@@ -429,26 +397,10 @@ const unitOfMeasureSettingsRoute = createRoute({
   component: UnitOfMeasureSettingsPage,
 });
 
-const unitOfMeasureCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/settings/uoms/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/inventory/settings/uoms', replace: true });
-  },
-});
-
 const unitOfMeasureDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/settings/uoms/$uomId',
   component: UnitOfMeasureDetailRouteComponent,
-});
-
-const warehouseCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/warehouses/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/inventory/warehouses', replace: true });
-  },
 });
 
 const warehouseDetailRoute = createRoute({
@@ -468,14 +420,6 @@ const reorderRulesRoute = createRoute({
   component: ReorderRulesPage,
 });
 
-const reorderRuleCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/reorder-rules/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/inventory/reorder-rules', replace: true });
-  },
-});
-
 const reorderRuleDetailRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/reorder-rules/$ruleId',
@@ -491,14 +435,6 @@ const countsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/counts',
   component: CountSessionsPage,
-});
-
-const countCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/inventory/counts/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/inventory/counts', replace: true });
-  },
 });
 
 const countDetailRoute = createRoute({
@@ -523,14 +459,6 @@ function UnitOfMeasureDetailRouteComponent() {
   return <UnitOfMeasureDetailPage unitId={uomId} />;
 }
 
-const taxRateCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/tax/rates/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/finance/tax/rates', replace: true });
-  },
-});
-
 const taxRatesSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/rates',
@@ -547,14 +475,6 @@ const taxGroupSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/tax/groups',
   component: TaxGroupSettingsPage,
-});
-
-const taxGroupCreateRoute = createRoute({
-  getParentRoute: () => protectedLayoutRoute,
-  path: '/finance/tax/groups/new',
-  beforeLoad: () => {
-    throw redirect({ to: '/finance/tax/groups', replace: true });
-  },
 });
 
 const taxGroupDetailRoute = createRoute({
@@ -686,18 +606,15 @@ const routeTree = rootRoute.addChildren([
     organizationInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
-    accountCreateRoute,
     accountDetailRoute,
     vendorBillsRoute,
     bankReconciliationRoute,
     vendorBillDetailRoute,
     vendorsRoute,
     vendorPerformanceRoute,
-    vendorCreateRoute,
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
-    purchaseOrderCreateRoute,
     purchaseOrderConvertRoute,
     purchaseOrderDetailRoute,
     purchaseOrderEditRoute,
@@ -706,27 +623,20 @@ const routeTree = rootRoute.addChildren([
     inventoryVariantsRoute,
     stockMovementsRoute,
     warehousesRoute,
-    warehouseCreateRoute,
     warehouseDetailRoute,
     reorderRulesRoute,
-    reorderRuleCreateRoute,
     reorderRuleDetailRoute,
     countsRoute,
-    countCreateRoute,
     countDetailRoute,
     inventoryReportsRoute,
-    productCreateRoute,
     productDetailRoute,
     productVariantDetailRoute,
     productCategorySettingsRoute,
     unitOfMeasureSettingsRoute,
-    unitOfMeasureCreateRoute,
     unitOfMeasureDetailRoute,
     taxGroupSettingsRoute,
-    taxGroupCreateRoute,
     taxGroupDetailRoute,
     taxRatesSettingsRoute,
-    taxRateCreateRoute,
   ]),
 ]);
 
