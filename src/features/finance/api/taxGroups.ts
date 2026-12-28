@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/src/lib/axios';
+import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import type {
   CreateTaxGroupRequest,
   DeactivateTaxGroupResponse,
@@ -17,11 +18,14 @@ export const getTaxGroups = ({ activeOnly = true }: TaxGroupListParams = {}): Pr
   TaxGroupResponse[]
 > => axios.get(TAX_GROUPS_ENDPOINT, { params: { active: activeOnly } });
 
-export const useTaxGroups = (params: TaxGroupListParams = {}) =>
-  useQuery({
-    queryKey: ['finance', 'tax-groups', params],
+export const useTaxGroups = (params: TaxGroupListParams = {}, enabled = true) => {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: ['finance', 'tax-groups', params, session],
     queryFn: () => getTaxGroups(params),
+    enabled,
   });
+};
 
 export const getTaxGroup = (id: string): Promise<TaxGroupResponse> =>
   axios.get(`${TAX_GROUPS_ENDPOINT}/${id}`);

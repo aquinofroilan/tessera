@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { TaxGroupSelector } from '@/src/features/inventory/components/TaxGroupSelector';
+import { useTaxGroups } from '@/src/features/finance/api/taxGroups';
 import {
   Table,
   TableBody,
@@ -49,10 +50,12 @@ function VendorBillDetail({ billId }: Props) {
   const invoiceUpdate = useUpdateSupplierInvoiceNumber(billId);
   const [invoiceInput, setInvoiceInput] = useState<string>();
   const [taxSelection, setTaxSelection] = useState<string>();
-  const canEditTax =
-    permissions.isSuccess &&
-    permissions.data.permissions.includes('ap:create') &&
-    permissions.data.permissions.includes('tax:read');
+  const canReadTax = permissions.isSuccess && permissions.data.permissions.includes('tax:read');
+  const canEditTax = canReadTax && permissions.data?.permissions.includes('ap:create');
+  const taxGroups = useTaxGroups(
+    { activeOnly: false },
+    canReadTax && Boolean(billQuery.data?.lines.some((line) => line.taxGroupId)),
+  );
   const fundingAccounts = useBillFundingAccounts(
     canPay && !!payments.data?.some((payment) => payment.fundingAccountId),
   );
@@ -103,6 +106,15 @@ function VendorBillDetail({ billId }: Props) {
     fundingAccounts.data?.map((account) => [account.id, `${account.code} · ${account.name}`]),
   );
   const amount = (value: number) => formatCurrencyAmount(value, bill.currencyCode);
+  const taxGroupLabels = new Map(
+    taxGroups.data?.map((group) => [group.id, `${group.code} · ${group.name}`]),
+  );
+  const taxGroupLabel = (id?: string | null) => {
+    if (!id) return '—';
+    if (permissions.isPending || (canReadTax && taxGroups.isPending)) return 'Loading…';
+    if (!canReadTax) return 'Restricted';
+    return taxGroupLabels.get(id) ?? 'Unavailable';
+  };
   const details = [
     ['Bill date', bill.date],
     ['Due date', bill.dueDate],
@@ -156,16 +168,24 @@ function VendorBillDetail({ billId }: Props) {
                 <TableHead>Account</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Tax group</TableHead>
+                <TableHead className="text-right">Tax amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {bill.lines.map((line, index) => (
-                <TableRow key={`${line.accountId}-${index}`}>
+                <TableRow key={line.id ?? `${line.accountId}-${index}`}>
                   <TableCell>
                     {line.accountCode} · {line.accountName}
                   </TableCell>
                   <TableCell>{line.description || '—'}</TableCell>
                   <TableCell className="text-right tabular-nums">{amount(line.amount)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {taxGroupLabel(line.taxGroupId)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {typeof line.taxAmount === 'number' ? amount(line.taxAmount) : '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
