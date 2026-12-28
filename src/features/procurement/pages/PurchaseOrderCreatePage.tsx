@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -292,7 +292,7 @@ export function PurchaseOrderCreatePage({ purchaseOrder }: PurchaseOrderCreatePa
     setErrors({});
   };
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = purchaseOrderFormSchema.safeParse(values);
 
