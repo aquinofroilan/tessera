@@ -176,6 +176,25 @@ const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Workflow', icon: <WorkflowSquare01Icon size={18} /> },
 ];
 
+const accountSettings = {
+  label: 'Settings',
+  icon: <Settings01Icon size={18} />,
+  section: '/account/settings',
+  links: [
+    {
+      label: 'Profile and password',
+      icon: <UserShield01Icon size={17} />,
+      to: '/account/settings',
+      matches: (pathname) => pathname === '/account/settings',
+    },
+    {
+      label: 'Active sessions',
+      icon: <SecurityCheckIcon size={17} />,
+      to: '/account/settings/sessions',
+    },
+  ],
+} satisfies NavigationModule;
+
 function DashboardSectionNavigation({
   links,
   pathname,
@@ -227,11 +246,12 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
 
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
   const navigationRef = useRef<HTMLElement>(null);
-  const routeSection = visibleModules.find(
+  const sections = [...visibleModules, accountSettings];
+  const routeSection = sections.find(
     (item) => item.section && isRouteWithin(pathname, item.section),
   )?.section;
   const section = selectedView?.pathname === pathname ? selectedView.section : routeSection;
-  const currentModule = visibleModules.find((item) => item.section && item.section === section);
+  const currentModule = sections.find((item) => item.section && item.section === section);
   const navigationDirection = currentModule ? 'forward' : 'back';
 
   useEffect(() => {
@@ -319,11 +339,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
                   Account
                 </p>
                 <DashboardNavItem
-                  label="Settings"
-                  icon={<Settings01Icon size={18} />}
-                  active={pathname === '/account/settings'}
-                  ariaCurrent={pathname === '/account/settings' ? 'page' : undefined}
-                  onClick={() => handleNavigate('/account/settings')}
+                  label={accountSettings.label}
+                  icon={accountSettings.icon}
+                  opensModule
+                  onClick={() => setSelectedView({ pathname, section: accountSettings.section })}
                 />
                 <DashboardNavItem
                   label="Help center"
@@ -373,6 +392,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
               </span>
             ) : null}
           </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => handleNavigate('/account/settings/sessions')}>
+            <SecurityCheckIcon size={16} aria-hidden="true" />
+            Active sessions
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => handleNavigate('/account/settings')}>
             <Settings01Icon size={16} aria-hidden="true" />
