@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/src/components/page-header'
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell'
 import { Analytics01Icon, CalendarClock, UserGroupIcon } from '@/components/ui/hugeicons'
 
@@ -25,14 +26,10 @@ export function CrmHomePage ()
   return (
     <DashboardShell>
       <div className="w-full">
-        <header className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            CRM
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-[15px] text-(--ink-soft)">
-            Build and maintain customer relationships from first conversation through opportunity.
-          </p>
-        </header>
+        <PageHeader
+          title="CRM"
+          description="Build and maintain customer relationships from first conversation through opportunity."
+        />
 
         <section aria-labelledby="crm-getting-started-heading" className="mb-6">
           <Card>
