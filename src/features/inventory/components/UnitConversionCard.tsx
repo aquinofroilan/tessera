@@ -1,6 +1,6 @@
+import { UnitOfMeasureCreateDialog } from '@/src/features/inventory/components/UnitOfMeasureCreateDialog';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Link } from '@tanstack/react-router';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -124,13 +124,17 @@ export function UnitConversionCard() {
             <p className="text-sm text-(--muted)">
               Add an active unit before converting quantities.
             </p>
-            <Button
-              asChild
-              variant="pill-ghost"
-              className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
-            >
-              <Link to="/inventory/settings/uoms/new">Add unit</Link>
-            </Button>
+            <UnitOfMeasureCreateDialog
+              trigger={
+                <Button
+                  type="button"
+                  variant="pill-ghost"
+                  className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+                >
+                  Add unit
+                </Button>
+              }
+            />
           </div>
         ) : (
           <form

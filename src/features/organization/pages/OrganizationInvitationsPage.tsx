@@ -159,9 +159,7 @@ function PendingInvitations({ organizationId, session, permissions }: Organizati
       <Card>
         <CardHeader>
           <CardTitle>No pending invitations</CardTitle>
-          <CardDescription>
-            Invitations that are accepted, revoked or expired are not returned by this API.
-          </CardDescription>
+          <CardDescription>Invitations awaiting a response will appear here.</CardDescription>
         </CardHeader>
       </Card>
     );

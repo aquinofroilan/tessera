@@ -1,3 +1,4 @@
+import { ProductCreateForm } from '@/src/features/inventory/components/ProductCreateForm';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -272,46 +273,44 @@ export const ProductsPage = ({
             Clear filters
           </Button>
         ) : (
-          <Button
-            asChild
-            variant="pill-ghost"
-            className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
-          >
-            <Link to="/inventory/products/new">
-              <PackagePlus size={16} aria-hidden="true" />
-              Add product
-            </Link>
-          </Button>
+          <ProductCreateForm
+            trigger={
+              <Button
+                variant="pill-ghost"
+                className="mt-5 bg-(--ink) text-(--paper) hover:bg-(--accent)"
+              >
+                <PackagePlus size={16} aria-hidden="true" />
+                Add product
+              </Button>
+            }
+          />
         )}
       </div>
     );
   };
 
   return (
-    <DashboardShell>
+    <DashboardShell
+      pageHeader={{
+        title: 'Products',
+        description: 'Manage the product records used across your inventory and sales workflows.',
+        actions: (
+          <ProductCreateForm
+            trigger={
+              <Button
+                variant="pill-ghost"
+                size="default"
+                className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+              >
+                <PackagePlus size={16} aria-hidden="true" />
+                Add product
+              </Button>
+            }
+          />
+        ),
+      }}
+    >
       <div className="w-full">
-        <div className="mb-7 flex items-end justify-between gap-6 border-b border-(--rule) pb-6 max-sm:block">
-          <div>
-            <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-              Products
-            </h1>
-            <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-              Manage the product records used across your inventory and sales workflows.
-            </p>
-          </div>
-          <Button
-            asChild
-            variant="pill-ghost"
-            size="default"
-            className="mt-[18px] inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink) sm:mt-0"
-          >
-            <Link to="/inventory/products/new">
-              <PackagePlus size={16} aria-hidden="true" />
-              Add product
-            </Link>
-          </Button>
-        </div>
-
         <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_minmax(180px,0.7fr)_180px]">
           <div className="grid gap-1.5">
             <label

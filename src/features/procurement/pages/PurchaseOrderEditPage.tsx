@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { usePurchaseOrder } from '@/src/features/procurement/api/purchaseOrders';
-import { PurchaseOrderCreatePage } from '@/src/features/procurement/pages/PurchaseOrderCreatePage';
+import { PurchaseOrderForm } from '@/src/features/procurement/components/PurchaseOrderForm';
 import { toastApiError } from '@/src/lib/api-error';
 
 type PurchaseOrderEditPageProps = Readonly<{
@@ -85,5 +85,26 @@ export function PurchaseOrderEditPage({ purchaseOrderId }: PurchaseOrderEditPage
     );
   }
 
-  return <PurchaseOrderCreatePage key={order.id} purchaseOrder={order} />;
+  return (
+    <DashboardShell
+      pageHeader={{
+        title: 'Edit purchase order',
+        description: `Update the details and lines on draft ${order.poNumber}.`,
+        actions: (
+          <Button asChild variant="pill-ghost" className="border border-(--rule)">
+            <Link
+              to="/procurement/purchase-orders/$purchaseOrderId"
+              params={{ purchaseOrderId: order.id }}
+            >
+              Back to purchase order
+            </Link>
+          </Button>
+        ),
+      }}
+    >
+      <div className="w-full max-w-5xl">
+        <PurchaseOrderForm key={order.id} purchaseOrder={order} />
+      </div>
+    </DashboardShell>
+  );
 }

@@ -66,11 +66,12 @@ type VendorFormProps = Readonly<{
   vendor?: VendorResponse;
   onSaved: (vendor: VendorResponse) => void;
   onCancel: () => void;
+  onSavingChange?: (saving: boolean) => void;
 }>;
 
 const fieldClass = 'gap-1.5 text-xs font-medium text-(--ink-soft)';
 
-export function VendorForm({ vendor, onSaved, onCancel }: VendorFormProps) {
+export function VendorForm({ vendor, onSaved, onCancel, onSavingChange }: VendorFormProps) {
   const createMutation = useCreateVendor();
   const updateMutation = useUpdateVendor();
   const currenciesQuery = useCurrencies();
@@ -112,6 +113,7 @@ export function VendorForm({ vendor, onSaved, onCancel }: VendorFormProps) {
     },
     validators: { onSubmit: vendorSchema },
     onSubmit: ({ value }) => {
+      if (isPending) return;
       const body: CreateVendorRequest = {
         name: value.name.trim(),
         contactName: value.contactName.trim() || null,
@@ -151,13 +153,16 @@ export function VendorForm({ vendor, onSaved, onCancel }: VendorFormProps) {
           },
         );
 
+      onSavingChange?.(true);
+      const onSettled = () => onSavingChange?.(false);
+
       if (vendor) {
         updateMutation.mutate(
           { id: vendor.id, body },
-          { onSuccess: handleSuccess, onError: handleError },
+          { onSuccess: handleSuccess, onError: handleError, onSettled },
         );
       } else {
-        createMutation.mutate(body, { onSuccess: handleSuccess, onError: handleError });
+        createMutation.mutate(body, { onSuccess: handleSuccess, onError: handleError, onSettled });
       }
     },
   });

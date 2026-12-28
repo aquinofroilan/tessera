@@ -17,6 +17,7 @@ import {
   DialogContent,
   DialogDescription as DialogText,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -55,13 +56,15 @@ const categoryDetailsSchema = categorySchema.extend({ isActive: z.boolean() });
 type CategoryValues = z.infer<typeof categorySchema>;
 
 const emptyCategory: CategoryValues = { name: '', description: '' };
-const ProductCategoryEditor = () => {
+const CreateProductCategoryDialog = () => {
+  const [open, setOpen] = useState(false);
   const createMutation = useCreateProductCategory();
   const isPending = createMutation.isPending;
   const form = useForm({
     defaultValues: emptyCategory,
     validators: { onSubmit: categorySchema },
     onSubmit: ({ value }) => {
+      if (isPending) return;
       const request = {
         name: value.name.trim(),
         description: value.description.trim(),
@@ -72,7 +75,7 @@ const ProductCategoryEditor = () => {
         {
           onSuccess: (created) => {
             toast.success('Category created', { description: `${created.name} is ready to use.` });
-            form.reset();
+            close();
           },
           onError: (error) =>
             toastApiError(
@@ -87,16 +90,38 @@ const ProductCategoryEditor = () => {
     },
   });
 
+  function close() {
+    form.reset();
+    setOpen(false);
+  }
+
   return (
-    <Card>
-      <CardHeader>
-        <CardEyebrow>Category setup</CardEyebrow>
-        <CardTitle>Add a product category</CardTitle>
-        <CardDescription>
-          Categories are shared across products in this organization.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        if (nextOpen) setOpen(true);
+        else close();
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="pill-ghost"
+          className="bg-(--ink) text-(--paper) hover:bg-(--accent)"
+        >
+          <Plus size={15} aria-hidden="true" />
+          Add category
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isPending}
+      >
+        <div className="grid gap-2">
+          <DialogTitle>Add a product category</DialogTitle>
+          <DialogText>Categories are shared across products in this organization.</DialogText>
+        </div>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -105,7 +130,7 @@ const ProductCategoryEditor = () => {
           }}
           className="grid gap-5"
         >
-          <FieldGroup className="grid gap-5 sm:grid-cols-2">
+          <FieldGroup className="grid gap-5">
             <form.Field name="name">
               {(field) => {
                 const isInvalid = field.state.meta.errors.length > 0;
@@ -155,7 +180,10 @@ const ProductCategoryEditor = () => {
               }}
             </form.Field>
           </FieldGroup>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="pill-ghost" disabled={isPending} onClick={close}>
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="pill-ghost"
@@ -171,8 +199,8 @@ const ProductCategoryEditor = () => {
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </DialogContent>
+    </Dialog>
   );
 };
 
@@ -488,32 +516,23 @@ export const ProductCategorySettingsPage = () => {
   };
 
   return (
-    <DashboardShell>
-      <div className="w-full">
-        <div className="mb-7 border-b border-(--rule) pb-6">
-          <h1 className="font-display text-[clamp(36px,4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            Product categories
-          </h1>
-          <p className="mt-2.5 text-[15px] text-(--ink-soft)">
-            Keep product categories consistent across your organization.
-          </p>
-        </div>
-
-        <div className="grid w-full gap-5 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.4fr)]">
-          <ProductCategoryEditor />
-
-          <Card className="overflow-hidden">
-            <CardHeader>
-              <CardEyebrow>Organization list</CardEyebrow>
-              <CardTitle>Categories</CardTitle>
-              <CardDescription>
-                {categoriesQuery.data?.length ?? 0} total, including inactive categories.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">{renderCategoryList()}</CardContent>
-          </Card>
-        </div>
-      </div>
+    <DashboardShell
+      pageHeader={{
+        title: 'Product categories',
+        description: 'Keep product categories consistent across your organization.',
+        actions: <CreateProductCategoryDialog />,
+      }}
+    >
+      <Card className="overflow-hidden">
+        <CardHeader>
+          <CardEyebrow>Organization list</CardEyebrow>
+          <CardTitle>Categories</CardTitle>
+          <CardDescription>
+            {categoriesQuery.data?.length ?? 0} total, including inactive categories.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">{renderCategoryList()}</CardContent>
+      </Card>
       {editingCategory ? (
         <CategoryDetailsDialog
           key={editingCategory.id}

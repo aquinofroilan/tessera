@@ -1,3 +1,4 @@
+import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Card, CardContent } from '@/components/ui/card';
@@ -47,10 +48,10 @@ function VendorBillList() {
 
   return (
     <div className="w-full min-w-0">
-      <header className="mb-7 border-b border-(--rule) pb-6">
-        <p className="mb-2 text-sm text-(--muted)">Accounts Payable</p>
-        <h1 className="font-display text-4xl font-light tracking-tight">Vendor bills</h1>
-      </header>
+      <DashboardShell.Header
+        title="Vendor bills"
+        description="Review supplier invoices, track outstanding balances, and view payment history."
+      />
       {bills.isPending && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Spinner className="size-4" /> Loading vendor bills…
