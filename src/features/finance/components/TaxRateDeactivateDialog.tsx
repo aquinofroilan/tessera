@@ -43,9 +43,7 @@ export function TaxRateDeactivateDialog({ rate, onOpenChange }: TaxRateDeactivat
     >
       <DialogContent className="top-[20%]">
         <div className="grid gap-1.5 pr-7">
-          <DialogTitle className="font-display text-2xl font-normal">
-            Deactivate tax rate?
-          </DialogTitle>
+          <DialogTitle className="font-display font-normal">Deactivate tax rate?</DialogTitle>
           <DialogDescription>
             <span className="font-medium text-(--ink)">{rate.name}</span> will no longer be
             available for new tax groups. Existing records remain available for reference.

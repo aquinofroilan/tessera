@@ -299,9 +299,11 @@ function VendorBillDetail({ billId }: Props) {
           <CardTitle>Payment history</CardTitle>
         </CardHeader>
         {payments.isPending && (
-          <p role="status" className="px-5 text-sm">
-            Loading payments…
-          </p>
+          <CardContent>
+            <p role="status" className="text-sm">
+              Loading payments…
+            </p>
+          </CardContent>
         )}
         {payments.isError && (
           <BillLoadError
@@ -312,7 +314,9 @@ function VendorBillDetail({ billId }: Props) {
         )}
         {payments.isSuccess &&
           (payments.data.length === 0 ? (
-            <p className="px-5 text-sm text-(--muted)">No payments recorded.</p>
+            <CardContent>
+              <p className="text-sm text-(--muted)">No payments recorded.</p>
+            </CardContent>
           ) : (
             <Table>
               <TableHeader>

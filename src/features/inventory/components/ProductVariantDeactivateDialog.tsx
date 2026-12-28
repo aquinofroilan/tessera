@@ -63,9 +63,7 @@ export function ProductVariantDeactivateDialog({
       >
         <DialogContent showCloseButton={!mutation.isPending} className="top-[20%]">
           <div className="grid gap-1.5 pr-7">
-            <DialogTitle className="font-display text-2xl font-normal">
-              Deactivate variant?
-            </DialogTitle>
+            <DialogTitle className="font-display font-normal">Deactivate variant?</DialogTitle>
             <DialogDescription>
               <span className="font-medium text-(--ink)">{variantName}</span> will be marked
               inactive. You can still view it, but it will no longer be available in active

@@ -430,7 +430,7 @@ export function OrganizationSettingsForm({
         }}
       >
         <DialogContent showCloseButton={!mutation.isPending}>
-          <DialogTitle className="font-display text-2xl">Review accounting changes</DialogTitle>
+          <DialogTitle className="font-display">Review accounting changes</DialogTitle>
           <DialogDescription>
             These defaults apply across {settings.name}. Saving also applies your other edits.
           </DialogDescription>

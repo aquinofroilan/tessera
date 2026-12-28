@@ -430,7 +430,7 @@ export function PurchaseOrderDetailPage({ purchaseOrderId }: PurchaseOrderDetail
           >
             <DialogContent>
               <div className="grid gap-1.5 pr-7">
-                <DialogTitle className="font-display text-2xl font-normal">
+                <DialogTitle className="font-display font-normal">
                   {confirmAction === 'close' ? 'Close purchase order?' : 'Cancel purchase order?'}
                 </DialogTitle>
                 <DialogDescription>
