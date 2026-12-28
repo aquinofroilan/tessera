@@ -373,6 +373,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
               </span>
             ) : null}
           </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => handleNavigate('/account/settings/sessions')}>
+            <SecurityCheckIcon size={16} aria-hidden="true" />
+            Active sessions
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => handleNavigate('/account/settings')}>
             <Settings01Icon size={16} aria-hidden="true" />
