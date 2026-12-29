@@ -118,7 +118,10 @@ export const CrmRecordForm = ({
     event.preventDefault();
     if (!canSave) return;
     const form = new FormData(event.currentTarget);
-    const field = (name: string) => String(form.get(name) ?? '').trim();
+    const field = (name: string) => {
+      const value = form.get(name);
+      return typeof value === 'string' ? value.trim() : '';
+    };
     const name = field('name');
     if (!name) {
       setError('Enter a name.');
