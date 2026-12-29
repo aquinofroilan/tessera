@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { IconBell, IconChevronRight } from '@/components/ui/hugeicons';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Spinner } from '@/components/ui/spinner';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   useNotificationAccess,
   useNotificationInbox,
@@ -93,15 +94,22 @@ export function NotificationBell() {
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-(--rule) py-2 pr-2 pl-4">
           <PopoverTitle>Notifications</PopoverTitle>
-          <Button asChild variant="ghost" size="icon-sm">
-            <Link
-              to="/notifications"
-              aria-label="View all notifications"
-              onClick={() => setOpen(false)}
-            >
-              <IconChevronRight size={16} aria-hidden="true" />
-            </Link>
-          </Button>
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild variant="ghost" size="icon-sm">
+                  <Link
+                    to="/notifications"
+                    aria-label="View all notifications"
+                    onClick={() => setOpen(false)}
+                  >
+                    <IconChevronRight size={16} aria-hidden="true" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>View all notifications</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
         {organizationId ? (
           <NotificationPreview session={session} organizationId={organizationId} />

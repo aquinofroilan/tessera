@@ -3,10 +3,18 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { TaxGroupSelector } from '@/src/features/inventory/components/TaxGroupSelector';
@@ -62,18 +70,28 @@ function VendorBillDetail({ billId }: Props) {
   );
 
   const backLink = (
-    <Link to="/finance/ap/bills" className="text-sm underline underline-offset-4">
-      All vendor bills
-    </Link>
+    <Breadcrumb aria-label="Vendor bill breadcrumb">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild className="underline underline-offset-4">
+            <Link to="/finance/ap/bills">Vendor bills</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Bill details</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 
   if (billQuery.isPending) {
     return (
       <div className="space-y-4">
         {backLink}
-        <p role="status" className="flex items-center gap-2 text-sm">
-          <Spinner className="size-4" /> Loading bill…
-        </p>
+        <Card>
+          <DetailSkeleton label="Loading bill…" />
+        </Card>
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { UserGroupIcon } from '@/components/ui/hugeicons';
 import { useEmployees } from '@/src/features/hr/api/employees';
@@ -14,8 +15,15 @@ export const HrHomePage = () => {
         description: 'Manage your people and everyday employee workflows.',
       }}
     >
-      <div className="w-full">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <Tabs defaultValue="employees" className="gap-4">
+        <TabsList
+          aria-label="Human Resources overview"
+          className="border border-(--rule) bg-(--paper-2)"
+        >
+          <TabsTrigger value="employees">Employees</TabsTrigger>
+          <TabsTrigger value="self-service">Self-service</TabsTrigger>
+        </TabsList>
+        <TabsContent value="employees">
           <Card>
             <CardHeader className="flex-row items-center gap-3">
               <span
@@ -44,18 +52,20 @@ export const HrHomePage = () => {
               </Link>
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="self-service">
           <Card>
             <CardHeader>
-              <CardTitle>People workflows</CardTitle>
+              <CardTitle>My profile</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
-              <p className="text-sm leading-6 text-(--ink-soft)">
-                Leave and employee self-service are being added to this workspace.
-              </p>
+              <Link to="/hr/me" className="text-sm font-medium underline underline-offset-4">
+                View your profile and request leave
+              </Link>
             </CardContent>
           </Card>
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </DashboardShell>
   );
 };

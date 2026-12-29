@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Analytics01Icon,
   ArrowDown01Icon,
@@ -466,12 +467,14 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
             aria-label={`Account menu for ${displayName}`}
             disabled={sessionChanging}
           >
-            <span
-              className="font-display grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-(--plum) to-(--accent) text-[13px] font-medium text-(--paper) shadow-[inset_0_0_0_2px_rgb(255_255_255_/_20%)]"
+            <Avatar
+              className="font-display size-8 bg-linear-to-br from-(--plum) to-(--accent) text-[13px] font-medium text-(--paper) shadow-[inset_0_0_0_2px_rgb(255_255_255_/_20%)]"
               aria-hidden="true"
             >
-              {initials}
-            </span>
+              <AvatarFallback className="bg-transparent text-[13px] text-inherit">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
             <span className="flex min-w-0 flex-1 flex-col">
               <strong className="truncate text-[13px] font-medium tracking-[-0.003em]">
                 {displayName}

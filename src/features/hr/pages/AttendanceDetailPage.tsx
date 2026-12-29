@@ -2,7 +2,7 @@ import { AttendanceEntryDialog } from '@/src/features/hr/components/AttendanceEn
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import { useAttendanceRecord } from '@/src/features/hr/api/attendance';
 import { useEmployees } from '@/src/features/hr/api/employees';
 import { AttendanceAccess } from '@/src/features/hr/components/AttendanceAccess';
@@ -24,9 +24,9 @@ const AttendanceDetails = ({
 
   if (query.isPending)
     return (
-      <p className="flex items-center gap-2 text-sm" role="status">
-        <Spinner className="size-4" /> Loading attendance record…
-      </p>
+      <Card>
+        <DetailSkeleton label="Loading attendance record…" />
+      </Card>
     );
   if (query.isError) {
     return (
