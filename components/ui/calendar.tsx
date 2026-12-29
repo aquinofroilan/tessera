@@ -10,7 +10,7 @@ function Calendar({
   showOutsideDays = true,
   components,
   ...props
-}: React.ComponentProps<typeof DayPicker>) {
+}: Readonly<React.ComponentProps<typeof DayPicker>>) {
   const defaultClassNames = getDefaultClassNames();
 
   return (
@@ -78,7 +78,7 @@ function CalendarDayButton({
   day,
   modifiers,
   ...props
-}: React.ComponentProps<typeof DayButton>) {
+}: Readonly<React.ComponentProps<typeof DayButton>>) {
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

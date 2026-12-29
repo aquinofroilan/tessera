@@ -4,13 +4,13 @@ import { Slot } from 'radix-ui';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, MoreHorizontalCircle01Icon } from '@hugeicons/core-free-icons';
 
-function Breadcrumb({ className, ...props }: ComponentProps<'nav'>) {
+function Breadcrumb({ className, ...props }: Readonly<ComponentProps<'nav'>>) {
   return (
     <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
   );
 }
 
-function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
+function BreadcrumbList({ className, ...props }: Readonly<ComponentProps<'ol'>>) {
   return (
     <ol
       data-slot="breadcrumb-list"
@@ -23,7 +23,7 @@ function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
   );
 }
 
-function BreadcrumbItem({ className, ...props }: ComponentProps<'li'>) {
+function BreadcrumbItem({ className, ...props }: Readonly<ComponentProps<'li'>>) {
   return (
     <li
       data-slot="breadcrumb-item"
@@ -37,9 +37,7 @@ function BreadcrumbLink({
   asChild,
   className,
   ...props
-}: ComponentProps<'a'> & {
-  asChild?: boolean;
-}) {
+}: Readonly<ComponentProps<'a'> & { asChild?: boolean }>) {
   const Comp = asChild ? Slot.Root : 'a';
 
   return (
@@ -51,7 +49,7 @@ function BreadcrumbLink({
   );
 }
 
-function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) {
+function BreadcrumbPage({ className, ...props }: Readonly<ComponentProps<'span'>>) {
   return (
     <span
       data-slot="breadcrumb-page"
@@ -64,7 +62,7 @@ function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) {
   );
 }
 
-function BreadcrumbSeparator({ children, className, ...props }: ComponentProps<'li'>) {
+function BreadcrumbSeparator({ children, className, ...props }: Readonly<ComponentProps<'li'>>) {
   return (
     <li
       data-slot="breadcrumb-separator"
@@ -78,7 +76,7 @@ function BreadcrumbSeparator({ children, className, ...props }: ComponentProps<'
   );
 }
 
-function BreadcrumbEllipsis({ className, ...props }: ComponentProps<'span'>) {
+function BreadcrumbEllipsis({ className, ...props }: Readonly<ComponentProps<'span'>>) {
   return (
     <span
       data-slot="breadcrumb-ellipsis"
