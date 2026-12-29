@@ -107,6 +107,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         to: '/crm/lead-sources',
         permission: 'crm:read',
       },
+      {
+        label: 'Sales reps',
+        icon: <UserGroupIcon size={17} />,
+        to: '/crm/sales-reps',
+        permission: 'user:read',
+      },
     ],
   },
   {
