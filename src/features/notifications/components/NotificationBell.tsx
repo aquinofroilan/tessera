@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ function NotificationPreview({
   }
 
   if (inbox.data.length === 0) {
-    return <p className="px-4 py-5 text-(--muted)">No notifications yet.</p>;
+    return <EmptyMessage className="p-4">No notifications yet.</EmptyMessage>;
   }
 
   return (

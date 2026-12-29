@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Pencil, Plus, X } from '@/components/ui/hugeicons';
@@ -291,9 +292,9 @@ export function ProductVariantEditSheet({ productId, variant }: ProductVariantEd
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-(--muted)">
+                  <EmptyMessage className="items-start p-0 text-left">
                     No attributes. Add a name and value pair if needed.
-                  </p>
+                  </EmptyMessage>
                 )}
               </section>
 

@@ -1,5 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 
 function Empty({ className, ...props }: Readonly<React.ComponentProps<'div'>>) {
   return (
@@ -77,6 +80,54 @@ function EmptyDescription({ className, ...props }: Readonly<React.ComponentProps
   );
 }
 
+type EmptyIcon = React.ComponentProps<typeof HugeiconsIcon>['icon'];
+
+type EmptyMessageProps = Readonly<
+  React.ComponentProps<'div'> & {
+    heading?: string;
+    icon?: EmptyIcon;
+    action?: Readonly<{
+      label: string;
+      onClick: () => void;
+      icon?: EmptyIcon;
+      pending?: boolean;
+    }>;
+  }
+>;
+
+function EmptyMessage({ children, heading, icon, action, ...props }: EmptyMessageProps) {
+  return (
+    <Empty {...props}>
+      <EmptyHeader>
+        {icon && (
+          <EmptyMedia variant="icon">
+            <HugeiconsIcon icon={icon} aria-hidden="true" />
+          </EmptyMedia>
+        )}
+        {heading && <EmptyTitle>{heading}</EmptyTitle>}
+        <EmptyDescription>{children}</EmptyDescription>
+      </EmptyHeader>
+      {action && (
+        <EmptyContent>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={action.onClick}
+            disabled={action.pending}
+          >
+            {action.pending && <Spinner className="size-4" />}
+            {!action.pending && action.icon && (
+              <HugeiconsIcon icon={action.icon} aria-hidden="true" />
+            )}
+            {action.label}
+          </Button>
+        </EmptyContent>
+      )}
+    </Empty>
+  );
+}
+
 function EmptyContent({ className, ...props }: Readonly<React.ComponentProps<'div'>>) {
   return (
     <div
@@ -90,4 +141,4 @@ function EmptyContent({ className, ...props }: Readonly<React.ComponentProps<'di
   );
 }
 
-export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia };
+export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia, EmptyMessage };

@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { UnitOfMeasureCreateDialog } from '@/src/features/inventory/components/UnitOfMeasureCreateDialog';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -25,12 +26,10 @@ import { getApiErrorMessage } from '@/src/lib/api-error';
 function ProductOverviewTable({ products }: Readonly<{ products: ProductResponse[] }>) {
   if (!products.length) {
     return (
-      <div className="px-5 py-12 text-center">
+      <Empty className="gap-2">
         <h3 className="font-display text-xl">No products yet</h3>
-        <p className="mt-2 text-sm text-(--muted)">
-          Products added to this organization will appear here.
-        </p>
-      </div>
+        <EmptyDescription>Products added to this organization will appear here.</EmptyDescription>
+      </Empty>
     );
   }
 
@@ -102,12 +101,12 @@ function CategoryOverviewTable({
 }: Readonly<{ categories: ProductCategoryResponse[] }>) {
   if (!categories.length) {
     return (
-      <div className="px-5 py-12 text-center">
+      <Empty className="gap-2">
         <h3 className="font-display text-xl">No product categories yet</h3>
-        <p className="mt-2 text-sm text-(--muted)">
+        <EmptyDescription>
           Categories configured for this organization will appear here.
-        </p>
-      </div>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -353,11 +352,11 @@ export function InventoryPage() {
                   )}
                 />
               ) : (
-                <div className="px-5 py-12 text-center">
+                <Empty className="gap-2">
                   <h3 className="font-display text-xl">No units of measure yet</h3>
-                  <p className="mt-2 text-sm text-(--muted)">
+                  <EmptyDescription>
                     Units configured for this organization will appear here.
-                  </p>
+                  </EmptyDescription>
                   <UnitOfMeasureCreateDialog
                     trigger={
                       <Button
@@ -369,7 +368,7 @@ export function InventoryPage() {
                       </Button>
                     }
                   />
-                </div>
+                </Empty>
               )}
             </CardContent>
           </Card>

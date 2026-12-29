@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -338,7 +339,7 @@ function VendorBillDetail({ billId }: Props) {
         {payments.isSuccess &&
           (payments.data.length === 0 ? (
             <CardContent>
-              <p className="text-sm text-(--muted)">No payments recorded.</p>
+              <EmptyMessage>No payments recorded.</EmptyMessage>
             </CardContent>
           ) : (
             <Table>

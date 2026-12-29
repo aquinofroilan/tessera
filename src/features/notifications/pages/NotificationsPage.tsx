@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
-import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { Notification01Icon, RefreshIcon } from '@hugeicons/core-free-icons';
+import { EmptyMessage } from '@/components/ui/empty';
 import { Item, ItemContent } from '@/components/ui/item';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import {
@@ -89,9 +90,19 @@ export function NotificationsPage() {
           ) : !organizationId ? (
             <p className="text-sm text-(--muted)">Select a workspace to view your notifications.</p>
           ) : !inbox.data?.length ? (
-            <Empty>
-              <EmptyDescription>No notifications yet.</EmptyDescription>
-            </Empty>
+            <EmptyMessage
+              heading="No notifications yet"
+              icon={Notification01Icon}
+              className="min-h-64 bg-linear-to-b from-(--paper-2)/55 to-transparent"
+              action={{
+                label: 'Refresh',
+                icon: RefreshIcon,
+                onClick: () => void inbox.refetch(),
+                pending: inbox.isFetching,
+              }}
+            >
+              You’re all caught up. New notifications will appear here.
+            </EmptyMessage>
           ) : (
             <ul className="divide-y divide-(--rule)">
               {inbox.data.map((notification) => {

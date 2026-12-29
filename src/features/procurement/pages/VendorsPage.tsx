@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { VendorCreateSheet } from '@/src/features/procurement/components/VendorCreateSheet';
 import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -150,11 +151,11 @@ export function VendorsPage() {
 
     if (vendors.length === 0) {
       return (
-        <div className="px-5 py-14 text-center">
+        <Empty className="gap-2">
           <h2 className="font-display text-2xl">No active vendors yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-(--muted)">
+          <EmptyDescription>
             Add a vendor to make it available for purchase requests and orders.
-          </p>
+          </EmptyDescription>
           <VendorCreateSheet
             trigger={
               <Button
@@ -167,7 +168,7 @@ export function VendorsPage() {
               </Button>
             }
           />
-        </div>
+        </Empty>
       );
     }
 

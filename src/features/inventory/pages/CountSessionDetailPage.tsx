@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { EmptyMessage } from '@/components/ui/empty';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -167,9 +168,7 @@ export function CountSessionDetailPage({ countId }: CountSessionDetailPageProps)
             </CardHeader>
             <CardContent className="p-0">
               {count.lines.length === 0 ? (
-                <p className="px-5 py-12 text-center text-sm text-(--muted)">
-                  This count has no lines.
-                </p>
+                <EmptyMessage>This count has no lines.</EmptyMessage>
               ) : (
                 <Table>
                   <TableHeader>

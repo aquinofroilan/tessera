@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyMessage } from '@/components/ui/empty';
 import {
   Select,
   SelectContent,
@@ -157,10 +158,9 @@ function PendingInvitations({ organizationId, session, permissions }: Organizati
 
     return (
       <Card>
-        <CardHeader>
-          <CardTitle>No pending invitations</CardTitle>
-          <CardDescription>Invitations awaiting a response will appear here.</CardDescription>
-        </CardHeader>
+        <EmptyMessage heading="No pending invitations">
+          Invitations awaiting a response will appear here.
+        </EmptyMessage>
       </Card>
     );
   }

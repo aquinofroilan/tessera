@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { UnitOfMeasureCreateDialog } from '@/src/features/inventory/components/UnitOfMeasureCreateDialog';
 import { Plus } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -97,11 +98,11 @@ export function UnitOfMeasureSettingsPage() {
               ) : units.length ? (
                 <UnitOfMeasureTable units={units} />
               ) : (
-                <div className="px-5 py-12 text-center">
+                <Empty className="gap-2">
                   <h3 className="font-display text-xl">No units of measure yet</h3>
-                  <p className="mt-2 text-sm text-(--muted)">
+                  <EmptyDescription>
                     Units configured for this organization will appear here.
-                  </p>
+                  </EmptyDescription>
                   <UnitOfMeasureCreateDialog
                     trigger={
                       <Button
@@ -114,7 +115,7 @@ export function UnitOfMeasureSettingsPage() {
                       </Button>
                     }
                   />
-                </div>
+                </Empty>
               )}
             </CardContent>
           </Card>

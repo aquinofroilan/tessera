@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
@@ -503,15 +504,15 @@ export const ProductCategorySettingsPage = () => {
     }
 
     return (
-      <div className="px-5 py-14 text-center">
+      <Empty className="gap-2">
         <div className="mx-auto mb-4 grid size-11 place-items-center rounded-xl bg-(--paper-2) text-(--ink)">
           <Tag size={19} aria-hidden="true" />
         </div>
         <h2 className="font-display text-2xl">No categories yet</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-(--muted)">
+        <EmptyDescription>
           Create categories here to make them available on product forms and filters.
-        </p>
-      </div>
+        </EmptyDescription>
+      </Empty>
     );
   };
 

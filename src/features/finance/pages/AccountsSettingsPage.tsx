@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { AccountCreateForm } from '@/src/features/finance/components/AccountCreateForm';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -294,15 +295,15 @@ export function AccountsSettingsPage() {
                   </TableBody>
                 </Table>
               ) : (
-                <div className="px-5 py-12 text-center">
+                <Empty className="gap-2">
                   <h3 className="font-display text-xl">
                     {hasFilters ? 'No accounts match these filters' : 'No accounts configured yet'}
                   </h3>
-                  <p className="mt-2 text-sm text-(--muted)">
+                  <EmptyDescription>
                     {hasFilters
                       ? 'Try another account type or parent account.'
                       : 'Create the first account for this organization’s chart of accounts.'}
-                  </p>
+                  </EmptyDescription>
                   {hasFilters ? (
                     <Button
                       type="button"
@@ -330,7 +331,7 @@ export function AccountsSettingsPage() {
                       }
                     />
                   )}
-                </div>
+                </Empty>
               )}
             </CardContent>
           </Card>

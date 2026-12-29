@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -73,7 +74,8 @@ function BankReconciliation() {
     );
   }
   if (!canRead) return <p>You need bank:read access to view bank statements.</p>;
-  if (!statements.data?.length) return <p>No imported bank statements are available.</p>;
+  if (!statements.data?.length)
+    return <EmptyMessage>No imported bank statements are available.</EmptyMessage>;
 
   const statement = statements.data.find((item) => item.id === statementId) ?? statements.data[0];
   const bankAccount = accounts.data?.find((account) => account.id === statement.bankAccountId);
@@ -142,7 +144,7 @@ function BankReconciliation() {
         </CardContent>
         {statement.lines.length === 0 ? (
           <CardContent>
-            <p className="text-sm">This statement has no lines.</p>
+            <EmptyMessage>This statement has no lines.</EmptyMessage>
           </CardContent>
         ) : (
           <Table aria-label="Bank statement lines">
@@ -239,7 +241,9 @@ function BankReconciliation() {
               </div>
             )}
             {bills.isSuccess && !paidBills.length && (
-              <p className="text-sm">No vendor bills with recorded payments.</p>
+              <EmptyMessage className="items-start p-0 text-left">
+                No vendor bills with recorded payments.
+              </EmptyMessage>
             )}
             {bill && payments.isPending && (
               <p role="status" className="flex items-center gap-2 text-sm">
@@ -247,7 +251,9 @@ function BankReconciliation() {
               </p>
             )}
             {bill && payments.isSuccess && payments.data.length === 0 && (
-              <p className="text-sm">No payments recorded for this bill.</p>
+              <EmptyMessage className="items-start p-0 text-left">
+                No payments recorded for this bill.
+              </EmptyMessage>
             )}
             {bill && payments.isSuccess && payments.data.length > 0 && (
               <Table aria-label="Recorded bill payments">

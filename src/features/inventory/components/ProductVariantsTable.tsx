@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -118,9 +119,7 @@ export function ProductVariantsTable({ productId }: Readonly<{ productId: string
     );
   } else {
     variantContent = (
-      <div className="p-6 text-sm text-(--muted)">
-        No variants have been created for this product yet.
-      </div>
+      <EmptyMessage>No variants have been created for this product yet.</EmptyMessage>
     );
   }
 
