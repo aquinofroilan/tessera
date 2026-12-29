@@ -77,6 +77,42 @@ const moduleNavigation: readonly NavigationModule[] = [
         to: '/crm',
         matches: (path) => path === '/crm',
       },
+      {
+        label: 'Customers',
+        icon: <Building01Icon size={17} />,
+        to: '/crm/customers',
+        permission: 'ar:read',
+      },
+      {
+        label: 'Leads',
+        icon: <UserGroupIcon size={17} />,
+        to: '/crm/leads',
+        permission: 'crm:read',
+      },
+      {
+        label: 'Opportunities',
+        icon: <Chart01Icon size={17} />,
+        to: '/crm/opportunities',
+        permission: 'crm:read',
+      },
+      {
+        label: 'Pipeline stages',
+        icon: <WorkflowSquare01Icon size={17} />,
+        to: '/crm/pipeline-stages',
+        permission: 'crm:read',
+      },
+      {
+        label: 'Lead sources',
+        icon: <Tag size={17} />,
+        to: '/crm/lead-sources',
+        permission: 'crm:read',
+      },
+      {
+        label: 'Sales reps',
+        icon: <UserGroupIcon size={17} />,
+        to: '/crm/sales-reps',
+        permission: 'user:read',
+      },
     ],
   },
   {

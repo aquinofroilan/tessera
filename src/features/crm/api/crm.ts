@@ -1,0 +1,269 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { axios } from '@/src/lib/axios';
+
+export const leadStatuses = ['NEW', 'QUALIFIED', 'CONVERTED', 'DISQUALIFIED'] as const;
+export const opportunityStatuses = ['OPEN', 'WON', 'LOST', 'ABANDONED'] as const;
+export type CrmKind = 'leads' | 'opportunities';
+
+export type Lead = {
+  id: string;
+  fullName: string;
+  status: (typeof leadStatuses)[number];
+  company: string | null;
+  email: string | null;
+  phone: string | null;
+  sourceId: string | null;
+  sourceName: string | null;
+  ownerUserId: string | null;
+  notes: string | null;
+  convertedToOpportunityId: string | null;
+};
+
+export type Opportunity = {
+  id: string;
+  name: string;
+  status: (typeof opportunityStatuses)[number];
+  customerId: string;
+  stageId: string;
+  amount: number;
+  currency: string;
+  expectedCloseDate: string | null;
+  ownerUserId: string | null;
+  notes: string | null;
+};
+
+export type CrmRecord = Lead | Opportunity;
+export type CrmScope = Readonly<{ session: number; organizationId: string }>;
+type CrmSave = Readonly<{
+  kind: CrmKind;
+  id?: string;
+  convert?: boolean;
+  body: Record<string, string | number | boolean | undefined>;
+}>;
+
+const endpoint = '/api/v1/crm';
+const leadSourcesEndpoint = endpoint + '/lead-sources';
+const key = ({ session, organizationId }: CrmScope) => ['crm', session, organizationId] as const;
+
+export const recordName = (record: CrmRecord) =>
+  'fullName' in record ? record.fullName : record.name;
+
+export const useCrmList = (scope: CrmScope, kind: CrmKind, status: string, ownerUserId: string) =>
+  useQuery({
+    queryKey: [...key(scope), kind, 'list', status, ownerUserId],
+    queryFn: ({ signal }) =>
+      axios.get<CrmRecord[], CrmRecord[]>(endpoint + '/' + kind, {
+        signal,
+        params: { status: status || undefined, ownerUserId: ownerUserId || undefined },
+      }),
+  });
+
+export const useCrmRecord = (scope: CrmScope, kind: CrmKind, id: string) =>
+  useQuery({
+    queryKey: [...key(scope), kind, 'detail', id],
+    queryFn: ({ signal }) =>
+      axios.get<CrmRecord, CrmRecord>(endpoint + '/' + kind + '/' + encodeURIComponent(id), {
+        signal,
+      }),
+    enabled: Boolean(id),
+  });
+
+type NamedRecord = { id: string; name: string; isActive: boolean };
+export type PipelineStage = NamedRecord & {
+  code: string;
+  description: string | null;
+  sortOrder: number;
+  probabilityPct: number;
+  isWon: boolean;
+  isLost: boolean;
+};
+
+type PipelineStageInput = Readonly<{
+  code?: string;
+  name: string;
+  description: string;
+  sortOrder?: number;
+  probabilityPct?: number;
+  isActive?: boolean;
+  isWon: boolean;
+  isLost: boolean;
+}>;
+
+export const customerSegments = [
+  'RETAIL',
+  'WHOLESALE',
+  'DISTRIBUTOR',
+  'VIP',
+  'ENTERPRISE',
+  'INTERNAL',
+] as const;
+
+export type CustomerInput = {
+  name: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  paymentTermDays: number;
+  customerSegment: (typeof customerSegments)[number];
+};
+
+export type Customer = NamedRecord &
+  Omit<CustomerInput, 'contactName' | 'contactEmail' | 'contactPhone'> & {
+    contactName: string | null;
+    contactEmail: string | null;
+    contactPhone: string | null;
+    organizationId: string;
+  };
+
+type CustomerResponse = Omit<Customer, 'isActive'> & { active?: boolean; isActive?: boolean };
+
+const customersEndpoint = '/api/v1/sales/customers';
+const customersKey = (scope: CrmScope) => [...key(scope), 'customers'] as const;
+const customerUrl = (id: string) => customersEndpoint + '/' + encodeURIComponent(id);
+const normalizeCustomer = (customer: CustomerResponse): Customer => ({
+  ...customer,
+  isActive: customer.isActive ?? customer.active ?? false,
+});
+
+export const useCrmCustomers = (scope: CrmScope, enabled: boolean) =>
+  useQuery({
+    queryKey: customersKey(scope),
+    queryFn: async ({ signal }) => {
+      const customers = await axios.get<CustomerResponse[], CustomerResponse[]>(customersEndpoint, {
+        signal,
+      });
+      return customers
+        .filter((customer) => customer.organizationId === scope.organizationId)
+        .map(normalizeCustomer);
+    },
+    enabled,
+  });
+
+export const useCrmCustomer = (scope: CrmScope, id: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: [...customersKey(scope), id],
+    queryFn: async ({ signal }) => {
+      if (!id) throw new Error('Customer ID is required.');
+      const customer = await axios.get<CustomerResponse, CustomerResponse>(customerUrl(id), {
+        signal,
+      });
+      if (customer.organizationId !== scope.organizationId)
+        throw new Error('Organization changed.');
+      return normalizeCustomer(customer);
+    },
+    enabled: enabled && !!id,
+  });
+
+type CustomerChange =
+  | { action: 'create'; body: CustomerInput }
+  | { action: 'edit'; id: string; body: CustomerInput }
+  | { action: 'deactivate'; id: string };
+
+export const useSaveCrmCustomer = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: CustomerChange) => {
+      let customer: CustomerResponse;
+      if (change.action === 'create') {
+        customer = await axios.post(customersEndpoint, change.body);
+      } else if (change.action === 'edit') {
+        customer = await axios.put(customerUrl(change.id), change.body);
+      } else {
+        customer = await axios.delete(customerUrl(change.id));
+      }
+      if (customer.organizationId !== scope.organizationId)
+        throw new Error('Organization changed.');
+      return normalizeCustomer(customer);
+    },
+    onSuccess: async (customer) => {
+      const queryKey = customersKey(scope);
+      await client.cancelQueries({ queryKey });
+      client.setQueryData<Customer[]>(queryKey, (current) => {
+        const others = (current ?? []).filter(({ id }) => id !== customer.id);
+        return customer.isActive ? [...others, customer] : others;
+      });
+      client.setQueryData([...queryKey, customer.id], customer);
+      void client.invalidateQueries({ queryKey });
+    },
+  });
+};
+
+export const useCrmStages = (scope: CrmScope, enabled: boolean) =>
+  useQuery({
+    queryKey: [...key(scope), 'stages'],
+    queryFn: ({ signal }) =>
+      axios.get<PipelineStage[], PipelineStage[]>(endpoint + '/pipeline-stages', {
+        signal,
+        params: { activeOnly: false },
+      }),
+    enabled,
+  });
+
+export type LeadSource = Readonly<{ id: string; name: string; isActive: boolean }>;
+
+type LeadSourceChange =
+  | Readonly<{ action: 'create'; name: string }>
+  | Readonly<{ action: 'rename'; id: string; name: string }>
+  | Readonly<{ action: 'deactivate'; id: string }>;
+
+export const useLeadSources = (scope: CrmScope, enabled = true) =>
+  useQuery({
+    queryKey: [...key(scope), 'lead-sources'],
+    queryFn: ({ signal }) =>
+      axios.get<LeadSource[], LeadSource[]>(leadSourcesEndpoint, {
+        signal,
+        params: { activeOnly: false },
+      }),
+    enabled,
+  });
+
+export const useSaveLeadSource = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (change: LeadSourceChange): Promise<LeadSource> => {
+      if (change.action === 'create') {
+        return axios.post(leadSourcesEndpoint, { name: change.name });
+      }
+      const path = leadSourcesEndpoint + '/' + encodeURIComponent(change.id);
+      if (change.action === 'deactivate') {
+        return axios.delete(path);
+      }
+      return axios.put(path, { name: change.name });
+    },
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: [...key(scope), 'lead-sources'] }),
+        client.invalidateQueries({ queryKey: [...key(scope), 'leads'] }),
+      ]),
+  });
+};
+
+export const useSavePipelineStage = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: Readonly<{ id?: string; body: PipelineStageInput }>): Promise<PipelineStage> => {
+      const path = endpoint + '/pipeline-stages';
+      return id ? axios.put(path + '/' + encodeURIComponent(id), body) : axios.post(path, body);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: [...key(scope), 'stages'] }),
+  });
+};
+
+export const useSaveCrmRecord = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ kind, id, convert, body }: CrmSave): Promise<CrmRecord> => {
+      const collection = endpoint + '/' + kind;
+      const path = id ? collection + '/' + encodeURIComponent(id) : collection;
+      if (convert) {
+        const result: { opportunity: Opportunity } = await axios.post(path + '/convert', body);
+        return result.opportunity;
+      }
+      return id ? axios.put(path, body) : axios.post(path, body);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: key(scope) }),
+  });
+};

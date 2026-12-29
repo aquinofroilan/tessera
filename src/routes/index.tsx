@@ -283,6 +283,59 @@ const crmHomeRoute = createRoute({
   ),
 });
 
+const CrmRecordsPage = lazyRouteComponent(
+  () => import('@/src/features/crm/pages/CrmRecordsPage'),
+  'CrmRecordsPage',
+);
+
+const crmLeadsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/leads',
+  component: () => <CrmRecordsPage kind="leads" />,
+});
+
+const crmOpportunitiesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/opportunities',
+  component: () => <CrmRecordsPage kind="opportunities" />,
+});
+
+const crmCustomersRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/customers',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/CustomersPage'),
+    'CustomersPage',
+  ),
+});
+
+const crmSalesRepsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/sales-reps',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/SalesRepsPage'),
+    'SalesRepsPage',
+  ),
+});
+
+const crmLeadSourcesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/lead-sources',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/LeadSourcesPage'),
+    'LeadSourcesPage',
+  ),
+});
+
+const crmPipelineStagesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/pipeline-stages',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/PipelineStagesPage'),
+    'PipelineStagesPage',
+  ),
+});
+
 const bankReconciliationRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/banking/reconciliation',
@@ -650,6 +703,12 @@ const routeTree = rootRoute.addChildren([
     attendanceDetailRoute,
     employeesRoute,
     crmHomeRoute,
+    crmLeadsRoute,
+    crmOpportunitiesRoute,
+    crmPipelineStagesRoute,
+    crmLeadSourcesRoute,
+    crmSalesRepsRoute,
+    crmCustomersRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
