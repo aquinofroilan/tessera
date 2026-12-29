@@ -300,6 +300,15 @@ const crmOpportunitiesRoute = createRoute({
   component: () => <CrmRecordsPage kind="opportunities" />,
 });
 
+const crmPipelineStagesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/pipeline-stages',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/PipelineStagesPage'),
+    'PipelineStagesPage',
+  ),
+});
+
 const bankReconciliationRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance/banking/reconciliation',
@@ -669,6 +678,7 @@ const routeTree = rootRoute.addChildren([
     crmHomeRoute,
     crmLeadsRoute,
     crmOpportunitiesRoute,
+    crmPipelineStagesRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,

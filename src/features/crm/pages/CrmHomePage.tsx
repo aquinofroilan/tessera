@@ -18,6 +18,12 @@ const crmAreas = [
     to: '/crm/opportunities',
   },
   {
+    title: 'Pipeline stages',
+    description: 'Configure the steps opportunities move through.',
+    icon: <CalendarClock size={18} />,
+    to: '/crm/pipeline-stages',
+  },
+  {
     title: 'Sales pipeline',
     description: 'See active opportunities by stage as the pipeline takes shape.',
     icon: <CalendarClock size={18} />,
