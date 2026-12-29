@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
-import { Analytics01Icon, CalendarClock, UserGroupIcon } from '@/components/ui/hugeicons';
+import { Analytics01Icon, CalendarClock, Tag, UserGroupIcon } from '@/components/ui/hugeicons';
 import { Link } from '@tanstack/react-router';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 
@@ -22,6 +22,12 @@ const crmAreas = [
     description: 'Configure the steps opportunities move through.',
     icon: <CalendarClock size={18} />,
     to: '/crm/pipeline-stages',
+  },
+  {
+    title: 'Lead sources',
+    description: 'Manage the choices used to track where leads come from.',
+    icon: <Tag size={18} />,
+    to: '/crm/lead-sources',
   },
   {
     title: 'Sales pipeline',
