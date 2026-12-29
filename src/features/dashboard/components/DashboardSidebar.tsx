@@ -155,6 +155,7 @@ const moduleNavigation: readonly NavigationModule[] = [
         matches: (path) => path === '/hr',
       },
       { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+      { label: 'My profile', icon: <UserShield01Icon size={17} />, to: '/hr/me' },
       {
         label: 'Attendance',
         icon: <CalendarClock size={17} />,
