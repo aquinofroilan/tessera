@@ -67,7 +67,25 @@ export const useCrmRecord = (scope: CrmScope, kind: CrmKind, id: string) =>
   });
 
 type Customer = { id: string; name: string; isActive: boolean };
-type Stage = Customer & { isWon: boolean; isLost: boolean };
+export type PipelineStage = Customer & {
+  code: string;
+  description: string | null;
+  sortOrder: number;
+  probabilityPct: number;
+  isWon: boolean;
+  isLost: boolean;
+};
+
+type PipelineStageInput = Readonly<{
+  code?: string;
+  name: string;
+  description: string;
+  sortOrder?: number;
+  probabilityPct?: number;
+  isActive?: boolean;
+  isWon: boolean;
+  isLost: boolean;
+}>;
 
 export const useCrmCustomers = (scope: CrmScope, enabled: boolean) =>
   useQuery({
@@ -81,12 +99,26 @@ export const useCrmStages = (scope: CrmScope, enabled: boolean) =>
   useQuery({
     queryKey: [...key(scope), 'stages'],
     queryFn: ({ signal }) =>
-      axios.get<Stage[], Stage[]>(endpoint + '/pipeline-stages', {
+      axios.get<PipelineStage[], PipelineStage[]>(endpoint + '/pipeline-stages', {
         signal,
         params: { activeOnly: false },
       }),
     enabled,
   });
+
+export const useSavePipelineStage = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: Readonly<{ id?: string; body: PipelineStageInput }>): Promise<PipelineStage> => {
+      const path = endpoint + '/pipeline-stages';
+      return id ? axios.put(path + '/' + encodeURIComponent(id), body) : axios.post(path, body);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: [...key(scope), 'stages'] }),
+  });
+};
 
 export const useSaveCrmRecord = (scope: CrmScope) => {
   const client = useQueryClient();
