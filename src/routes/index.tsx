@@ -300,6 +300,15 @@ const crmOpportunitiesRoute = createRoute({
   component: () => <CrmRecordsPage kind="opportunities" />,
 });
 
+const crmCustomersRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/customers',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/CustomersPage'),
+    'CustomersPage',
+  ),
+});
+
 const crmLeadSourcesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm/lead-sources',
@@ -689,6 +698,7 @@ const routeTree = rootRoute.addChildren([
     crmOpportunitiesRoute,
     crmPipelineStagesRoute,
     crmLeadSourcesRoute,
+    crmCustomersRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,

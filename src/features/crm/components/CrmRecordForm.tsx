@@ -24,6 +24,7 @@ import {
   useLeadSources,
   useSaveCrmRecord,
 } from '@/src/features/crm/api/crm';
+import { CustomerDialog } from '@/src/features/crm/components/CustomerDialog';
 import { useCurrencies } from '@/src/features/finance/api/currencies';
 import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { toastApiError } from '@/src/lib/api-error';
@@ -50,8 +51,10 @@ export const CrmSelect = ({
   <div className="grid min-w-0 gap-1.5">
     <Label htmlFor={id}>{label}</Label>
     <Select
-      value={value || (emptyLabel ? 'none' : undefined)}
-      onValueChange={(next) => onChange(next === 'none' ? '' : next)}
+      value={value || (emptyLabel ? 'none' : '')}
+      onValueChange={(next) => {
+        if (next) onChange(next === 'none' ? '' : next);
+      }}
       disabled={disabled}
     >
       <SelectTrigger id={id} className="w-full">
@@ -75,6 +78,7 @@ export const CrmRecordForm = ({
   record,
   convert,
   canReadCustomers,
+  canCreateCustomers,
   owners,
   save,
   onCancel,
@@ -85,6 +89,7 @@ export const CrmRecordForm = ({
   record?: CrmRecord;
   convert: boolean;
   canReadCustomers: boolean;
+  canCreateCustomers: boolean;
   owners: readonly CrmOption[];
   save: ReturnType<typeof useSaveCrmRecord>;
   onCancel: () => void;
@@ -92,9 +97,13 @@ export const CrmRecordForm = ({
 }>) => {
   const lead = record && 'fullName' in record ? record : undefined;
   const opportunity = record && 'customerId' in record ? record : undefined;
+  const [estimatedValue, setEstimatedValue] = useState(
+    opportunity ? String(opportunity.amount) : '',
+  );
   const isOpportunity = kind === 'opportunities' || convert;
   const selectingCustomer = isOpportunity && !opportunity;
   const customers = useCrmCustomers(scope, selectingCustomer && canReadCustomers);
+  const [addingCustomer, setAddingCustomer] = useState(false);
   const stages = useCrmStages(scope, isOpportunity);
   const { organization, settings, canRead, canReadCurrencies } = useOrganizationSettings(
     isOpportunity && !opportunity,
@@ -165,10 +174,13 @@ export const CrmRecordForm = ({
       return;
     }
     const common = { ownerUserId: ownerUserId || undefined, notes: field('notes') };
-    const amount = Number(field('amount'));
+    const amount = Number(estimatedValue);
     if (
       isOpportunity &&
-      (!field('amount') || !Number.isFinite(amount) || amount < 0 || (convert && amount === 0))
+      (!/^\d*\.?\d{0,2}$/.test(estimatedValue) ||
+        !estimatedValue ||
+        !Number.isFinite(amount) ||
+        (convert && amount === 0))
     ) {
       setError(convert ? 'Enter an amount greater than zero.' : 'Enter an amount of zero or more.');
       return;
@@ -204,232 +216,267 @@ export const CrmRecordForm = ({
   };
 
   return (
-    <form className="grid gap-4" onSubmit={submit}>
-      <div className="grid gap-1.5">
-        <Label htmlFor="crm-name">{isOpportunity ? 'Opportunity name' : 'Full name'}</Label>
-        <Input
-          id="crm-name"
-          name="name"
-          defaultValue={record ? recordName(record) : ''}
-          required
-          disabled={pending}
-        />
-      </div>
-      {isOpportunity ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {selectingCustomer && (
-            <CrmSelect
-              id="crm-customer"
-              label="Customer"
-              options={customerOptions}
-              value={customerId}
-              onChange={setCustomerId}
-              disabled={pending || !customerOptions.length}
-            />
-          )}
-          <CrmSelect
-            id="crm-stage"
-            label="Pipeline stage"
-            options={stageOptions}
-            value={stageId}
-            onChange={setStageId}
-            disabled={pending || !stageOptions.length}
+    <>
+      <form className="grid gap-4" onSubmit={submit}>
+        <div className="grid gap-1.5">
+          <Label htmlFor="crm-name">{isOpportunity ? 'Opportunity name' : 'Full name'}</Label>
+          <Input
+            id="crm-name"
+            name="name"
+            defaultValue={record ? recordName(record) : ''}
+            required
+            disabled={pending}
           />
-          {selectingCustomer && !canReadCustomers && (
-            <p className="text-sm sm:col-span-2">
-              Customer selection requires Accounts Receivable read access.
-            </p>
-          )}
-          {selectingCustomer && customers.isSuccess && !customerOptions.length && (
-            <p className="text-sm sm:col-span-2">An active customer is required.</p>
-          )}
-          {stages.isSuccess && !stageOptions.length && (
-            <p className="text-sm sm:col-span-2">An active pipeline stage is required.</p>
-          )}
-          {(customers.isError || stages.isError) && (
-            <div className="flex items-center gap-2 text-sm sm:col-span-2" role="alert">
-              Could not load customer or pipeline options.
-              <Button
-                type="button"
-                variant="pill-ghost"
-                onClick={() => {
-                  if (customers.isError) void customers.refetch();
-                  if (stages.isError) void stages.refetch();
-                }}
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-          <div className="grid gap-1.5">
-            <Label htmlFor="crm-amount">Estimated value</Label>
-            <Input
-              id="crm-amount"
-              name="amount"
-              type="number"
-              min={convert ? '0.01' : '0'}
-              step="0.01"
-              defaultValue={opportunity?.amount}
-              required
-              disabled={pending}
-            />
-          </div>
-          <div className="grid content-start gap-1.5">
+        </div>
+        {isOpportunity ? (
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            {selectingCustomer && (
+              <div className="grid content-start gap-1.5">
+                <CrmSelect
+                  id="crm-customer"
+                  label="Customer"
+                  options={customerOptions}
+                  value={customerId}
+                  onChange={setCustomerId}
+                  disabled={pending || !customerOptions.length}
+                />
+                {canReadCustomers && canCreateCustomers && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="pill-ghost"
+                    className="justify-self-start"
+                    disabled={pending}
+                    onClick={() => setAddingCustomer(true)}
+                  >
+                    Add customer
+                  </Button>
+                )}
+              </div>
+            )}
             <CrmSelect
-              id="crm-currency"
-              label="Currency"
-              options={currencyOptions}
-              value={currency}
-              onChange={setSelectedCurrency}
-              emptyLabel={defaultCurrency ? undefined : 'Organization default'}
-              disabled={pending || !canReadCurrencies || !currencies.data?.length}
+              id="crm-stage"
+              label="Pipeline stage"
+              options={stageOptions}
+              value={stageId}
+              onChange={setStageId}
+              disabled={pending || !stageOptions.length}
             />
-            {canReadCurrencies && currencies.isPending && (
-              <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
-                <Spinner className="size-4" /> Loading currencies…
+            {selectingCustomer && !canReadCustomers && (
+              <p className="text-sm sm:col-span-2">
+                Customer selection requires Accounts Receivable read access.
               </p>
             )}
-            {currencies.isError && (
-              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
-                Could not load currencies.
+            {selectingCustomer && customers.isSuccess && !customerOptions.length && (
+              <p className="text-sm sm:col-span-2">An active customer is required.</p>
+            )}
+            {stages.isSuccess && !stageOptions.length && (
+              <p className="text-sm sm:col-span-2">An active pipeline stage is required.</p>
+            )}
+            {(customers.isError || stages.isError) && (
+              <div className="flex items-center gap-2 text-sm sm:col-span-2" role="alert">
+                Could not load customer or pipeline options.
                 <Button
                   type="button"
-                  size="sm"
                   variant="pill-ghost"
-                  onClick={() => void currencies.refetch()}
+                  onClick={() => {
+                    if (customers.isError) void customers.refetch();
+                    if (stages.isError) void stages.refetch();
+                  }}
                 >
                   Retry
                 </Button>
               </div>
             )}
-            {!opportunity && canRead && settings.isError && !selectedCurrency && (
-              <p className="text-sm text-(--muted)">
-                The organization currency will be applied on save.
-              </p>
-            )}
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="crm-close-date">Expected close date</Label>
-            <DatePicker
-              id="crm-close-date"
-              value={expectedCloseDate}
-              onChange={setExpectedCloseDate}
-              clearable={!opportunity?.expectedCloseDate}
-              disabled={pending}
-            />
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(
-            [
-              ['company', 'Company', 'text'],
-              ['email', 'Email', 'email'],
-              ['phone', 'Phone', 'tel'],
-            ] as const
-          ).map(([field, label, type]) => (
-            <div key={field} className="grid gap-1.5">
-              <Label htmlFor={'crm-' + field}>{label}</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="crm-amount">Estimated value</Label>
               <Input
-                id={'crm-' + field}
-                name={field}
-                type={type}
-                defaultValue={lead?.[field] ?? ''}
+                id="crm-amount"
+                name="amount"
+                type="text"
+                inputMode="decimal"
+                value={estimatedValue}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (/^\d*\.?\d{0,2}$/.test(value)) setEstimatedValue(value);
+                }}
+                required
                 disabled={pending}
               />
             </div>
-          ))}
-          <div className="grid content-start gap-1.5">
-            <CrmSelect
-              id="crm-source"
-              label="Lead source"
-              options={sourceOptions}
-              value={sourceId}
-              onChange={setSourceId}
-              emptyLabel="No lead source"
-              disabled={pending || (!currentSourceId && !sources.isSuccess)}
-            />
-            {sources.isPending && (
-              <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
-                <Spinner className="size-4" /> Loading lead sources…
-              </p>
-            )}
-            {sources.isError && (
-              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
-                Could not load lead sources.
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="pill-ghost"
-                  onClick={() => void sources.refetch()}
-                >
-                  Retry
-                </Button>
+            <div className="grid content-start gap-1.5">
+              <CrmSelect
+                id="crm-currency"
+                label="Currency"
+                options={currencyOptions}
+                value={currency}
+                onChange={setSelectedCurrency}
+                emptyLabel={defaultCurrency ? undefined : 'Organization default'}
+                disabled={pending || !canReadCurrencies || !currencies.data?.length}
+              />
+              {canReadCurrencies && currencies.isPending && (
+                <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
+                  <Spinner className="size-4" /> Loading currencies…
+                </p>
+              )}
+              {currencies.isError && (
+                <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                  Could not load currencies.
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="pill-ghost"
+                    onClick={() => void currencies.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              )}
+              {!opportunity && canRead && settings.isError && !selectedCurrency && (
+                <p className="text-sm text-(--muted)">
+                  The organization currency will be applied on save.
+                </p>
+              )}
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="crm-close-date">Expected close date</Label>
+              <DatePicker
+                id="crm-close-date"
+                value={expectedCloseDate}
+                onChange={setExpectedCloseDate}
+                clearable={!opportunity?.expectedCloseDate}
+                disabled={pending}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(
+              [
+                ['company', 'Company', 'text'],
+                ['email', 'Email', 'email'],
+                ['phone', 'Phone', 'tel'],
+              ] as const
+            ).map(([field, label, type]) => (
+              <div key={field} className="grid gap-1.5">
+                <Label htmlFor={'crm-' + field}>{label}</Label>
+                <Input
+                  id={'crm-' + field}
+                  name={field}
+                  type={type}
+                  defaultValue={lead?.[field] ?? ''}
+                  disabled={pending}
+                />
               </div>
-            )}
-            {sources.isSuccess && !activeSources.length && (
-              <p className="text-sm text-(--muted)">No active lead sources.</p>
-            )}
-            {sourceUnavailable && (
-              <p role="alert" className="text-sm text-(--accent-deep)">
-                Choose an active lead source or clear the field.
-              </p>
+            ))}
+            <div className="grid content-start gap-1.5">
+              <CrmSelect
+                id="crm-source"
+                label="Lead source"
+                options={sourceOptions}
+                value={sourceId}
+                onChange={setSourceId}
+                emptyLabel="No lead source"
+                disabled={pending || (!currentSourceId && !sources.isSuccess)}
+              />
+              {sources.isPending && (
+                <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
+                  <Spinner className="size-4" /> Loading lead sources…
+                </p>
+              )}
+              {sources.isError && (
+                <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                  Could not load lead sources.
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="pill-ghost"
+                    onClick={() => void sources.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              )}
+              {sources.isSuccess && !activeSources.length && (
+                <p className="text-sm text-(--muted)">No active lead sources.</p>
+              )}
+              {sourceUnavailable && (
+                <p role="alert" className="text-sm text-(--accent-deep)">
+                  Choose an active lead source or clear the field.
+                </p>
+              )}
+            </div>
+            {lead && (
+              <CrmSelect
+                id="crm-status"
+                label="Qualification status"
+                options={leadStatuses
+                  .filter((value) => value !== 'CONVERTED')
+                  .map((value) => ({ id: value, name: value.toLowerCase() }))}
+                value={status}
+                onChange={(value) => setStatus(value as Lead['status'])}
+                disabled={pending}
+              />
             )}
           </div>
-          {lead && (
-            <CrmSelect
-              id="crm-status"
-              label="Qualification status"
-              options={leadStatuses
-                .filter((value) => value !== 'CONVERTED')
-                .map((value) => ({ id: value, name: value.toLowerCase() }))}
-              value={status}
-              onChange={(value) => setStatus(value as Lead['status'])}
-              disabled={pending}
-            />
-          )}
+        )}
+        {ownerOptions.length > 0 && (
+          <CrmSelect
+            id="crm-owner"
+            label="Owner"
+            options={ownerOptions}
+            value={ownerUserId}
+            onChange={setOwnerUserId}
+            emptyLabel={record?.ownerUserId ? undefined : 'Use default owner'}
+            disabled={pending}
+          />
+        )}
+        <div className="grid gap-1.5">
+          <Label htmlFor="crm-notes">Notes</Label>
+          <Textarea
+            id="crm-notes"
+            name="notes"
+            defaultValue={record?.notes ?? ''}
+            disabled={pending}
+          />
         </div>
-      )}
-      {ownerOptions.length > 0 && (
-        <CrmSelect
-          id="crm-owner"
-          label="Owner"
-          options={ownerOptions}
-          value={ownerUserId}
-          onChange={setOwnerUserId}
-          emptyLabel={record?.ownerUserId ? undefined : 'Use default owner'}
-          disabled={pending}
+        {error && (
+          <p role="alert" className="text-sm text-(--accent-deep)">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="pill-ghost" onClick={onCancel} disabled={pending}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={!canSave}>
+            {pending && <Spinner className="size-4" />}
+            {convert
+              ? 'Convert lead'
+              : record
+                ? 'Save changes'
+                : isOpportunity
+                  ? 'Create opportunity'
+                  : 'Create lead'}
+          </Button>
+        </div>
+      </form>
+      {addingCustomer && canReadCustomers && canCreateCustomers && (
+        <CustomerDialog
+          scope={scope}
+          selection={{
+            mode: 'create',
+            defaults: lead && {
+              name: lead.company || lead.fullName,
+              contactName: lead.fullName,
+              contactEmail: lead.email ?? undefined,
+              contactPhone: lead.phone ?? undefined,
+            },
+          }}
+          onSaved={(customer) => setCustomerId(customer.id)}
+          onClose={() => setAddingCustomer(false)}
         />
       )}
-      <div className="grid gap-1.5">
-        <Label htmlFor="crm-notes">Notes</Label>
-        <Textarea
-          id="crm-notes"
-          name="notes"
-          defaultValue={record?.notes ?? ''}
-          disabled={pending}
-        />
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-(--accent-deep)">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="pill-ghost" onClick={onCancel} disabled={pending}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={!canSave}>
-          {pending && <Spinner className="size-4" />}
-          {convert
-            ? 'Convert lead'
-            : record
-              ? 'Save changes'
-              : isOpportunity
-                ? 'Create opportunity'
-                : 'Create lead'}
-        </Button>
-      </div>
-    </form>
+    </>
   );
 };

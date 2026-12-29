@@ -1,10 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
-import { Analytics01Icon, CalendarClock, Tag, UserGroupIcon } from '@/components/ui/hugeicons';
+import {
+  Analytics01Icon,
+  Building01Icon,
+  CalendarClock,
+  Tag,
+  UserGroupIcon,
+} from '@/components/ui/hugeicons';
 import { Link } from '@tanstack/react-router';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 
 const crmAreas = [
+  {
+    title: 'Customers',
+    description: 'Manage customer records for sales and billing.',
+    icon: <Building01Icon size={18} />,
+    to: '/crm/customers',
+    permission: 'ar:read',
+  },
   {
     title: 'Leads',
     description: 'Capture and qualify new prospects.',
@@ -43,7 +56,7 @@ const crmAreas = [
 
 export const CrmHomePage = () => {
   const access = usePermissions();
-  const canRead = access.data?.permissions.includes('crm:read') ?? false;
+  const permissions = access.data?.permissions ?? [];
   return (
     <DashboardShell
       pageHeader={{
@@ -86,7 +99,7 @@ export const CrmHomePage = () => {
                 </CardHeader>
                 <CardContent className="pt-0">
                   {'to' in area ? (
-                    canRead && (
+                    permissions.includes('permission' in area ? area.permission : 'crm:read') && (
                       <Link
                         to={area.to}
                         className="text-sm font-medium underline underline-offset-4"

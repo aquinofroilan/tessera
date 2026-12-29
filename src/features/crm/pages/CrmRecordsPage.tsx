@@ -23,6 +23,7 @@ import {
   type CrmKind,
   type CrmRecord,
   type CrmScope,
+  useCrmCustomer,
   useCrmCustomers,
   useCrmList,
   useCrmRecord,
@@ -121,12 +122,14 @@ const CrmRecords = ({
   scope,
   canWrite,
   canReadCustomers,
+  canCreateCustomers,
   canReadMembers,
 }: Readonly<{
   kind: CrmKind;
   scope: CrmScope;
   canWrite: boolean;
   canReadCustomers: boolean;
+  canCreateCustomers: boolean;
   canReadMembers: boolean;
 }>) => {
   const [search, setSearch] = useState('');
@@ -159,6 +162,12 @@ const CrmRecords = ({
     return fields.some((field) => field?.toLocaleLowerCase().includes(term));
   });
   const selected = dialog?.mode !== 'create' ? detail.data : undefined;
+  const selectedCustomerId = selected && 'customerId' in selected ? selected.customerId : undefined;
+  const selectedCustomer = useCrmCustomer(
+    scope,
+    selectedCustomerId,
+    canReadCustomers && !customers.data?.some(({ id }) => id === selectedCustomerId),
+  );
   const editing = dialog?.mode === 'edit';
   const converting = dialog?.mode === 'convert';
   const canEdit =
@@ -309,6 +318,7 @@ const CrmRecords = ({
                 convert={converting}
                 save={save}
                 canReadCustomers={canReadCustomers}
+                canCreateCustomers={canCreateCustomers}
                 owners={owners}
                 onCancel={() => setDialog(selected ? { mode: 'detail', id: selected.id } : null)}
                 onSaved={(record) => {
@@ -330,7 +340,9 @@ const CrmRecords = ({
                   <RecordDetails
                     record={selected}
                     owners={owners}
-                    customers={customers.data ?? []}
+                    customers={
+                      selectedCustomer.data ? [selectedCustomer.data] : (customers.data ?? [])
+                    }
                     stages={stages.data ?? []}
                   />
                   {canWrite && canEdit && (
@@ -375,6 +387,7 @@ export const CrmRecordsPage = ({ kind }: Readonly<{ kind: CrmKind }>) => {
         scope={{ session, organizationId }}
         canWrite={permissions.includes('crm:write')}
         canReadCustomers={permissions.includes('ar:read')}
+        canCreateCustomers={permissions.includes('ar:create')}
         canReadMembers={permissions.includes('user:read')}
       />
     );
