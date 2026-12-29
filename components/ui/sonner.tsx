@@ -10,7 +10,7 @@ import {
   IconLoader2,
 } from '@/components/ui/hugeicons';
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ ...props }: Readonly<ToasterProps>) => {
   return (
     <Sonner
       theme="light"
