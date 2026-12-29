@@ -24,6 +24,8 @@ import {
   useLeadSources,
   useSaveCrmRecord,
 } from '@/src/features/crm/api/crm';
+import { useCurrencies } from '@/src/features/finance/api/currencies';
+import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { toastApiError } from '@/src/lib/api-error';
 
 export type CrmOption = Readonly<{ id: string; name: string }>;
@@ -94,6 +96,20 @@ export const CrmRecordForm = ({
   const selectingCustomer = isOpportunity && !opportunity;
   const customers = useCrmCustomers(scope, selectingCustomer && canReadCustomers);
   const stages = useCrmStages(scope, isOpportunity);
+  const { organization, settings, canRead, canReadCurrencies } = useOrganizationSettings(
+    isOpportunity && !opportunity,
+  );
+  const currencies = useCurrencies(isOpportunity && canReadCurrencies);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>();
+  const defaultCurrency = opportunity?.currency ?? organization?.baseCurrency ?? '';
+  const currency = selectedCurrency || defaultCurrency;
+  const currencyOptions = (currencies.data ?? []).map(({ code, name }) => ({
+    id: code,
+    name: `${code} · ${name}`,
+  }));
+  if (defaultCurrency && !currencyOptions.some(({ id }) => id === defaultCurrency)) {
+    currencyOptions.unshift({ id: defaultCurrency, name: defaultCurrency });
+  }
   const sources = useLeadSources(scope, !isOpportunity);
   const activeSources = (sources.data ?? []).filter((source) => source.isActive);
   const currentSourceId = lead?.sourceId ?? '';
@@ -164,7 +180,7 @@ export const CrmRecordForm = ({
           customerId: selectingCustomer ? customerId : undefined,
           stageId,
           amount,
-          currency: field('currency').toUpperCase() || undefined,
+          currency: currency || undefined,
           expectedCloseDate: expectedCloseDate || undefined,
         }
       : {
@@ -258,17 +274,39 @@ export const CrmRecordForm = ({
               disabled={pending}
             />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="crm-currency">Currency code</Label>
-            <Input
+          <div className="grid content-start gap-1.5">
+            <CrmSelect
               id="crm-currency"
-              name="currency"
-              defaultValue={opportunity?.currency}
-              placeholder="Organization default"
-              pattern="[A-Za-z]{3}"
-              maxLength={3}
-              disabled={pending}
+              label="Currency"
+              options={currencyOptions}
+              value={currency}
+              onChange={setSelectedCurrency}
+              emptyLabel={defaultCurrency ? undefined : 'Organization default'}
+              disabled={pending || !canReadCurrencies || !currencies.data?.length}
             />
+            {canReadCurrencies && currencies.isPending && (
+              <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
+                <Spinner className="size-4" /> Loading currencies…
+              </p>
+            )}
+            {currencies.isError && (
+              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                Could not load currencies.
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="pill-ghost"
+                  onClick={() => void currencies.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+            {!opportunity && canRead && settings.isError && !selectedCurrency && (
+              <p className="text-sm text-(--muted)">
+                The organization currency will be applied on save.
+              </p>
+            )}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="crm-close-date">Expected close date</Label>
