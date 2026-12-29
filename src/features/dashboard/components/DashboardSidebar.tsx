@@ -95,6 +95,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         to: '/crm/pipeline-stages',
         permission: 'crm:read',
       },
+      {
+        label: 'Lead sources',
+        icon: <Tag size={17} />,
+        to: '/crm/lead-sources',
+        permission: 'crm:read',
+      },
     ],
   },
   {

@@ -86,7 +86,7 @@ const RecordDetails = ({
           ['Company', record.company],
           ['Email', record.email],
           ['Phone', record.phone],
-          ['Lead source', record.source],
+          ['Lead source', record.sourceName],
         ]
       : [
           ['Customer', findName(customers, record.customerId) ?? 'Unavailable'],
@@ -150,7 +150,7 @@ const CrmRecords = ({
   const records = (list.data ?? []).filter((record) => {
     const fields =
       'fullName' in record
-        ? [record.fullName, record.company, record.email, record.source]
+        ? [record.fullName, record.company, record.email, record.sourceName]
         : [
             record.name,
             findName(customers.data ?? [], record.customerId),
@@ -270,7 +270,7 @@ const CrmRecords = ({
                     <TableCell>{statusLabel(record.status)}</TableCell>
                     <TableCell>
                       {'fullName' in record
-                        ? record.source || '—'
+                        ? record.sourceName || '—'
                         : formatCurrencyAmount(record.amount, record.currency)}
                     </TableCell>
                   </TableRow>

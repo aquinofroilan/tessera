@@ -12,7 +12,7 @@ export const getSettings = (): Promise<OrganizationSettings> => axios.get(endpoi
 export const updateSettings = (changes: SettingsChanges): Promise<OrganizationSettings> =>
   axios.patch(endpoint, changes);
 
-export function useOrganizationSettings() {
+export function useOrganizationSettings(enabled = true) {
   const session = useAuthStore((state) => state.sessionVersion);
   const access = usePermissions();
   const id = access.data?.organizationId ?? null;
@@ -20,7 +20,7 @@ export function useOrganizationSettings() {
   const canRead = access.isSuccess && !!id && permissions.includes('organization:read');
   const settings = useQuery({
     queryKey: settingsKey(id, session),
-    enabled: canRead,
+    enabled: enabled && canRead,
     queryFn: async () => {
       const result = await getSettings();
       if (result.id !== id) throw new Error('Organization changed');

@@ -21,8 +21,11 @@ import {
   type Lead,
   useCrmCustomers,
   useCrmStages,
+  useLeadSources,
   useSaveCrmRecord,
 } from '@/src/features/crm/api/crm';
+import { useCurrencies } from '@/src/features/finance/api/currencies';
+import { useOrganizationSettings } from '@/src/features/organization/api/settings';
 import { toastApiError } from '@/src/lib/api-error';
 
 export type CrmOption = Readonly<{ id: string; name: string }>;
@@ -93,6 +96,39 @@ export const CrmRecordForm = ({
   const selectingCustomer = isOpportunity && !opportunity;
   const customers = useCrmCustomers(scope, selectingCustomer && canReadCustomers);
   const stages = useCrmStages(scope, isOpportunity);
+  const { organization, settings, canRead, canReadCurrencies } = useOrganizationSettings(
+    isOpportunity && !opportunity,
+  );
+  const currencies = useCurrencies(isOpportunity && canReadCurrencies);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>();
+  const defaultCurrency = opportunity?.currency ?? organization?.baseCurrency ?? '';
+  const currency = selectedCurrency || defaultCurrency;
+  const currencyOptions = (currencies.data ?? []).map(({ code, name }) => ({
+    id: code,
+    name: `${code} · ${name}`,
+  }));
+  if (defaultCurrency && !currencyOptions.some(({ id }) => id === defaultCurrency)) {
+    currencyOptions.unshift({ id: defaultCurrency, name: defaultCurrency });
+  }
+  const sources = useLeadSources(scope, !isOpportunity);
+  const activeSources = (sources.data ?? []).filter((source) => source.isActive);
+  const currentSourceId = lead?.sourceId ?? '';
+  const [sourceId, setSourceId] = useState(currentSourceId);
+  const sourceOptions: CrmOption[] = [...activeSources];
+  if (currentSourceId && !activeSources.some((source) => source.id === currentSourceId)) {
+    const currentSource = sources.data?.find((source) => source.id === currentSourceId);
+    const name = currentSource?.name ?? lead?.sourceName ?? 'Current source';
+    sourceOptions.unshift({
+      id: currentSourceId,
+      name: currentSource?.isActive === false ? name + ' (inactive)' : name,
+    });
+  }
+  const sourceChanged = sourceId !== currentSourceId;
+  const sourceUnavailable =
+    !isOpportunity &&
+    sourceChanged &&
+    !!sourceId &&
+    !activeSources.some((source) => source.id === sourceId);
   const customerOptions = (customers.data ?? []).filter((customer) => customer.isActive);
   const stageOptions = (stages.data ?? []).filter(
     (stage) =>
@@ -111,6 +147,7 @@ export const CrmRecordForm = ({
       : owners;
   const canSave =
     !pending &&
+    !sourceUnavailable &&
     (!selectingCustomer || customerOptions.some((customer) => customer.id === customerId)) &&
     (!isOpportunity || stageOptions.some((stage) => stage.id === stageId));
 
@@ -143,7 +180,7 @@ export const CrmRecordForm = ({
           customerId: selectingCustomer ? customerId : undefined,
           stageId,
           amount,
-          currency: field('currency').toUpperCase() || undefined,
+          currency: currency || undefined,
           expectedCloseDate: expectedCloseDate || undefined,
         }
       : {
@@ -152,7 +189,8 @@ export const CrmRecordForm = ({
           company: field('company'),
           email: field('email'),
           phone: field('phone'),
-          source: field('source'),
+          sourceId: sourceChanged && sourceId ? sourceId : undefined,
+          clearSource: sourceChanged && !sourceId ? true : undefined,
           status: lead ? status : undefined,
         };
     setError('');
@@ -236,17 +274,39 @@ export const CrmRecordForm = ({
               disabled={pending}
             />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="crm-currency">Currency code</Label>
-            <Input
+          <div className="grid content-start gap-1.5">
+            <CrmSelect
               id="crm-currency"
-              name="currency"
-              defaultValue={opportunity?.currency}
-              placeholder="Organization default"
-              pattern="[A-Za-z]{3}"
-              maxLength={3}
-              disabled={pending}
+              label="Currency"
+              options={currencyOptions}
+              value={currency}
+              onChange={setSelectedCurrency}
+              emptyLabel={defaultCurrency ? undefined : 'Organization default'}
+              disabled={pending || !canReadCurrencies || !currencies.data?.length}
             />
+            {canReadCurrencies && currencies.isPending && (
+              <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
+                <Spinner className="size-4" /> Loading currencies…
+              </p>
+            )}
+            {currencies.isError && (
+              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                Could not load currencies.
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="pill-ghost"
+                  onClick={() => void currencies.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+            {!opportunity && canRead && settings.isError && !selectedCurrency && (
+              <p className="text-sm text-(--muted)">
+                The organization currency will be applied on save.
+              </p>
+            )}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="crm-close-date">Expected close date</Label>
@@ -266,7 +326,6 @@ export const CrmRecordForm = ({
               ['company', 'Company', 'text'],
               ['email', 'Email', 'email'],
               ['phone', 'Phone', 'tel'],
-              ['source', 'Lead source', 'text'],
             ] as const
           ).map(([field, label, type]) => (
             <div key={field} className="grid gap-1.5">
@@ -280,6 +339,43 @@ export const CrmRecordForm = ({
               />
             </div>
           ))}
+          <div className="grid content-start gap-1.5">
+            <CrmSelect
+              id="crm-source"
+              label="Lead source"
+              options={sourceOptions}
+              value={sourceId}
+              onChange={setSourceId}
+              emptyLabel="No lead source"
+              disabled={pending || (!currentSourceId && !sources.isSuccess)}
+            />
+            {sources.isPending && (
+              <p role="status" className="flex items-center gap-2 text-sm text-(--muted)">
+                <Spinner className="size-4" /> Loading lead sources…
+              </p>
+            )}
+            {sources.isError && (
+              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+                Could not load lead sources.
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="pill-ghost"
+                  onClick={() => void sources.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+            {sources.isSuccess && !activeSources.length && (
+              <p className="text-sm text-(--muted)">No active lead sources.</p>
+            )}
+            {sourceUnavailable && (
+              <p role="alert" className="text-sm text-(--accent-deep)">
+                Choose an active lead source or clear the field.
+              </p>
+            )}
+          </div>
           {lead && (
             <CrmSelect
               id="crm-status"

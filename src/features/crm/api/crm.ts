@@ -12,7 +12,8 @@ export type Lead = {
   company: string | null;
   email: string | null;
   phone: string | null;
-  source: string | null;
+  sourceId: string | null;
+  sourceName: string | null;
   ownerUserId: string | null;
   notes: string | null;
   convertedToOpportunityId: string | null;
@@ -37,10 +38,11 @@ type CrmSave = Readonly<{
   kind: CrmKind;
   id?: string;
   convert?: boolean;
-  body: Record<string, string | number | undefined>;
+  body: Record<string, string | number | boolean | undefined>;
 }>;
 
 const endpoint = '/api/v1/crm';
+const leadSourcesEndpoint = endpoint + '/lead-sources';
 const key = ({ session, organizationId }: CrmScope) => ['crm', session, organizationId] as const;
 
 export const recordName = (record: CrmRecord) =>
@@ -105,6 +107,45 @@ export const useCrmStages = (scope: CrmScope, enabled: boolean) =>
       }),
     enabled,
   });
+
+export type LeadSource = Readonly<{ id: string; name: string; isActive: boolean }>;
+
+type LeadSourceChange =
+  | Readonly<{ action: 'create'; name: string }>
+  | Readonly<{ action: 'rename'; id: string; name: string }>
+  | Readonly<{ action: 'deactivate'; id: string }>;
+
+export const useLeadSources = (scope: CrmScope, enabled = true) =>
+  useQuery({
+    queryKey: [...key(scope), 'lead-sources'],
+    queryFn: ({ signal }) =>
+      axios.get<LeadSource[], LeadSource[]>(leadSourcesEndpoint, {
+        signal,
+        params: { activeOnly: false },
+      }),
+    enabled,
+  });
+
+export const useSaveLeadSource = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (change: LeadSourceChange): Promise<LeadSource> => {
+      if (change.action === 'create') {
+        return axios.post(leadSourcesEndpoint, { name: change.name });
+      }
+      const path = leadSourcesEndpoint + '/' + encodeURIComponent(change.id);
+      if (change.action === 'deactivate') {
+        return axios.delete(path);
+      }
+      return axios.put(path, { name: change.name });
+    },
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: [...key(scope), 'lead-sources'] }),
+        client.invalidateQueries({ queryKey: [...key(scope), 'leads'] }),
+      ]),
+  });
+};
 
 export const useSavePipelineStage = (scope: CrmScope) => {
   const client = useQueryClient();
