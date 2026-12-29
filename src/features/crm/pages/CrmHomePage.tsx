@@ -12,6 +12,13 @@ import { usePermissions } from '@/src/features/auth/api/permissions';
 
 const crmAreas = [
   {
+    title: 'Sales reps',
+    description: 'See who can own CRM records and invite workspace members.',
+    icon: <UserGroupIcon size={18} />,
+    to: '/crm/sales-reps',
+    permission: 'user:read',
+  },
+  {
     title: 'Customers',
     description: 'Manage customer records for sales and billing.',
     icon: <Building01Icon size={18} />,

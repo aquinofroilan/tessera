@@ -36,7 +36,11 @@ import {
   type CrmOption,
 } from '@/src/features/crm/components/CrmRecordForm';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
-import { useOrganizationMembers } from '@/src/features/organization/api/members';
+import {
+  useAssignableOrganizationRoles,
+  useOrganizationMembers,
+} from '@/src/features/organization/api/members';
+import { isSalesRepRole, memberDisplayName } from '@/src/features/crm/salesReps';
 import { formatCurrencyAmount } from '@/src/lib/format-currency';
 
 const titles = { leads: 'Leads', opportunities: 'Opportunities' };
@@ -139,13 +143,25 @@ const CrmRecords = ({
   const list = useCrmList(scope, kind, status, owner);
   const detail = useCrmRecord(scope, kind, dialog && 'id' in dialog ? dialog.id : '');
   const members = useOrganizationMembers(canReadMembers, scope.session, scope.organizationId);
+  const roles = useAssignableOrganizationRoles(
+    canReadMembers && canWrite,
+    scope.session,
+    scope.organizationId,
+  );
   const customers = useCrmCustomers(scope, kind === 'opportunities' && canReadCustomers);
   const stages = useCrmStages(scope, kind === 'opportunities');
   const save = useSaveCrmRecord(scope);
   const owners = (members.data ?? []).map((member) => ({
     id: member.id,
-    name: [member.firstName, member.lastName].filter(Boolean).join(' ') || member.username,
+    name: memberDisplayName(member),
   }));
+  const eligibleOwners = (members.data ?? [])
+    .filter(
+      (member) =>
+        member.status === 'ACTIVE' &&
+        member.roles.some((role) => isSalesRepRole(role, roles.data ?? [])),
+    )
+    .map((member) => ({ id: member.id, name: memberDisplayName(member) }));
   const statuses = kind === 'leads' ? leadStatuses : opportunityStatuses;
   const title = titles[kind];
   const singular = kind === 'leads' ? 'lead' : 'opportunity';
@@ -325,7 +341,7 @@ const CrmRecords = ({
                 save={save}
                 canReadCustomers={canReadCustomers}
                 canCreateCustomers={canCreateCustomers}
-                owners={owners}
+                owners={eligibleOwners}
                 onCancel={() => setDialog(selected ? { mode: 'detail', id: selected.id } : null)}
                 onSaved={(record) => {
                   toast.success(converting ? 'Lead converted' : 'CRM record saved');
