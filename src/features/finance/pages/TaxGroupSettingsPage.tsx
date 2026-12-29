@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -99,16 +100,16 @@ export function TaxGroupSettingsPage() {
 
     if (groups.length === 0) {
       return (
-        <div className="px-5 py-12 text-center">
+        <Empty className="gap-2">
           <h3 className="font-display text-xl">
             {statusFilter === 'all' ? 'No tax groups yet' : `No ${statusFilter} tax groups`}
           </h3>
-          <p className="mt-2 text-sm text-(--muted)">
+          <EmptyDescription>
             {statusFilter === 'all'
               ? 'Tax groups configured for this organization will appear here.'
               : `There are no ${statusFilter} tax groups for this organization.`}
-          </p>
-        </div>
+          </EmptyDescription>
+        </Empty>
       );
     }
 

@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type SubmitEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -184,7 +185,7 @@ const SalesReps = ({
   } else if (!reps.length) {
     directory = (
       <CardContent>
-        <p className="text-sm text-(--muted)">No workspace members have CRM write access.</p>
+        <EmptyMessage>No workspace members have CRM write access.</EmptyMessage>
       </CardContent>
     );
   } else {
@@ -225,9 +226,7 @@ const SalesReps = ({
       />
     );
   } else if (!pending.length) {
-    pendingContent = (
-      <p className="text-sm text-(--muted)">No pending invitations for CRM roles.</p>
-    );
+    pendingContent = <EmptyMessage>No pending invitations for CRM roles.</EmptyMessage>;
   } else {
     pendingContent = (
       <ul className="grid gap-2 text-sm">

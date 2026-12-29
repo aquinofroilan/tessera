@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { AttendanceEntryDialog } from '@/src/features/hr/components/AttendanceEntryDialog';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -112,9 +113,9 @@ const Timesheet = ({
               Clock out
             </Button>
             {employees.isSuccess && !clockEmployees.length && (
-              <p className="w-full text-sm text-(--muted)">
+              <EmptyMessage className="items-start p-0 text-left">
                 No employees are available to clock in or out.
-              </p>
+              </EmptyMessage>
             )}
           </CardContent>
         </Card>
@@ -168,7 +169,7 @@ const Timesheet = ({
           </CardContent>
         ) : timesheet.data.length === 0 ? (
           <CardContent>
-            <p className="text-sm text-(--muted)">No attendance records match these filters.</p>
+            <EmptyMessage>No attendance records match these filters.</EmptyMessage>
           </CardContent>
         ) : (
           <CardContent className="p-0">

@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { PurchaseOrderCreateSheet } from '@/src/features/procurement/components/PurchaseOrderCreateSheet';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -208,12 +209,12 @@ export function PurchaseOrdersPage() {
                 Purchase-order data is unavailable. Use the retry action in the notification.
               </div>
             ) : orders.length === 0 ? (
-              <div className="px-5 py-12 text-center">
+              <Empty className="gap-2">
                 <h3 className="font-display text-xl">No purchase orders found</h3>
-                <p className="mt-2 text-sm text-(--muted)">
+                <EmptyDescription>
                   Try changing the filters or create a purchase order.
-                </p>
-              </div>
+                </EmptyDescription>
+              </Empty>
             ) : (
               <div className="w-full overflow-x-auto">
                 <Table className="min-w-[900px]">

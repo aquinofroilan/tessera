@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { WarehouseCreateDialog } from '@/src/features/inventory/components/WarehouseCreateDialog';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -177,15 +178,15 @@ export function WarehousesPage({
     }
 
     return (
-      <div className="px-5 py-14 text-center">
+      <Empty className="gap-2">
         <h2 className="font-display text-2xl">
           {filtered ? 'No warehouses match these filters' : 'No warehouses yet'}
         </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-(--muted)">
+        <EmptyDescription>
           {filtered
             ? 'Try a different search or switch the status filter.'
             : 'Add a warehouse to start organizing storage locations.'}
-        </p>
+        </EmptyDescription>
         {filtered ? (
           <Button
             type="button"
@@ -209,7 +210,7 @@ export function WarehousesPage({
             }
           />
         )}
-      </div>
+      </Empty>
     );
   };
 

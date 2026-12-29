@@ -13,7 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+import { ListSkeleton } from '@/components/ui/skeleton';
+import { Empty, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import {
   Table,
   TableBody,
@@ -145,15 +146,7 @@ export const ProductsPage = ({
     if (isError) return null;
 
     if (isPending) {
-      return (
-        <div
-          className="flex items-center justify-center gap-2 p-8 text-sm text-(--muted)"
-          aria-live="polite"
-        >
-          <Spinner className="size-4 text-(--accent)" aria-label="Loading products" />
-          <span>Loading products…</span>
-        </div>
-      );
+      return <ListSkeleton label="Loading products…" />;
     }
 
     if (products?.length) {
@@ -251,18 +244,18 @@ export const ProductsPage = ({
     }
 
     return (
-      <div className="px-5 py-14 text-center">
-        <div className="mx-auto mb-4 grid size-11 place-items-center rounded-xl bg-(--paper-2) text-(--ink)">
+      <Empty className="gap-2 px-5 py-14">
+        <EmptyMedia className="size-11 rounded-xl bg-(--paper-2) text-(--ink)">
           <PackagePlus size={20} aria-hidden="true" />
-        </div>
+        </EmptyMedia>
         <h2 className="font-display text-2xl">
           {filtered ? 'No products match these filters' : 'No products yet'}
         </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-(--muted)">
+        <EmptyDescription className="max-w-md">
           {filtered
             ? 'Try a different search or clear the filters to see more products.'
             : 'Add your first product to start building the inventory catalog.'}
-        </p>
+        </EmptyDescription>
         {filtered ? (
           <Button
             type="button"
@@ -285,7 +278,7 @@ export const ProductsPage = ({
             }
           />
         )}
-      </div>
+      </Empty>
     );
   };
 

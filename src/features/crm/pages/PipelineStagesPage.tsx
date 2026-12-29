@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -53,9 +54,7 @@ const PipelineStages = ({ scope, canWrite }: Readonly<{ scope: CrmScope; canWrit
   } else if (orderedStages.length === 0) {
     content = (
       <CardContent className="py-6">
-        <p className="text-center text-sm text-(--muted)">
-          No pipeline stages have been configured.
-        </p>
+        <EmptyMessage>No pipeline stages have been configured.</EmptyMessage>
       </CardContent>
     );
   } else {

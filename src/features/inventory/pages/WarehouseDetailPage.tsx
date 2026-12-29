@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -329,14 +330,14 @@ export function WarehouseDetailPage({ warehouseId }: WarehouseDetailPageProps) {
                   ) : null}
                 </>
               ) : (
-                <div className="px-5 py-12 text-center">
+                <Empty className="gap-2">
                   <h3 className="font-display text-xl">No locations yet</h3>
-                  <p className="mt-2 text-sm text-(--muted)">
+                  <EmptyDescription>
                     {includeInactiveLocations
                       ? 'There are no locations for this warehouse.'
                       : 'Create the first location for this warehouse above or include inactive locations.'}
-                  </p>
-                </div>
+                  </EmptyDescription>
+                </Empty>
               )}
             </Card>
           </section>

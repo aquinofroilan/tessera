@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { ReorderRuleCreateDialog } from '@/src/features/inventory/components/ReorderRuleCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -92,12 +93,12 @@ export function ReorderRulesPage() {
                 </p>
               </div>
             ) : rules.length === 0 ? (
-              <div className="px-5 py-12 text-center">
+              <Empty className="gap-2">
                 <h2 className="font-display text-xl">No reorder rules yet</h2>
-                <p className="mt-2 text-sm text-(--muted)">
+                <EmptyDescription>
                   Create a rule to define restocking thresholds for a product and warehouse.
-                </p>
-              </div>
+                </EmptyDescription>
+              </Empty>
             ) : (
               <Table>
                 <TableHeader>

@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type SubmitEvent } from 'react';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
@@ -156,7 +157,7 @@ const EmployeeSelfService = ({
   } else if (!recentRequests.length) {
     requestContent = (
       <CardContent>
-        <p className="text-sm text-(--muted)">No leave requests yet.</p>
+        <EmptyMessage>No leave requests yet.</EmptyMessage>
       </CardContent>
     );
   } else {
@@ -239,9 +240,9 @@ const EmployeeSelfService = ({
             />
           )}
           {canRequest && leaveTypes.isSuccess && !activeTypes.length && (
-            <p className="text-sm text-(--muted)">
+            <EmptyMessage className="items-start p-0 text-left">
               No active leave types are configured for this workspace.
-            </p>
+            </EmptyMessage>
           )}
           {canRequest && activeTypes.length > 0 && (
             <form className="grid gap-4" onSubmit={submit}>
@@ -384,14 +385,9 @@ const MyProfile = ({
   if (profile.isError && getApiErrorStatus(profile.error) === 404) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle>Employee profile unavailable</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-(--ink-soft)">
-            Ask your HR administrator to link your workspace account to your employee record.
-          </p>
-        </CardContent>
+        <EmptyMessage heading="Employee profile unavailable">
+          Ask your HR administrator to link your workspace account to your employee record.
+        </EmptyMessage>
       </Card>
     );
   }

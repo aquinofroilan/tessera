@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -398,7 +399,9 @@ export const CrmRecordForm = ({
                 </div>
               )}
               {sources.isSuccess && !activeSources.length && (
-                <p className="text-sm text-(--muted)">No active lead sources.</p>
+                <EmptyMessage className="items-start p-0 text-left">
+                  No active lead sources.
+                </EmptyMessage>
               )}
               {sourceUnavailable && (
                 <p role="alert" className="text-sm text-(--accent-deep)">

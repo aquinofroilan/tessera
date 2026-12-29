@@ -1,7 +1,8 @@
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -10,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+import { ListSkeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -53,9 +54,9 @@ function VendorBillList() {
         description="Review supplier invoices, track outstanding balances, and view payment history."
       />
       {bills.isPending && (
-        <p role="status" className="flex items-center gap-2 text-sm">
-          <Spinner className="size-4" /> Loading vendor bills…
-        </p>
+        <Card>
+          <ListSkeleton label="Loading vendor bills…" />
+        </Card>
       )}
       {bills.isError && (
         <BillLoadError
@@ -101,11 +102,11 @@ function VendorBillList() {
             </div>
           </div>
           {visibleBills.length === 0 ? (
-            <CardContent className="pt-5">
-              <p role="status" className="text-sm text-(--muted)">
+            <Empty role="status">
+              <EmptyDescription>
                 {entries.length === 0 ? 'No vendor bills yet.' : 'No bills match these filters.'}
-              </p>
-            </CardContent>
+              </EmptyDescription>
+            </Empty>
           ) : (
             <Table>
               <TableHeader>
