@@ -168,15 +168,16 @@ const CrmRecords = ({
     selected &&
     'fullName' in selected &&
     (selected.status === 'NEW' || selected.status === 'QUALIFIED');
-  const dialogTitle = converting
-    ? 'Convert lead to opportunity'
-    : editing
-      ? 'Edit ' + singular
-      : dialog?.mode === 'create'
-        ? 'Create ' + singular
-        : selected
-          ? recordName(selected)
-          : 'Record details';
+  let dialogTitle = 'Record details';
+  if (converting) {
+    dialogTitle = 'Convert lead to opportunity';
+  } else if (editing) {
+    dialogTitle = 'Edit ' + singular;
+  } else if (dialog?.mode === 'create') {
+    dialogTitle = 'Create ' + singular;
+  } else if (selected) {
+    dialogTitle = recordName(selected);
+  }
 
   return (
     <DashboardShell
