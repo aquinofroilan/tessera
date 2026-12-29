@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription, EmptyMessage } from '@/components/ui/empty';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus, Search } from '@/components/ui/hugeicons';
@@ -313,12 +314,12 @@ export function StockMovementsPage() {
                 </Table>
               </div>
             ) : (
-              <div className="px-5 py-14 text-center">
+              <Empty className="gap-2">
                 <h2 className="font-display text-2xl">No movements found</h2>
-                <p className="mt-2 text-sm text-(--muted)">
+                <EmptyDescription>
                   Change the filters or record a movement to begin the ledger.
-                </p>
-              </div>
+                </EmptyDescription>
+              </Empty>
             )}
           </CardContent>
         </Card>
@@ -563,9 +564,7 @@ function StockAvailabilityPanel() {
                 </Table>
               </div>
             ) : (
-              <p className="text-sm text-(--muted)">
-                No lot balances found for this product and warehouse.
-              </p>
+              <EmptyMessage>No lot balances found for this product and warehouse.</EmptyMessage>
             )}
           </div>
         ) : null}
@@ -621,9 +620,7 @@ function StockAvailabilityPanel() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-(--muted)">
-                  No movements were returned for this lot.
-                </p>
+                <EmptyMessage>No movements were returned for this lot.</EmptyMessage>
               )
             ) : null}
           </div>
@@ -686,9 +683,7 @@ function StockAvailabilityPanel() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-(--muted)">
-                  No picking suggestions are available for that quantity.
-                </p>
+                <EmptyMessage>No picking suggestions are available for that quantity.</EmptyMessage>
               )
             ) : null}
             {!(productId && warehouseId) ? (

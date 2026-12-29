@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -206,15 +207,15 @@ export function InventoryVariantsTable({
     }
 
     return (
-      <div className="px-5 py-12 text-center">
+      <Empty className="gap-2">
         <h3 className="font-display text-xl">
           {hasFilters ? 'No variants match these filters' : 'No variants yet'}
         </h3>
-        <p className="mt-2 text-sm text-(--muted)">
+        <EmptyDescription>
           {hasFilters
             ? 'Try a different search or clear the filters to see more variants.'
             : 'Variants for products in this organization will appear here.'}
-        </p>
+        </EmptyDescription>
         {hasFilters && clearSearchParams ? (
           <Button
             type="button"
@@ -225,7 +226,7 @@ export function InventoryVariantsTable({
             Clear filters
           </Button>
         ) : null}
-      </div>
+      </Empty>
     );
   };
 

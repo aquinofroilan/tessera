@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -150,7 +151,9 @@ const AttendanceEntryForm = ({
         </div>
       )}
       {!record && employees.isSuccess && !employees.data.length && (
-        <p className="text-sm text-(--muted)">No employees are available for manual entry.</p>
+        <EmptyMessage className="items-start p-0 text-left">
+          No employees are available for manual entry.
+        </EmptyMessage>
       )}
       {checkingExisting && matches.isError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">

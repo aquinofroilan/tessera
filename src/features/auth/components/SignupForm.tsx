@@ -15,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { FormDivider } from '@/components/ui/form-divider';
+import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -125,7 +125,11 @@ export const SignupForm = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {step === 0 && (
           <div className="space-y-4">
-            <FormDivider label="or with work email" className="mb-5" />
+            <div className="mt-1 mb-5 flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-(--muted) uppercase">
+              <Separator className="w-auto flex-1 bg-(--rule)" />
+              <span>or with work email</span>
+              <Separator className="w-auto flex-1 bg-(--rule)" />
+            </div>
             <div className="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
               <FormField
                 control={form.control}

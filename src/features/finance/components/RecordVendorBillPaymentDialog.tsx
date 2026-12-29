@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useId, useState, type SubmitEvent } from 'react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -142,7 +143,9 @@ export function RecordVendorBillPaymentDialog({ billId, balance, currencyCode, o
               </div>
             )}
             {accounts.isSuccess && accounts.data.length === 0 && (
-              <p className="text-sm">No eligible funding accounts are available.</p>
+              <EmptyMessage className="items-start p-0 text-left">
+                No eligible funding accounts are available.
+              </EmptyMessage>
             )}
           </div>
           <div className="grid gap-1.5">

@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -289,7 +290,7 @@ export function InventoryReportsPage() {
                   </TableBody>
                 </Table>
               ) : (
-                <p className="px-5 py-12 text-center text-sm text-(--muted)">No valuation lines.</p>
+                <EmptyMessage>No valuation lines.</EmptyMessage>
               )}
             </CardContent>
             <div className="border-t border-(--rule) px-5 py-4 text-right text-sm">
@@ -400,7 +401,7 @@ function ReportTable({
       </CardHeader>
       <CardContent className="p-0">
         {rows.length === 0 ? (
-          <p className="px-5 py-12 text-center text-sm text-(--muted)">{emptyText}</p>
+          <EmptyMessage>{emptyText}</EmptyMessage>
         ) : (
           <Table>
             <TableHeader>

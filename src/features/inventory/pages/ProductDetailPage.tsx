@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { CalendarClock, Package, Tag } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { ProductEditSheet } from '@/src/features/inventory/components/ProductEditSheet';
 import { ProductDeactivateDialog } from '@/src/features/inventory/components/ProductDeactivateDialog';
@@ -178,13 +178,9 @@ export const ProductDetailPage = ({ productId }: ProductDetailPageProps) => {
 
   if (productQuery.isPending) {
     productContent = (
-      <div
-        className="flex min-h-64 items-center justify-center gap-2 text-sm text-(--muted)"
-        aria-live="polite"
-      >
-        <Spinner className="size-4 text-(--accent)" aria-label="Loading product" />
-        <span>Loading product…</span>
-      </div>
+      <Card>
+        <DetailSkeleton label="Loading product…" />
+      </Card>
     );
   } else if (productQuery.isError) {
     productContent = (

@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState, type SubmitEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -196,7 +197,7 @@ function VendorReview({
             </Table>
           ) : (
             <CardContent>
-              <p className="text-sm text-(--muted)">No evaluations recorded.</p>
+              <EmptyMessage>No evaluations recorded.</EmptyMessage>
             </CardContent>
           ))}
       </Card>
@@ -400,7 +401,7 @@ function PerformanceContent({ vendorId, onSelectVendor }: Navigation) {
               </Table>
             ) : (
               <CardContent>
-                <p className="text-sm text-(--muted)">No vendor performance records found.</p>
+                <EmptyMessage>No vendor performance records found.</EmptyMessage>
               </CardContent>
             ))}
         </Card>

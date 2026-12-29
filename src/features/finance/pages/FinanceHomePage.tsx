@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { TaxGroupCreateForm } from '@/src/features/finance/components/TaxGroupCreateForm';
 import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { Link } from '@tanstack/react-router';
@@ -38,11 +39,11 @@ function StatusBadge({ isActive }: Readonly<{ isActive: boolean }>) {
 function TaxGroupsTable({ groups }: Readonly<{ groups: TaxGroupResponse[] }>) {
   if (!groups.length) {
     return (
-      <div className="px-5 py-12 text-center">
+      <Empty className="gap-2">
         <h3 className="font-display text-xl">No tax groups yet</h3>
-        <p className="mt-2 text-sm text-(--muted)">
+        <EmptyDescription>
           Tax groups configured for this organization will appear here.
-        </p>
+        </EmptyDescription>
         <TaxGroupCreateForm
           trigger={
             <Button
@@ -53,7 +54,7 @@ function TaxGroupsTable({ groups }: Readonly<{ groups: TaxGroupResponse[] }>) {
             </Button>
           }
         />
-      </div>
+      </Empty>
     );
   }
 
@@ -113,11 +114,11 @@ function TaxGroupsTable({ groups }: Readonly<{ groups: TaxGroupResponse[] }>) {
 function TaxRatesTable({ rates }: Readonly<{ rates: TaxRateResponse[] }>) {
   if (!rates.length) {
     return (
-      <div className="px-5 py-12 text-center">
+      <Empty className="gap-2">
         <h3 className="font-display text-xl">No tax rates yet</h3>
-        <p className="mt-2 text-sm text-(--muted)">
+        <EmptyDescription>
           Tax rates configured for this organization will appear here.
-        </p>
+        </EmptyDescription>
         <TaxRateCreateForm
           trigger={
             <Button
@@ -128,7 +129,7 @@ function TaxRatesTable({ rates }: Readonly<{ rates: TaxRateResponse[] }>) {
             </Button>
           }
         />
-      </div>
+      </Empty>
     );
   }
 

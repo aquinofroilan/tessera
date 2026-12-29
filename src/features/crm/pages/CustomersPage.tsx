@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -57,7 +58,7 @@ const CustomerDirectory = ({
   } else if (!activeCustomers.length) {
     content = (
       <CardContent className="py-6">
-        <p className="text-center text-sm text-(--muted)">No active customers.</p>
+        <EmptyMessage>No active customers.</EmptyMessage>
       </CardContent>
     );
   } else {

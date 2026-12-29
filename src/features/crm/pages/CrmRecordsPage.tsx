@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -266,9 +267,7 @@ const CrmRecords = ({
           </CardContent>
         ) : records.length === 0 ? (
           <CardContent>
-            <p className="text-sm text-(--muted)">
-              No {title.toLowerCase()} match your search or filters.
-            </p>
+            <EmptyMessage>No {title.toLowerCase()} match your search or filters.</EmptyMessage>
           </CardContent>
         ) : (
           <CardContent className="p-0">

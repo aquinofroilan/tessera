@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyMessage } from '@/components/ui/empty';
 import {
   Select,
   SelectContent,
@@ -87,12 +88,9 @@ function MemberDirectory({ organizationId, session, permissions }: OrganizationP
     if (!members.data?.length) {
       return (
         <Card>
-          <CardHeader>
-            <CardTitle>No organization members</CardTitle>
-            <CardDescription>
-              Members will appear here after they accept an organization invitation.
-            </CardDescription>
-          </CardHeader>
+          <EmptyMessage heading="No organization members">
+            Members will appear here after they accept an organization invitation.
+          </EmptyMessage>
         </Card>
       );
     }

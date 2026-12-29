@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useEffect, useMemo, useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -281,9 +282,9 @@ export function PurchaseOrderConvertPage() {
                 {!requestsQuery.isPending &&
                 !requestsQuery.isError &&
                 !requestsQuery.data?.length ? (
-                  <p className="text-sm text-(--muted)">
+                  <EmptyMessage>
                     There are no approved purchase requests available to convert.
-                  </p>
+                  </EmptyMessage>
                 ) : null}
               </Field>
 

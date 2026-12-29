@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { ListSkeleton } from '@/components/ui/skeleton';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useEmployees } from '@/src/features/hr/api/employees';
 import type { EmploymentStatus } from '@/src/features/hr/types/employees';
@@ -56,23 +57,19 @@ export function EmployeesPage() {
           </CardHeader>
           <CardContent className="p-0">
             {employees.isPending ? (
-              <div
-                className="flex items-center gap-2 p-6 text-sm text-(--muted)"
-                aria-live="polite"
-              >
-                <Spinner className="size-4" aria-label="Loading employees" />
-                Loading employees…
-              </div>
+              <ListSkeleton label="Loading employees…" />
             ) : employees.isError ? (
               <div className="p-6 text-sm text-(--accent-deep)" role="alert">
                 {getApiErrorMessage(employees.error, 'Employees could not be loaded.')}
               </div>
             ) : visibleEmployees.length === 0 ? (
-              <p className="p-8 text-center text-sm text-(--muted)">
-                {employees.data?.length
-                  ? 'No employees match your search.'
-                  : 'No employees have been added yet.'}
-              </p>
+              <Empty>
+                <EmptyDescription>
+                  {employees.data?.length
+                    ? 'No employees match your search.'
+                    : 'No employees have been added yet.'}
+                </EmptyDescription>
+              </Empty>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">

@@ -1,3 +1,4 @@
+import { EmptyMessage } from '@/components/ui/empty';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -60,7 +61,7 @@ function ActiveSessions() {
   }
 
   if (!canRead) return <p className="text-sm">You don’t have access to view active sessions.</p>;
-  if (!sessions.data?.length) return <p className="text-sm">No active sessions found.</p>;
+  if (!sessions.data?.length) return <EmptyMessage>No active sessions found.</EmptyMessage>;
 
   const rows = [...sessions.data].sort(
     (a, b) => Number(b.current) - Number(a.current) || b.createdAt.localeCompare(a.createdAt),

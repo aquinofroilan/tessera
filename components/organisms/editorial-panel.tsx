@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { IconCheck } from '@/components/ui/hugeicons';
 
 import { cn } from '@/lib/utils';
@@ -128,12 +129,15 @@ export function EditorialPanel({
         </blockquote>
 
         <div className="mb-12 flex items-center gap-3">
-          <div
-            className="font-display text-background grid size-9.5 place-items-center rounded-full text-[15px] font-medium shadow-[inset_0_0_0_2px_rgb(255_255_255/20%)]"
+          <Avatar
+            className="font-display text-background size-9.5 text-[15px] font-medium shadow-[inset_0_0_0_2px_rgb(255_255_255/20%)]"
             style={{ background: attribution.gradient }}
+            aria-hidden="true"
           >
-            {attribution.initials}
-          </div>
+            <AvatarFallback className="bg-transparent text-inherit">
+              {attribution.initials}
+            </AvatarFallback>
+          </Avatar>
           <div>
             <div className="text-background text-sm font-medium tracking-[-0.005em]">
               {attribution.name}

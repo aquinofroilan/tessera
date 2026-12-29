@@ -237,6 +237,12 @@ const financeHomeRoute = createRoute({
   component: FinanceHomePage,
 });
 
+const hrMeRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/me',
+  component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrMePage'), 'HrMePage'),
+});
+
 const hrHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/hr',
@@ -699,6 +705,7 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notificationsRoute,
     hrHomeRoute,
+    hrMeRoute,
     attendanceRoute,
     attendanceDetailRoute,
     employeesRoute,

@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { TaxRateCreateForm } from '@/src/features/finance/components/TaxRateCreateForm';
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from '@/components/ui/hugeicons';
@@ -96,13 +97,13 @@ export function TaxRatesSettingsPage() {
       const emptyMessage =
         statusFilter === 'all' ? 'No tax rates yet' : `No ${statusFilter} tax rates`;
       return (
-        <div className="px-5 py-12 text-center">
+        <Empty className="gap-2">
           <h3 className="font-display text-xl">{emptyMessage}</h3>
-          <p className="mt-2 text-sm text-(--muted)">
+          <EmptyDescription>
             {statusFilter === 'all'
               ? 'Tax rates configured for this organization will appear here.'
               : `There are no ${statusFilter} tax rates for this organization.`}
-          </p>
+          </EmptyDescription>
           {statusFilter === 'all' ? (
             <TaxRateCreateForm
               trigger={
@@ -116,7 +117,7 @@ export function TaxRatesSettingsPage() {
               }
             />
           ) : null}
-        </div>
+        </Empty>
       );
     }
 

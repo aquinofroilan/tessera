@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { CountSessionCreateDialog } from '@/src/features/inventory/components/CountSessionCreateDialog';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -111,12 +112,12 @@ export function CountSessionsPage() {
                 <span>Loading inventory counts…</span>
               </div>
             ) : counts.length === 0 ? (
-              <div className="px-5 py-12 text-center">
+              <Empty className="gap-2">
                 <h3 className="font-display text-xl">No count sessions</h3>
-                <p className="mt-2 text-sm text-(--muted)">
+                <EmptyDescription>
                   Create a count to begin a physical inventory check.
-                </p>
-              </div>
+                </EmptyDescription>
+              </Empty>
             ) : (
               <Table>
                 <TableHeader>

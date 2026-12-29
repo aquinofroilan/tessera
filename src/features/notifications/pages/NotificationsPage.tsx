@@ -1,6 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
+import { Notification01Icon, RefreshIcon } from '@hugeicons/core-free-icons';
+import { EmptyMessage } from '@/components/ui/empty';
+import { Item, ItemContent } from '@/components/ui/item';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import {
   type InboxNotification,
@@ -87,54 +90,69 @@ export function NotificationsPage() {
           ) : !organizationId ? (
             <p className="text-sm text-(--muted)">Select a workspace to view your notifications.</p>
           ) : !inbox.data?.length ? (
-            <p className="py-6 text-center text-sm text-(--muted)">No notifications yet.</p>
+            <EmptyMessage
+              heading="No notifications yet"
+              icon={Notification01Icon}
+              className="min-h-64 bg-linear-to-b from-(--paper-2)/55 to-transparent"
+              action={{
+                label: 'Refresh',
+                icon: RefreshIcon,
+                onClick: () => void inbox.refetch(),
+                pending: inbox.isFetching,
+              }}
+            >
+              You’re all caught up. New notifications will appear here.
+            </EmptyMessage>
           ) : (
             <ul className="divide-y divide-(--rule)">
               {inbox.data.map((notification) => {
                 const source = sourcePath(notification.link);
                 const date = notification.createdAt ? new Date(notification.createdAt) : null;
                 return (
-                  <li
+                  <Item
+                    asChild
                     key={notification.id}
-                    className="flex flex-wrap items-start justify-between gap-3 py-4"
+                    className="items-start gap-3 rounded-none border-0 px-0 py-4"
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-(--muted)">
-                        <span>
-                          {categoryLabels[notification.category] ?? notification.category}
-                        </span>
-                        {date && Number.isFinite(date.getTime()) && (
-                          <time dateTime={date.toISOString()}>{dateFormatter.format(date)}</time>
+                    <li>
+                      <ItemContent className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-(--muted)">
+                          <span>
+                            {categoryLabels[notification.category] ?? notification.category}
+                          </span>
+                          {date && Number.isFinite(date.getTime()) && (
+                            <time dateTime={date.toISOString()}>{dateFormatter.format(date)}</time>
+                          )}
+                          {!notification.readAt && (
+                            <span className="text-(--accent-deep)">Unread</span>
+                          )}
+                        </div>
+                        <h2 className="font-medium wrap-break-word">{notification.title}</h2>
+                        {notification.body && (
+                          <p className="text-sm wrap-break-word whitespace-pre-wrap text-(--ink-soft)">
+                            {notification.body}
+                          </p>
                         )}
-                        {!notification.readAt && (
-                          <span className="text-(--accent-deep)">Unread</span>
+                        {source && (
+                          <a href={source} className="text-sm underline underline-offset-4">
+                            Open related record
+                          </a>
                         )}
-                      </div>
-                      <h2 className="font-medium wrap-break-word">{notification.title}</h2>
-                      {notification.body && (
-                        <p className="text-sm wrap-break-word whitespace-pre-wrap text-(--ink-soft)">
-                          {notification.body}
-                        </p>
+                      </ItemContent>
+                      {!notification.readAt && (
+                        <Button
+                          type="button"
+                          variant="pill-ghost"
+                          size="sm"
+                          disabled={markRead.isPending}
+                          onClick={() => mark(notification.id)}
+                          aria-label={'Mark as read: ' + notification.title}
+                        >
+                          Mark as read
+                        </Button>
                       )}
-                      {source && (
-                        <a href={source} className="text-sm underline underline-offset-4">
-                          Open related record
-                        </a>
-                      )}
-                    </div>
-                    {!notification.readAt && (
-                      <Button
-                        type="button"
-                        variant="pill-ghost"
-                        size="sm"
-                        disabled={markRead.isPending}
-                        onClick={() => mark(notification.id)}
-                        aria-label={'Mark as read: ' + notification.title}
-                      >
-                        Mark as read
-                      </Button>
-                    )}
-                  </li>
+                    </li>
+                  </Item>
                 );
               })}
             </ul>
