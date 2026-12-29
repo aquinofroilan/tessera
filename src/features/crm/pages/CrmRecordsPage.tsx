@@ -168,6 +168,12 @@ const CrmRecords = ({
     selectedCustomerId,
     canReadCustomers && !customers.data?.some(({ id }) => id === selectedCustomerId),
   );
+  let detailCustomers;
+  if (selectedCustomer.data) {
+    detailCustomers = [selectedCustomer.data];
+  } else {
+    detailCustomers = customers.data ?? [];
+  }
   const editing = dialog?.mode === 'edit';
   const converting = dialog?.mode === 'convert';
   const canEdit =
@@ -340,9 +346,7 @@ const CrmRecords = ({
                   <RecordDetails
                     record={selected}
                     owners={owners}
-                    customers={
-                      selectedCustomer.data ? [selectedCustomer.data] : (customers.data ?? [])
-                    }
+                    customers={detailCustomers}
                     stages={stages.data ?? []}
                   />
                   {canWrite && canEdit && (
