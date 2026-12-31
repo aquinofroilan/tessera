@@ -125,6 +125,7 @@ const RecordDetails = ({
 const CrmRecords = ({
   kind,
   scope,
+  initialRecordId,
   canWrite,
   canReadCustomers,
   canCreateCustomers,
@@ -132,6 +133,7 @@ const CrmRecords = ({
 }: Readonly<{
   kind: CrmKind;
   scope: CrmScope;
+  initialRecordId?: string;
   canWrite: boolean;
   canReadCustomers: boolean;
   canCreateCustomers: boolean;
@@ -140,7 +142,9 @@ const CrmRecords = ({
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [owner, setOwner] = useState('');
-  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [dialog, setDialog] = useState<DialogState | null>(
+    initialRecordId ? { mode: 'detail', id: initialRecordId } : null,
+  );
   const list = useCrmList(scope, kind, status, owner);
   const detail = useCrmRecord(scope, kind, dialog && 'id' in dialog ? dialog.id : '');
   const members = useOrganizationMembers(canReadMembers, scope.session, scope.organizationId);
@@ -393,7 +397,10 @@ const CrmRecords = ({
   );
 };
 
-export const CrmRecordsPage = ({ kind }: Readonly<{ kind: CrmKind }>) => {
+export const CrmRecordsPage = ({
+  kind,
+  initialRecordId,
+}: Readonly<{ kind: CrmKind; initialRecordId?: string }>) => {
   const access = usePermissions();
   const session = useAuthStore((state) => state.sessionVersion);
   const organizationId = access.data?.organizationId;
@@ -403,6 +410,7 @@ export const CrmRecordsPage = ({ kind }: Readonly<{ kind: CrmKind }>) => {
       <CrmRecords
         key={session + ':' + organizationId + ':' + kind}
         kind={kind}
+        initialRecordId={initialRecordId}
         scope={{ session, organizationId }}
         canWrite={permissions.includes('crm:write')}
         canReadCustomers={permissions.includes('ar:read')}

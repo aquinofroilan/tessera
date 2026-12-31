@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { axios } from '@/src/lib/axios';
 
 export const leadStatuses = ['NEW', 'QUALIFIED', 'CONVERTED', 'DISQUALIFIED'] as const;
@@ -33,6 +34,7 @@ export type Opportunity = {
 };
 
 export type CrmRecord = Lead | Opportunity;
+type CrmRecordByKind = { leads: Lead; opportunities: Opportunity };
 export type CrmScope = Readonly<{ session: number; organizationId: string }>;
 type CrmSave = Readonly<{
   kind: CrmKind;
@@ -48,11 +50,16 @@ const key = ({ session, organizationId }: CrmScope) => ['crm', session, organiza
 export const recordName = (record: CrmRecord) =>
   'fullName' in record ? record.fullName : record.name;
 
-export const useCrmList = (scope: CrmScope, kind: CrmKind, status: string, ownerUserId: string) =>
+export const useCrmList = <Kind extends CrmKind>(
+  scope: CrmScope,
+  kind: Kind,
+  status: string,
+  ownerUserId: string,
+) =>
   useQuery({
     queryKey: [...key(scope), kind, 'list', status, ownerUserId],
     queryFn: ({ signal }) =>
-      axios.get<CrmRecord[], CrmRecord[]>(endpoint + '/' + kind, {
+      axios.get<CrmRecordByKind[Kind][], CrmRecordByKind[Kind][]>(endpoint + '/' + kind, {
         signal,
         params: { status: status || undefined, ownerUserId: ownerUserId || undefined },
       }),
@@ -265,5 +272,25 @@ export const useSaveCrmRecord = (scope: CrmScope) => {
       return id ? axios.put(path, body) : axios.post(path, body);
     },
     onSuccess: () => client.invalidateQueries({ queryKey: key(scope) }),
+  });
+};
+
+export const useMoveOpportunity = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      opportunityId,
+      stage,
+    }: Readonly<{ opportunityId: string; stage: PipelineStage }>) => {
+      if (scope.session !== useAuthStore.getState().sessionVersion)
+        throw new Error('Session changed');
+      const path = endpoint + '/opportunities/' + encodeURIComponent(opportunityId);
+      const body = { stageId: stage.id };
+      if (stage.isWon || stage.isLost) {
+        return axios.post<Opportunity, Opportunity>(path + '/close', body);
+      }
+      return axios.put<Opportunity, Opportunity>(path, body, { timeout: 30_000 });
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: [...key(scope), 'opportunities'] }),
   });
 };
