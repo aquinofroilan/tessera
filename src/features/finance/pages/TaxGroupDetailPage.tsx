@@ -20,6 +20,8 @@ import {
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { TaxGroupDeactivateDialog } from '@/src/features/finance/components/TaxGroupDeactivateDialog';
+import { TaxGroupReactivateButton } from '@/src/features/finance/components/TaxGroupReactivateButton';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 import { TaxGroupEditDialog } from '@/src/features/finance/components/TaxGroupEditDialog';
 import { useTaxGroup } from '@/src/features/finance/api/taxGroups';
 import { getApiErrorMessage, getApiErrorStatus } from '@/src/lib/api-error';
@@ -48,6 +50,8 @@ export function TaxGroupDetailPage({ groupId }: TaxGroupDetailPageProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeactivating, setIsDeactivating] = useState(false);
   const groupQuery = useTaxGroup(groupId);
+  const { data: access } = usePermissions();
+  const canReactivate = access?.permissions.includes('tax:create');
   const group = groupQuery.data;
   const status = groupQuery.error ? getApiErrorStatus(groupQuery.error) : undefined;
 
@@ -120,7 +124,12 @@ export function TaxGroupDetailPage({ groupId }: TaxGroupDetailPageProps) {
                       <Trash2 size={15} />
                       Deactivate
                     </Button>
-                  ) : null}
+                  ) : (
+                    canReactivate &&
+                    access?.organizationId === group.organizationId && (
+                      <TaxGroupReactivateButton group={group} />
+                    )
+                  )}
                 </>
               }
             />
