@@ -97,6 +97,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         permission: 'crm:read',
       },
       {
+        label: 'Sales pipeline',
+        icon: <WorkflowSquare01Icon size={17} />,
+        to: '/crm/pipeline',
+        permission: 'crm:read',
+      },
+      {
         label: 'Pipeline stages',
         icon: <WorkflowSquare01Icon size={17} />,
         to: '/crm/pipeline-stages',

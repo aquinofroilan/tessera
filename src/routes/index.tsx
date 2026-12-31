@@ -303,7 +303,24 @@ const crmLeadsRoute = createRoute({
 const crmOpportunitiesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm/opportunities',
-  component: () => <CrmRecordsPage kind="opportunities" />,
+  validateSearch: (search: Record<string, unknown>): { opportunityId?: string } => ({
+    opportunityId: typeof search.opportunityId === 'string' ? search.opportunityId : undefined,
+  }),
+  component: () => {
+    const { opportunityId } = crmOpportunitiesRoute.useSearch();
+    return (
+      <CrmRecordsPage key={opportunityId} kind="opportunities" initialRecordId={opportunityId} />
+    );
+  },
+});
+
+const crmPipelineRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/pipeline',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/SalesPipelinePage'),
+    'SalesPipelinePage',
+  ),
 });
 
 const crmCustomersRoute = createRoute({
@@ -712,6 +729,7 @@ const routeTree = rootRoute.addChildren([
     crmHomeRoute,
     crmLeadsRoute,
     crmOpportunitiesRoute,
+    crmPipelineRoute,
     crmPipelineStagesRoute,
     crmLeadSourcesRoute,
     crmSalesRepsRoute,
