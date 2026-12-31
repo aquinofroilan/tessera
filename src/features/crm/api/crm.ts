@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { axios } from '@/src/lib/axios';
 
@@ -26,6 +26,7 @@ export type Opportunity = {
   status: (typeof opportunityStatuses)[number];
   customerId: string;
   stageId: string;
+  sourceLeadId?: string | null;
   amount: number;
   currency: string;
   expectedCloseDate: string | null;
@@ -73,6 +74,35 @@ export const useCrmRecord = (scope: CrmScope, kind: CrmKind, id: string) =>
         signal,
       }),
     enabled: Boolean(id),
+  });
+
+type HistoryStage = { id: string; name: string };
+type StageHistoryEntry = {
+  id: string;
+  fromStage: HistoryStage | null;
+  toStage: HistoryStage;
+  changedAt: string;
+  changedBy: { id: string; displayName: string | null };
+};
+type StageHistoryPage = {
+  content: StageHistoryEntry[];
+  page: number;
+  totalPages: number;
+};
+
+export const useOpportunityStageHistory = (scope: CrmScope, opportunityId: string) =>
+  useInfiniteQuery({
+    queryKey: [...key(scope), 'opportunities', 'stage-history', opportunityId],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      axios.get<StageHistoryPage, StageHistoryPage>(
+        `${endpoint}/opportunities/${encodeURIComponent(opportunityId)}/stage-history`,
+        { params: { page: pageParam, size: 20 }, signal },
+      ),
+    getNextPageParam: ({ page, totalPages }) => {
+      const next = page + 1;
+      return next < totalPages ? next : undefined;
+    },
   });
 
 type NamedRecord = { id: string; name: string; isActive: boolean };
