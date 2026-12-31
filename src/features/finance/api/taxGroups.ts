@@ -30,12 +30,14 @@ export const useTaxGroups = (params: TaxGroupListParams = {}, enabled = true) =>
 export const getTaxGroup = (id: string): Promise<TaxGroupResponse> =>
   axios.get(`${TAX_GROUPS_ENDPOINT}/${id}`);
 
-export const useTaxGroup = (id: string) =>
-  useQuery({
-    queryKey: ['finance', 'tax-groups', id],
+export const useTaxGroup = (id: string) => {
+  const session = useAuthStore((state) => state.sessionVersion);
+  return useQuery({
+    queryKey: ['finance', 'tax-groups', id, session],
     queryFn: () => getTaxGroup(id),
     enabled: Boolean(id),
   });
+};
 
 export const createTaxGroup = (body: CreateTaxGroupRequest): Promise<TaxGroupResponse> =>
   axios.post(TAX_GROUPS_ENDPOINT, body);
@@ -85,5 +87,15 @@ export const useDeactivateTaxGroup = () => {
         queryClient.invalidateQueries({ queryKey: ['finance', 'tax-groups', id] }),
       ]);
     },
+  });
+};
+
+export const useReactivateTaxGroup = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string): Promise<TaxGroupResponse> =>
+      axios.post(`${TAX_GROUPS_ENDPOINT}/${encodeURIComponent(id)}/reactivate`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['finance', 'tax-groups'] }),
   });
 };
