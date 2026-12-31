@@ -37,6 +37,7 @@ import { useOrganizationMembers } from '@/src/features/organization/api/members'
 import { getApiErrorMessage } from '@/src/lib/api-error';
 import { formatCurrencyAmount } from '@/src/lib/format-currency';
 import { Spinner } from '@/components/ui/spinner';
+import { Item, ItemContent, ItemTitle } from '@/components/ui/item';
 import { cn } from '@/lib/utils';
 
 const header = {
@@ -127,25 +128,29 @@ const PipelineColumn = ({
                   isMoving={isMoving}
                   onMove={() => onMove(deal)}
                 >
-                  {isMoving ? (
-                    <span className="font-medium wrap-break-word">{deal.name}</span>
-                  ) : (
-                    <Link
-                      to="/crm/opportunities"
-                      search={{ opportunityId: deal.id }}
-                      className="font-medium wrap-break-word underline underline-offset-4"
-                    >
-                      {deal.name}
-                    </Link>
-                  )}
+                  <ItemTitle className="line-clamp-none max-w-full min-w-0">
+                    {isMoving ? (
+                      <span className="font-medium wrap-break-word">{deal.name}</span>
+                    ) : (
+                      <Link
+                        to="/crm/opportunities"
+                        search={{ opportunityId: deal.id }}
+                        draggable={false}
+                        className="cursor-inherit focus-visible:after:ring-ring font-medium wrap-anywhere underline underline-offset-4 after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2"
+                      >
+                        {deal.name}
+                      </Link>
+                    )}
+                  </ItemTitle>
                   <p className="flex flex-wrap justify-between gap-2 tabular-nums">
                     <span>{formatCurrencyAmount(deal.amount, deal.currency)}</span>
-                    {isMoving ? (
+                    {isMoving && (
                       <span role="status" className="flex items-center gap-1 text-xs">
                         <Spinner aria-hidden="true" className="size-3" />
                         Moving…
                       </span>
-                    ) : (
+                    )}
+                    {!isMoving && deal.status !== 'OPEN' && (
                       <span className="text-xs text-(--ink-soft) capitalize">
                         {deal.status.toLowerCase()}
                       </span>
@@ -336,12 +341,24 @@ const SalesPipeline = ({
             />
           )}
         </div>
-        <DragOverlay dropAnimation={null}>
+        <DragOverlay
+          dropAnimation={
+            globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+              ? null
+              : { duration: 220, easing: 'ease-out' }
+          }
+        >
           {draggingDeal && (
-            <div className={cn(pipelineCardClass, 'cursor-grabbing shadow-lg')} aria-hidden="true">
-              <p className="font-medium">{draggingDeal.name}</p>
-              <p>{formatCurrencyAmount(draggingDeal.amount, draggingDeal.currency)}</p>
-            </div>
+            <Item
+              variant="outline"
+              className={cn(pipelineCardClass, 'cursor-grabbing shadow-lg')}
+              aria-hidden="true"
+            >
+              <ItemContent className="min-w-0 gap-2">
+                <ItemTitle className="max-w-full wrap-break-word">{draggingDeal.name}</ItemTitle>
+                <p>{formatCurrencyAmount(draggingDeal.amount, draggingDeal.currency)}</p>
+              </ItemContent>
+            </Item>
           )}
         </DragOverlay>
       </DndContext>

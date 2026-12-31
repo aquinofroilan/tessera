@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useDraggable } from '@dnd-kit/core';
+import { Item, ItemContent } from '@/components/ui/item';
 import { cn } from '@/lib/utils';
 
-export const pipelineCardClass =
-  'grid gap-2 rounded-lg border border-(--rule) bg-(--card) p-3 text-sm';
+export const pipelineCardClass = 'border-(--rule) bg-(--card)';
 
 export const PipelineOpportunityCard = ({
   id,
@@ -30,8 +30,9 @@ export const PipelineOpportunityCard = ({
 
   return (
     <li>
-      <div
+      <Item
         ref={setNodeRef}
+        variant="outline"
         {...listeners}
         role={canMove ? 'group' : undefined}
         tabIndex={canMove ? 0 : undefined}
@@ -40,6 +41,7 @@ export const PipelineOpportunityCard = ({
         aria-disabled={isMoving || undefined}
         className={cn(
           pipelineCardClass,
+          'relative',
           canMove && 'cursor-grab touch-none active:cursor-grabbing',
           isMoving && 'cursor-wait opacity-70',
           isDragging && 'opacity-35',
@@ -52,8 +54,8 @@ export const PipelineOpportunityCard = ({
           }
         }}
       >
-        {children}
-      </div>
+        <ItemContent className="min-w-0 gap-2">{children}</ItemContent>
+      </Item>
     </li>
   );
 };
