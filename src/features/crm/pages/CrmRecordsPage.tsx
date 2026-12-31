@@ -38,6 +38,7 @@ import {
 } from '@/src/features/crm/components/CrmRecordForm';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { OpportunityStageHistory } from '@/src/features/crm/components/OpportunityStageHistory';
+import { SalesActivities } from '@/src/features/crm/components/SalesActivities';
 import {
   useAssignableOrganizationRoles,
   useOrganizationMembers,
@@ -370,7 +371,16 @@ const CrmRecords = ({
                     stages={stages.data ?? []}
                   />
                   {!('fullName' in selected) && (
-                    <OpportunityStageHistory scope={scope} opportunity={selected} />
+                    <>
+                      <OpportunityStageHistory scope={scope} opportunity={selected} />
+                      <SalesActivities
+                        key={selected.id}
+                        scope={scope}
+                        target={{ kind: 'opportunity', id: selected.id }}
+                        canWrite={canWrite}
+                        canReadMembers={canReadMembers}
+                      />
+                    </>
                   )}
                   {canWrite && canEdit && (
                     <div className="flex flex-wrap justify-end gap-2">
