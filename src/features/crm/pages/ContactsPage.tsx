@@ -27,6 +27,7 @@ import {
 } from '@/src/features/crm/api/crm';
 import { ContactDetails } from '@/src/features/crm/components/ContactDetails';
 import { ContactForm } from '@/src/features/crm/components/ContactForm';
+import { SalesActivities } from '@/src/features/crm/components/SalesActivities';
 import { CrmSelect } from '@/src/features/crm/components/CrmRecordForm';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { getApiErrorMessage } from '@/src/lib/api-error';
@@ -60,7 +61,13 @@ const ContactDirectory = ({
   scope,
   canWrite,
   canReadCustomers,
-}: Readonly<{ scope: CrmScope; canWrite: boolean; canReadCustomers: boolean }>) => {
+  canReadMembers,
+}: Readonly<{
+  scope: CrmScope;
+  canWrite: boolean;
+  canReadCustomers: boolean;
+  canReadMembers: boolean;
+}>) => {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('active');
   const [association, setAssociation] = useState('all');
@@ -251,6 +258,13 @@ const ContactDirectory = ({
                       contact={selected}
                       customerName={customerNames.get(selected.customerId ?? '')}
                     />
+                    <SalesActivities
+                      key={selected.id}
+                      scope={scope}
+                      target={{ kind: 'contact', id: selected.id }}
+                      canWrite={canWrite}
+                      canReadMembers={canReadMembers}
+                    />
                     {canWrite && (
                       <Button
                         type="button"
@@ -284,6 +298,7 @@ export const ContactsPage = () => {
         scope={{ session, organizationId }}
         canWrite={permissions.includes('crm:write')}
         canReadCustomers={permissions.includes('ar:read')}
+        canReadMembers={permissions.includes('user:read')}
       />
     );
   }
