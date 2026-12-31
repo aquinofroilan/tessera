@@ -91,6 +91,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         permission: 'crm:read',
       },
       {
+        label: 'Contacts',
+        icon: <UserGroupIcon size={17} />,
+        to: '/crm/contacts',
+        permission: 'crm:read',
+      },
+      {
         label: 'Opportunities',
         icon: <Chart01Icon size={17} />,
         to: '/crm/opportunities',
