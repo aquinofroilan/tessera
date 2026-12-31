@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { TaxGroupDeactivateDialog } from '@/src/features/finance/components/TaxGroupDeactivateDialog';
+import { TaxGroupReactivateButton } from '@/src/features/finance/components/TaxGroupReactivateButton';
+import { usePermissions } from '@/src/features/auth/api/permissions';
 import { TaxGroupEditDialog } from '@/src/features/finance/components/TaxGroupEditDialog';
 import { useTaxGroups } from '@/src/features/finance/api/taxGroups';
 import type { TaxGroupResponse } from '@/src/features/finance/types/taxGroups';
@@ -55,6 +57,8 @@ export function TaxGroupSettingsPage() {
   const [editingGroup, setEditingGroup] = useState<TaxGroupResponse | null>(null);
   const [deactivatingGroup, setDeactivatingGroup] = useState<TaxGroupResponse | null>(null);
   const groupsQuery = useTaxGroups({ activeOnly: false });
+  const { data: access } = usePermissions();
+  const canReactivate = access?.permissions.includes('tax:create');
 
   const isLoading = groupsQuery.isPending;
   const error = groupsQuery.error;
@@ -188,7 +192,12 @@ export function TaxGroupSettingsPage() {
                       <Trash2 size={14} />
                       Deactivate
                     </Button>
-                  ) : null}
+                  ) : (
+                    canReactivate &&
+                    access?.organizationId === group.organizationId && (
+                      <TaxGroupReactivateButton group={group} size="sm" />
+                    )
+                  )}
                 </div>
               </TableCell>
             </TableRow>
