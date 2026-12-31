@@ -332,6 +332,15 @@ const crmCustomersRoute = createRoute({
   ),
 });
 
+const crmContactsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/contacts',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/ContactsPage'),
+    'ContactsPage',
+  ),
+});
+
 const crmSalesRepsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm/sales-reps',
@@ -734,6 +743,7 @@ const routeTree = rootRoute.addChildren([
     crmLeadSourcesRoute,
     crmSalesRepsRoute,
     crmCustomersRoute,
+    crmContactsRoute,
     accountSettingsRoute,
     organizationSettingsRoute,
     organizationMembersRoute,

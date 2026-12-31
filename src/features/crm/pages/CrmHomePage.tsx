@@ -59,6 +59,8 @@ const crmAreas = [
     title: 'Contacts',
     description: 'Keep customer and prospect details together.',
     icon: <UserGroupIcon size={18} />,
+    to: '/crm/contacts',
+    permission: 'crm:read',
   },
 ] as const;
 
@@ -106,17 +108,10 @@ export const CrmHomePage = () => {
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  {'to' in area ? (
-                    permissions.includes('permission' in area ? area.permission : 'crm:read') && (
-                      <Link
-                        to={area.to}
-                        className="text-sm font-medium underline underline-offset-4"
-                      >
-                        View {area.title.toLowerCase()}
-                      </Link>
-                    )
-                  ) : (
-                    <span className="text-xs text-(--muted)">In development</span>
+                  {permissions.includes('permission' in area ? area.permission : 'crm:read') && (
+                    <Link to={area.to} className="text-sm font-medium underline underline-offset-4">
+                      View {area.title.toLowerCase()}
+                    </Link>
                   )}
                 </CardContent>
               </Card>
