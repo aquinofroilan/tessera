@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -23,6 +23,7 @@ import { usePermissions } from '@/src/features/auth/api/permissions';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { getApiErrorMessage } from '@/src/lib/api-error';
 import { usePurchaseRequests } from '../api/purchaseOrders';
+import { PurchaseRequestDetailSheet } from '../components/PurchaseRequestDetailSheet';
 import type { PurchaseRequestResponse } from '../types/purchaseOrders';
 
 const statuses = ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'CONVERTED', 'CANCELLED'] as const;
@@ -31,6 +32,8 @@ type RequestStatus = PurchaseRequestResponse['status'];
 export const PurchaseRequestsPage = () => {
   const statusId = useId();
   const [status, setStatus] = useState<RequestStatus>();
+  const [selected, setSelected] = useState<Pick<PurchaseRequestResponse, 'id' | 'prNumber'>>();
+  const detailTrigger = useRef<HTMLButtonElement>(null);
   const access = usePermissions();
   const requests = usePurchaseRequests(status);
   const ordered = [...(requests.data ?? [])].sort(
@@ -97,13 +100,18 @@ export const PurchaseRequestsPage = () => {
               {ordered.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell>
-                    <Link
-                      className="underline underline-offset-4"
-                      to="/procurement/purchase-requests/$requestId"
-                      params={{ requestId: request.id }}
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 underline underline-offset-4"
+                      aria-haspopup="dialog"
+                      onClick={(event) => {
+                        detailTrigger.current = event.currentTarget;
+                        setSelected(request);
+                      }}
                     >
                       {request.prNumber}
-                    </Link>
+                    </Button>
                   </TableCell>
                   <TableCell>{request.justification ?? '—'}</TableCell>
                   <TableCell>{request.lines.length}</TableCell>
@@ -117,6 +125,19 @@ export const PurchaseRequestsPage = () => {
           </Table>
         )}
       </Card>
+      {selected && (
+        <PurchaseRequestDetailSheet
+          key={selected.id}
+          requestId={selected.id}
+          requestNumber={selected.prNumber}
+          onClose={() => setSelected(undefined)}
+          onCloseAutoFocus={(event) => {
+            if (!detailTrigger.current?.isConnected) return;
+            event.preventDefault();
+            detailTrigger.current.focus();
+          }}
+        />
+      )}
     </DashboardShell>
   );
 };
