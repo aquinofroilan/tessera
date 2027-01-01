@@ -479,6 +479,42 @@ function VendorEditRouteComponent() {
   return <VendorEditPage vendorId={vendorId} />;
 }
 
+const assetsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetsPage',
+  ),
+});
+
+const assetDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/$assetId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetDetailPage',
+  ),
+});
+
+const assetCategoriesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/categories',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetCategoriesPage',
+  ),
+});
+
+const assetCategoryDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/categories/$categoryId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetCategoryDetailPage',
+  ),
+});
+
 const purchaseRequestsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/purchase-requests',
@@ -814,6 +850,10 @@ const routeTree = rootRoute.addChildren([
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
+    assetsRoute,
+    assetDetailRoute,
+    assetCategoriesRoute,
+    assetCategoryDetailRoute,
     purchaseRequestsRoute,
     purchaseRequestCreateRoute,
     purchaseRequestDetailRoute,
