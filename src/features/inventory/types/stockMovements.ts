@@ -82,4 +82,9 @@ export type StockLotBalance = Readonly<{
   expiryDate?: string | null;
 }>;
 
-export type PickingSuggestion = Readonly<Record<string, unknown>>;
+export type PickingSuggestion = Readonly<{
+  productId: string;
+  warehouseId: string;
+  lotNumber: string | null;
+  quantity: number;
+}>;

@@ -662,6 +662,15 @@ const inventoryVariantsRoute = createRoute({
   component: InventoryVariantsPage,
 });
 
+const inventoryTraceabilityRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/inventory/serials-and-holds',
+  component: lazyRouteComponent(
+    () => import('@/src/features/inventory/pages/InventoryTraceabilityPage'),
+    'InventoryTraceabilityPage',
+  ),
+});
+
 const stockMovementsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/stock-movements',
@@ -785,6 +794,7 @@ const routeTree = rootRoute.addChildren([
     productsRoute,
     inventoryVariantsRoute,
     stockMovementsRoute,
+    inventoryTraceabilityRoute,
     warehousesRoute,
     warehouseDetailRoute,
     reorderRulesRoute,

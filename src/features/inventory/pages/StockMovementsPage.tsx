@@ -664,21 +664,13 @@ function StockAvailabilityPanel() {
             ) : pickingQuery.data ? (
               pickingQuery.data.length ? (
                 <div className="mt-3 space-y-2">
-                  {pickingQuery.data.map((suggestion, index) => (
+                  {pickingQuery.data.map((suggestion) => (
                     <div
-                      key={String(suggestion.lotNumber ?? suggestion.id ?? index)}
+                      key={suggestion.lotNumber ?? ''}
                       className="rounded-lg border border-(--rule) px-3 py-2 text-sm"
                     >
-                      <span className="font-medium">
-                        {String(
-                          suggestion.lotNumber ??
-                            suggestion.locationCode ??
-                            `Suggestion ${index + 1}`,
-                        )}
-                      </span>
-                      <span className="ml-2 font-mono tabular-nums">
-                        {String(suggestion.quantity ?? suggestion.availableQuantity ?? '')}
-                      </span>
+                      <span className="font-medium">{suggestion.lotNumber ?? 'No lot'}</span>
+                      <span className="ml-2 font-mono tabular-nums">{suggestion.quantity}</span>
                     </div>
                   ))}
                 </div>
