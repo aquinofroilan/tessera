@@ -270,6 +270,11 @@ const moduleNavigation: readonly NavigationModule[] = [
         icon: <ShoppingCart01Icon size={17} />,
         to: '/procurement/purchase-orders',
       },
+      {
+        label: 'Purchase requests',
+        icon: <PackageIcon size={17} />,
+        to: '/procurement/purchase-requests',
+      },
     ],
   },
   { label: 'Projects', icon: <Briefcase01Icon size={18} /> },

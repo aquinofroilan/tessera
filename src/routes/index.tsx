@@ -479,6 +479,33 @@ function VendorEditRouteComponent() {
   return <VendorEditPage vendorId={vendorId} />;
 }
 
+const purchaseRequestsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestsPage'),
+    'PurchaseRequestsPage',
+  ),
+});
+
+const purchaseRequestCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests/new',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestCreatePage'),
+    'PurchaseRequestCreatePage',
+  ),
+});
+
+const purchaseRequestDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests/$requestId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestDetailPage'),
+    'PurchaseRequestDetailPage',
+  ),
+});
+
 const purchaseOrdersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/procurement/purchase-orders',
@@ -787,6 +814,9 @@ const routeTree = rootRoute.addChildren([
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
+    purchaseRequestsRoute,
+    purchaseRequestCreateRoute,
+    purchaseRequestDetailRoute,
     purchaseOrderConvertRoute,
     purchaseOrderDetailRoute,
     purchaseOrderEditRoute,

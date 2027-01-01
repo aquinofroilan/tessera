@@ -41,6 +41,57 @@ export const getPurchaseRequests = (
 ): Promise<PurchaseRequestResponse[]> =>
   axios.get(PURCHASE_REQUESTS_ENDPOINT, { params: { status } });
 
+type CreatePurchaseRequest = Readonly<{
+  suggestedVendorId?: string;
+  warehouseId?: string;
+  justification?: string;
+  lines: ReadonlyArray<{
+    productId: string;
+    quantity: number;
+    estimatedUnitCost?: number;
+    description?: string;
+  }>;
+}>;
+
+export type RequestAction = 'submit' | 'approve' | 'reject' | 'cancel';
+
+export const usePurchaseRequest = (id: string) =>
+  useQuery({
+    queryKey: [...PURCHASE_REQUESTS_QUERY_KEY, id],
+    queryFn: (): Promise<PurchaseRequestResponse> =>
+      axios.get(`${PURCHASE_REQUESTS_ENDPOINT}/${encodeURIComponent(id)}`),
+    retry: false,
+  });
+
+export const useCreatePurchaseRequest = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreatePurchaseRequest): Promise<PurchaseRequestResponse> =>
+      axios.post(PURCHASE_REQUESTS_ENDPOINT, body),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: PURCHASE_REQUESTS_QUERY_KEY });
+    },
+  });
+};
+
+export const usePurchaseRequestAction = (id: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      action,
+      reason,
+    }: Readonly<{ action: RequestAction; reason?: string }>): Promise<PurchaseRequestResponse> =>
+      axios.post(
+        `${PURCHASE_REQUESTS_ENDPOINT}/${encodeURIComponent(id)}/${action}`,
+        action === 'reject' ? { reason } : undefined,
+      ),
+    onSuccess: (request) => {
+      client.setQueryData([...PURCHASE_REQUESTS_QUERY_KEY, id], request);
+      void client.invalidateQueries({ queryKey: PURCHASE_REQUESTS_QUERY_KEY });
+    },
+  });
+};
+
 export const createPurchaseOrder = (
   body: CreatePurchaseOrderRequest,
 ): Promise<PurchaseOrderResponse> => axios.post(PURCHASE_ORDERS_ENDPOINT, body);
