@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { CsvIoActions } from '@/src/features/integrations/components/CsvIoActions';
 import { useProductCategories } from '@/src/features/inventory/api/productCategories';
 import { useProducts } from '@/src/features/inventory/api/products';
 import type { ProductCatalogPageProps } from '@/src/features/inventory/types/inventory';
@@ -288,18 +289,21 @@ export const ProductsPage = ({
         title: 'Products',
         description: 'Manage the product records used across your inventory and sales workflows.',
         actions: (
-          <ProductCreateForm
-            trigger={
-              <Button
-                variant="pill-ghost"
-                size="default"
-                className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
-              >
-                <PackagePlus size={16} aria-hidden="true" />
-                Add product
-              </Button>
-            }
-          />
+          <>
+            <CsvIoActions entity="products" label="products" importable />
+            <ProductCreateForm
+              trigger={
+                <Button
+                  variant="pill-ghost"
+                  size="default"
+                  className="inline-flex items-center rounded-lg bg-(--ink) font-medium text-(--paper) transition-colors hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ink)"
+                >
+                  <PackagePlus size={16} aria-hidden="true" />
+                  Add product
+                </Button>
+              }
+            />
+          </>
         ),
       }}
     >

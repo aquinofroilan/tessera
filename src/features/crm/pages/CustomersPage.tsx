@@ -20,6 +20,7 @@ import {
   customerSegmentLabel,
 } from '@/src/features/crm/components/CustomerDialog';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
+import { CsvIoActions } from '@/src/features/integrations/components/CsvIoActions';
 import { getApiErrorMessage } from '@/src/lib/api-error';
 
 const pageHeader = {
@@ -125,10 +126,15 @@ const CustomerDirectory = ({
     <DashboardShell
       pageHeader={{
         ...pageHeader,
-        actions: canWrite && (
-          <Button type="button" onClick={() => setSelection({ mode: 'create' })}>
-            Add customer
-          </Button>
+        actions: (
+          <>
+            <CsvIoActions entity="customers" label="customers" importable />
+            {canWrite && (
+              <Button type="button" onClick={() => setSelection({ mode: 'create' })}>
+                Add customer
+              </Button>
+            )}
+          </>
         ),
       }}
     >

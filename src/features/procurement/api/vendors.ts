@@ -8,7 +8,6 @@ import type {
 
 const VENDORS_ENDPOINT = '/api/v1/procurement/vendors';
 const VENDORS_QUERY_KEY = ['procurement', 'vendors'] as const;
-const VENDOR_EXPORT_ENDPOINT = '/api/v1/io/csv/vendors/export';
 
 export const getVendors = (): Promise<VendorResponse[]> => axios.get(VENDORS_ENDPOINT);
 
@@ -23,23 +22,6 @@ export const updateVendor = (id: string, body: UpdateVendorRequest): Promise<Ven
 
 export const deactivateVendor = (id: string): Promise<VendorResponse> =>
   axios.delete(`${VENDORS_ENDPOINT}/${encodeURIComponent(id)}`);
-
-export const exportVendorsCsv = async (): Promise<void> => {
-  const csvRequest: Promise<Blob> = axios.get(VENDOR_EXPORT_ENDPOINT, {
-    responseType: 'blob',
-    headers: { Accept: 'text/csv' },
-  });
-  const csv = await csvRequest;
-  const downloadUrl = URL.createObjectURL(csv);
-  const link = document.createElement('a');
-
-  link.href = downloadUrl;
-  link.download = 'vendors.csv';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1_000);
-};
 
 export const useVendors = () =>
   useQuery({
@@ -88,8 +70,3 @@ export const useDeactivateVendor = () => {
     },
   });
 };
-
-export const useExportVendorsCsv = () =>
-  useMutation({
-    mutationFn: exportVendorsCsv,
-  });
