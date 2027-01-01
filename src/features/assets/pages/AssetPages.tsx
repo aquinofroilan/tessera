@@ -1,8 +1,16 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyMessage } from '@/components/ui/empty';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -27,7 +35,7 @@ import {
 import { AssetCategoryForm } from '../components/AssetCategoryForm';
 import { AssetCategoryCreateDialog } from '../components/AssetCategoryCreateDialog';
 import { AssetSelect } from '../components/AssetFields';
-import { FixedAssetForm } from '../components/FixedAssetForm';
+import { FixedAssetEditSheet } from '../components/FixedAssetEditSheet';
 import { FixedAssetCreateSheet } from '../components/FixedAssetCreateSheet';
 
 type Permissions = readonly string[];
@@ -92,6 +100,8 @@ const AssetQueryError = ({
 
 const AssetRegister = ({ permissions }: Readonly<{ permissions: Permissions }>) => {
   const [status, setStatus] = useState<AssetStatus>();
+  const [selected, setSelected] = useState<{ id: string; name: string }>();
+  const detailTrigger = useRef<HTMLButtonElement>(null);
   const assets = useAssets(status);
   const categories = useAssetCategories();
   const amount = useAssetAmount();
@@ -143,13 +153,18 @@ const AssetRegister = ({ permissions }: Readonly<{ permissions: Permissions }>) 
               {assets.data?.map((asset) => (
                 <TableRow key={asset.id}>
                   <TableCell>
-                    <Link
-                      className="underline underline-offset-4"
-                      to="/assets/$assetId"
-                      params={{ assetId: asset.id }}
+                    <Button
+                      type="button"
+                      variant="link"
+                      aria-haspopup="dialog"
+                      className="h-auto justify-start p-0 text-left whitespace-normal underline underline-offset-4"
+                      onClick={(event) => {
+                        detailTrigger.current = event.currentTarget;
+                        setSelected({ id: asset.id, name: asset.name });
+                      }}
                     >
                       {asset.name}
-                    </Link>
+                    </Button>
                     <div className="text-xs text-(--muted)">{asset.assetNumber}</div>
                   </TableCell>
                   <TableCell>
@@ -165,6 +180,20 @@ const AssetRegister = ({ permissions }: Readonly<{ permissions: Permissions }>) 
           </Table>
         )}
       </Card>
+      {selected && (
+        <AssetDetailSheet
+          key={selected.id}
+          id={selected.id}
+          name={selected.name}
+          permissions={permissions}
+          onClose={() => setSelected(undefined)}
+          onCloseAutoFocus={(event) => {
+            if (!detailTrigger.current?.isConnected) return;
+            event.preventDefault();
+            detailTrigger.current.focus();
+          }}
+        />
+      )}
     </DashboardShell>
   );
 };
@@ -177,9 +206,6 @@ export const AssetsPage = () => (
 
 const AssetDetail = ({ id, permissions }: Readonly<{ id: string; permissions: Permissions }>) => {
   const query = useAsset(id);
-  const categories = useAssetCategories();
-  const amount = useAssetAmount();
-  const [editing, setEditing] = useState(false);
   const asset = query.data;
   return (
     <DashboardShell
@@ -193,13 +219,90 @@ const AssetDetail = ({ id, permissions }: Readonly<{ id: string; permissions: Pe
             <Button asChild variant="outline">
               <Link to="/assets">Back to assets</Link>
             </Button>
-            {asset && !editing && permissions.includes('assets:write') && (
-              <Button onClick={() => setEditing(true)}>Edit asset</Button>
+            {asset && permissions.includes('assets:write') && (
+              <FixedAssetEditSheet asset={asset} permissions={permissions} />
             )}
           </>
         ),
       }}
     >
+      <AssetDetailContent query={query} />
+    </DashboardShell>
+  );
+};
+
+const AssetDetailSheet = ({
+  id,
+  name,
+  permissions,
+  onClose,
+  onCloseAutoFocus,
+}: Readonly<{
+  id: string;
+  name: string;
+  permissions: Permissions;
+  onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+}>) => {
+  const query = useAsset(id);
+  const asset = query.data;
+  const [editing, setEditing] = useState(false);
+  const closingDetails = useRef(false);
+  const canEdit = permissions.includes('assets:write');
+  if (editing && asset && canEdit) {
+    return (
+      <FixedAssetEditSheet
+        asset={asset}
+        permissions={permissions}
+        onClose={() => setEditing(false)}
+      />
+    );
+  }
+
+  return (
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          closingDetails.current = true;
+          onClose();
+        }
+      }}
+    >
+      <SheetContent
+        className="gap-0 overflow-hidden sm:max-w-3xl"
+        onCloseAutoFocus={(event) => {
+          if (closingDetails.current) onCloseAutoFocus(event);
+          else event.preventDefault();
+        }}
+      >
+        <SheetHeader className="pr-12">
+          <SheetTitle>{asset?.name ?? name}</SheetTitle>
+          <SheetDescription>
+            {asset
+              ? `${asset.assetNumber} · ${assetStatusLabels[asset.status]}`
+              : 'Fixed asset details'}
+          </SheetDescription>
+        </SheetHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          <AssetDetailContent query={query} />
+        </div>
+        {asset && canEdit && (
+          <SheetFooter className="shrink-0">
+            <Button onClick={() => setEditing(true)}>Edit asset</Button>
+          </SheetFooter>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+const AssetDetailContent = ({ query }: Readonly<{ query: ReturnType<typeof useAsset> }>) => {
+  const categories = useAssetCategories();
+  const amount = useAssetAmount();
+  const asset = query.data;
+  return (
+    <>
       {query.isPending && <p role="status">Loading asset…</p>}
       {query.isError && (
         <Card>
@@ -241,43 +344,34 @@ const AssetDetail = ({ id, permissions }: Readonly<{ id: string; permissions: Pe
               </div>
             </dl>
           </Card>
-          {editing && permissions.includes('assets:write') ? (
-            <FixedAssetForm
-              asset={asset}
-              permissions={permissions}
-              onCancel={() => setEditing(false)}
-              onSaved={() => setEditing(false)}
-            />
-          ) : (
-            <Card className="gap-4 p-5">
-              <h2 className="font-display text-xl">Asset details</h2>
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <dt>Category</dt>
-                  <dd>
-                    {categories.data?.find((item) => item.id === asset.categoryId)?.name ??
-                      asset.categoryId ??
-                      '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Location</dt>
-                  <dd>{asset.location ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Serial number</dt>
-                  <dd>{asset.serialNumber ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Description</dt>
-                  <dd className="whitespace-pre-wrap">{asset.description ?? '—'}</dd>
-                </div>
-              </dl>
-            </Card>
-          )}
+          <Card className="gap-4 p-5">
+            <h2 className="font-display text-xl">Asset details</h2>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt>Category</dt>
+                <dd>
+                  {categories.data?.find((item) => item.id === asset.categoryId)?.name ??
+                    asset.categoryId ??
+                    '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{asset.location ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Serial number</dt>
+                <dd>{asset.serialNumber ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Description</dt>
+                <dd className="whitespace-pre-wrap">{asset.description ?? '—'}</dd>
+              </div>
+            </dl>
+          </Card>
         </div>
       )}
-    </DashboardShell>
+    </>
   );
 };
 
