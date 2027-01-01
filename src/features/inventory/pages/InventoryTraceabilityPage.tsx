@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { EmptyMessage } from '@/components/ui/empty';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -88,6 +89,7 @@ const SerialBrowser = ({
   const [warehouse, setWarehouse] = useState('');
   const [serial, setSerial] = useState('');
   const [lookup, setLookup] = useState('');
+  const serialId = useId();
   const list = useSerials(product, warehouse);
   const detail = useSerial(product, lookup);
 
@@ -150,10 +152,10 @@ const SerialBrowser = ({
           setLookup(serial.trim());
         }}
       >
-        <label className="grid gap-1.5 text-sm">
-          Exact serial number
-          <Input value={serial} onChange={(event) => setSerial(event.target.value)} />
-        </label>
+        <Field className="w-auto">
+          <FieldLabel htmlFor={serialId}>Exact serial number</FieldLabel>
+          <Input id={serialId} value={serial} onChange={(event) => setSerial(event.target.value)} />
+        </Field>
         <Button type="submit" variant="outline" disabled={!product || !serial.trim()}>
           Look up serial
         </Button>
