@@ -524,6 +524,27 @@ const assetDetailRoute = createRoute({
   ),
 });
 
+const depreciationRunsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/depreciation-runs',
+  validateSearch: (search: Record<string, unknown>): { runId?: string } => ({
+    runId: typeof search.runId === 'string' && search.runId.trim() ? search.runId : undefined,
+  }),
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/DepreciationRunPages'),
+    'DepreciationRunsPage',
+  ),
+});
+
+const depreciationRunCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/depreciation-runs/new',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/DepreciationRunPages'),
+    'DepreciationRunCreatePage',
+  ),
+});
+
 const assetCategoriesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/assets/categories',
@@ -883,6 +904,8 @@ const routeTree = rootRoute.addChildren([
     assetsRoute,
     assetDetailRoute,
     assetCategoriesRoute,
+    depreciationRunsRoute,
+    depreciationRunCreateRoute,
     assetCategoryDetailRoute,
     purchaseRequestsRoute,
     purchaseRequestCreateRoute,
