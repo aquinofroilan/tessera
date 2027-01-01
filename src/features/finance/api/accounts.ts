@@ -21,10 +21,11 @@ export type AccountListParams = Readonly<{
 export const getAccounts = (params: AccountListParams = {}): Promise<AccountResponse[]> =>
   axios.get(ACCOUNTS_ENDPOINT, { params });
 
-export const useAccounts = (params: AccountListParams = {}) =>
+export const useAccounts = (params: AccountListParams = {}, enabled = true) =>
   useQuery({
     queryKey: [...ACCOUNTS_QUERY_KEY, params],
     queryFn: () => getAccounts(params),
+    enabled,
   });
 
 export const getAccount = (id: string): Promise<AccountResponse> =>

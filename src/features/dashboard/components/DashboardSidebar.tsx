@@ -58,6 +58,7 @@ type NavigationModule = Readonly<{
   to?: NavigationLink['to'];
   section?: string;
   links?: readonly NavigationLink[];
+  permission?: string;
 }>;
 
 const isRouteWithin = (pathname: string, route: string) =>
@@ -65,7 +66,22 @@ const isRouteWithin = (pathname: string, route: string) =>
 
 const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Overview', icon: <DashboardSquare01Icon size={18} />, to: '/dashboard' },
-  { label: 'Assets / Fixed Assets', icon: <Building01Icon size={18} /> },
+  {
+    label: 'Assets / Fixed Assets',
+    icon: <Building01Icon size={18} />,
+    section: '/assets',
+    permission: 'assets:read',
+    links: [
+      {
+        label: 'Asset register',
+        icon: <Building01Icon size={17} />,
+        to: '/assets',
+        matches: (path) =>
+          !isRouteWithin(path, '/assets/categories') && isRouteWithin(path, '/assets'),
+      },
+      { label: 'Categories', icon: <Tag size={17} />, to: '/assets/categories' },
+    ],
+  },
   { label: 'Authentication & Users', icon: <SecurityCheckIcon size={18} /> },
   {
     label: 'CRM',
@@ -355,7 +371,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
       permissions.permissions.includes(permission),
     );
   const visibleModules = moduleNavigation.filter(
-    (item) => item.label !== 'Organization Management' || canBrowseOrganization,
+    (item) =>
+      (item.label !== 'Organization Management' || canBrowseOrganization) &&
+      (!item.permission ||
+        (permissions?.organizationId && permissions.permissions.includes(item.permission))),
   );
 
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
