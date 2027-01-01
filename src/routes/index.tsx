@@ -368,13 +368,21 @@ const crmLeadSourcesRoute = createRoute({
   ),
 });
 
+const PipelineStagesPage = lazyRouteComponent(
+  () => import('@/src/features/crm/pages/PipelineStagesPage'),
+  'PipelineStagesPage',
+);
+
 const crmPipelineStagesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm/pipeline-stages',
-  component: lazyRouteComponent(
-    () => import('@/src/features/crm/pages/PipelineStagesPage'),
-    'PipelineStagesPage',
-  ),
+  validateSearch: (search: Record<string, unknown>): { pipelineId?: string } => ({
+    pipelineId: typeof search.pipelineId === 'string' ? search.pipelineId : undefined,
+  }),
+  component: () => {
+    const { pipelineId } = crmPipelineStagesRoute.useSearch();
+    return <PipelineStagesPage key={pipelineId} initialPipelineId={pipelineId} />;
+  },
 });
 
 const bankReconciliationRoute = createRoute({

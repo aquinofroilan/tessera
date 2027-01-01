@@ -35,10 +35,12 @@ export const stageBehavior = (stage: PipelineStage) => {
 
 export const PipelineStageDialog = ({
   scope,
+  pipelineId,
   stage,
   onClose,
 }: Readonly<{
   scope: CrmScope;
+  pipelineId: string;
   stage?: PipelineStage;
   onClose: () => void;
 }>) => {
@@ -47,7 +49,7 @@ export const PipelineStageDialog = ({
   const [order, setOrder] = useState(stage ? String(stage.sortOrder) : '');
   const [probability, setProbability] = useState(String(stage?.probabilityPct ?? 0));
   const [error, setError] = useState('');
-  const save = useSavePipelineStage(scope);
+  const save = useSavePipelineStage(scope, pipelineId);
   const pending = save.isPending;
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
