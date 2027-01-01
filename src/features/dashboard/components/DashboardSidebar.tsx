@@ -77,9 +77,16 @@ const moduleNavigation: readonly NavigationModule[] = [
         icon: <Building01Icon size={17} />,
         to: '/assets',
         matches: (path) =>
-          !isRouteWithin(path, '/assets/categories') && isRouteWithin(path, '/assets'),
+          isRouteWithin(path, '/assets') &&
+          !isRouteWithin(path, '/assets/categories') &&
+          !isRouteWithin(path, '/assets/depreciation-runs'),
       },
       { label: 'Categories', icon: <Tag size={17} />, to: '/assets/categories' },
+      {
+        label: 'Depreciation runs',
+        icon: <CalendarClock size={17} />,
+        to: '/assets/depreciation-runs',
+      },
     ],
   },
   { label: 'Authentication & Users', icon: <SecurityCheckIcon size={18} /> },

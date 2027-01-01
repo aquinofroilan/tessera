@@ -65,7 +65,7 @@ export type AssetCategory = Omit<
 
 const endpoint = '/api/v1/assets';
 const categoryEndpoint = `${endpoint}/categories`;
-const assetsKey = ['assets', 'register'] as const;
+export const assetsKey = ['assets', 'register'] as const;
 const categoriesKey = ['assets', 'categories'] as const;
 type CategoryPayload = Omit<AssetCategory, 'isActive'> &
   Readonly<{ isActive?: boolean; active?: boolean }>;

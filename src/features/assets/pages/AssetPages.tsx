@@ -46,7 +46,7 @@ const assetStatusLabels: Readonly<Record<AssetStatus, string>> = {
   DISPOSED: 'Disposed',
 };
 
-const useAssetAmount = () => {
+export const useAssetAmount = () => {
   const { organization } = useOrganizationSettings();
   const currency = organization?.baseCurrency;
   return (amount: number) =>
@@ -55,7 +55,7 @@ const useAssetAmount = () => {
       : new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(amount);
 };
 
-const AssetAccess = ({
+export const AssetAccess = ({
   title,
   children,
 }: Readonly<{
