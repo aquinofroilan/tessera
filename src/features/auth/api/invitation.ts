@@ -42,6 +42,17 @@ export const useInvitations = (enabled: boolean, session: number, organizationId
     gcTime: 0,
   });
 
+type AcceptedInvitation = Invitation & Readonly<{ status: 'ACCEPTED'; acceptedAt: string | null }>;
+
+export const useAcceptedInvitations = (session: number, organizationId: string) =>
+  useQuery({
+    queryKey: [...invitationsKey(session, organizationId), 'accepted'],
+    queryFn: ({ signal }): Promise<AcceptedInvitation[]> =>
+      axios.get('/api/v1/auth/invitations/accepted', { signal }),
+    retry: false,
+    gcTime: 0,
+  });
+
 export const useCreateOrganizationInvitation = (session: number, organizationId: string | null) => {
   const client = useQueryClient();
   return useMutation({

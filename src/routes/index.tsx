@@ -240,6 +240,15 @@ const organizationInvitationsRoute = createRoute({
   ),
 });
 
+const organizationAcceptedInvitationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/invitations/accepted',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationInvitationsPage'),
+    'OrganizationAcceptedInvitationsPage',
+  ),
+});
+
 const financeHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance',
@@ -839,6 +848,7 @@ const routeTree = rootRoute.addChildren([
     organizationMembersRoute,
     activeSessionsRoute,
     organizationInvitationsRoute,
+    organizationAcceptedInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountDetailRoute,

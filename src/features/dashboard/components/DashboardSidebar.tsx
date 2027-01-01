@@ -265,6 +265,13 @@ const moduleNavigation: readonly NavigationModule[] = [
         label: 'Pending invitations',
         icon: <UserGroupIcon size={17} />,
         to: '/organization/invitations',
+        matches: (path) => path === '/organization/invitations',
+        permission: 'invitation:read',
+      },
+      {
+        label: 'Accepted invitations',
+        icon: <UserGroupIcon size={17} />,
+        to: '/organization/invitations/accepted',
         permission: 'invitation:read',
       },
     ],
