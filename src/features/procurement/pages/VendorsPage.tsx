@@ -18,7 +18,8 @@ import {
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { useCurrencies } from '@/src/features/finance/api/currencies';
 import type { CurrencyResponse } from '@/src/features/finance/types/currencies';
-import { useExportVendorsCsv, useVendors } from '@/src/features/procurement/api/vendors';
+import { CsvIoActions } from '@/src/features/integrations/components/CsvIoActions';
+import { useVendors } from '@/src/features/procurement/api/vendors';
 import type { VendorResponse } from '@/src/features/procurement/types/vendors';
 import { toastApiError } from '@/src/lib/api-error';
 
@@ -56,7 +57,6 @@ export function VendorsPage() {
     isPending: currenciesIsPending,
     refetch: refetchCurrencies,
   } = currenciesQuery;
-  const exportMutation = useExportVendorsCsv();
   const vendors = [...(vendorsQuery.data ?? [])].sort((first, second) =>
     first.name.localeCompare(second.name),
   );
@@ -113,20 +113,6 @@ export function VendorsPage() {
       toast.dismiss(toastId);
     }
   }, [currenciesError, currenciesIsError, refetchCurrencies]);
-
-  const exportCsv = () => {
-    exportMutation.mutate(undefined, {
-      onSuccess: () => toast.success('Vendor export downloaded'),
-      onError: (error) =>
-        toastApiError(
-          error,
-          'The vendor export could not be downloaded. Check your connection and try again.',
-          {
-            403: 'You do not have permission to export vendors. Ask an administrator for procurement:read access.',
-          },
-        ),
-    });
-  };
 
   const renderVendors = () => {
     if (vendorsQuery.isPending) {
@@ -242,19 +228,7 @@ export function VendorsPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="pill-ghost"
-              size="default"
-              className="border border-(--rule)"
-              onClick={exportCsv}
-              disabled={exportMutation.isPending}
-            >
-              {exportMutation.isPending ? (
-                <Spinner className="size-4 text-current" aria-label="Exporting vendors" />
-              ) : null}
-              {exportMutation.isPending ? 'Exporting…' : 'Export CSV'}
-            </Button>
+            <CsvIoActions entity="vendors" label="vendors" />
             <VendorCreateSheet
               trigger={
                 <Button

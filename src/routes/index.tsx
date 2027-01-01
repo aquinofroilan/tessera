@@ -195,6 +195,15 @@ const accountSettingsRoute = createRoute({
   ),
 });
 
+const notificationPreferencesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/settings/notifications',
+  component: lazyRouteComponent(
+    () => import('@/src/features/notifications/pages/NotificationPreferencesPage'),
+    'NotificationPreferencesPage',
+  ),
+});
+
 const organizationSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/organization/settings',
@@ -329,6 +338,15 @@ const crmCustomersRoute = createRoute({
   component: lazyRouteComponent(
     () => import('@/src/features/crm/pages/CustomersPage'),
     'CustomersPage',
+  ),
+});
+
+const crmContactsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/crm/contacts',
+  component: lazyRouteComponent(
+    () => import('@/src/features/crm/pages/ContactsPage'),
+    'ContactsPage',
   ),
 });
 
@@ -734,7 +752,9 @@ const routeTree = rootRoute.addChildren([
     crmLeadSourcesRoute,
     crmSalesRepsRoute,
     crmCustomersRoute,
+    crmContactsRoute,
     accountSettingsRoute,
+    notificationPreferencesRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
     activeSessionsRoute,

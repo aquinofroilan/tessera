@@ -91,6 +91,12 @@ const moduleNavigation: readonly NavigationModule[] = [
         permission: 'crm:read',
       },
       {
+        label: 'Contacts',
+        icon: <UserGroupIcon size={17} />,
+        to: '/crm/contacts',
+        permission: 'crm:read',
+      },
+      {
         label: 'Opportunities',
         icon: <Chart01Icon size={17} />,
         to: '/crm/opportunities',
@@ -283,6 +289,11 @@ const accountSettings = {
       icon: <SecurityCheckIcon size={17} />,
       to: '/account/settings/sessions',
     },
+    {
+      label: 'Notification preferences',
+      icon: <Notification01Icon size={17} />,
+      to: '/settings/notifications',
+    },
   ],
 } satisfies NavigationModule;
 
@@ -340,9 +351,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();
   const navigationRef = useRef<HTMLElement>(null);
   const sections = [...visibleModules, accountSettings];
-  const routeSection = sections.find(
-    (item) => item.section && isRouteWithin(pathname, item.section),
-  )?.section;
+  const routeSection =
+    pathname === '/settings/notifications'
+      ? accountSettings.section
+      : sections.find((item) => item.section && isRouteWithin(pathname, item.section))?.section;
   const section = selectedView?.pathname === pathname ? selectedView.section : routeSection;
   const currentModule = sections.find((item) => item.section && item.section === section);
   const navigationDirection = currentModule ? 'forward' : 'back';

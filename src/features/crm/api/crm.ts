@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { axios } from '@/src/lib/axios';
 
@@ -25,7 +25,9 @@ export type Opportunity = {
   name: string;
   status: (typeof opportunityStatuses)[number];
   customerId: string;
+  primaryContactId?: string | null;
   stageId: string;
+  sourceLeadId?: string | null;
   amount: number;
   currency: string;
   expectedCloseDate: string | null;
@@ -46,6 +48,97 @@ type CrmSave = Readonly<{
 const endpoint = '/api/v1/crm';
 const leadSourcesEndpoint = endpoint + '/lead-sources';
 const key = ({ session, organizationId }: CrmScope) => ['crm', session, organizationId] as const;
+
+export type ContactInput = {
+  firstName: string;
+  lastName: string;
+  customerId?: string;
+  email: string;
+  phone: string;
+  jobTitle: string;
+  department: string;
+  notes: string;
+};
+
+export type Contact = Omit<
+  ContactInput,
+  'customerId' | 'email' | 'phone' | 'jobTitle' | 'department' | 'notes'
+> & {
+  id: string;
+  customerId: string | null;
+  email: string | null;
+  phone: string | null;
+  jobTitle: string | null;
+  department: string | null;
+  notes: string | null;
+  isActive: boolean;
+};
+
+const contactsEndpoint = endpoint + '/contacts';
+const contactUrl = (id: string) => contactsEndpoint + '/' + encodeURIComponent(id);
+type ContactResponse = Omit<Contact, 'isActive'> & { active?: boolean; isActive?: boolean };
+const normalizeContact = (contact: ContactResponse): Contact => ({
+  ...contact,
+  isActive: contact.isActive ?? contact.active ?? false,
+});
+
+export const useCrmContacts = (scope: CrmScope) =>
+  useQuery({
+    queryKey: [...key(scope), 'contacts', 'list'],
+    queryFn: async ({ signal }) => {
+      const contacts = await axios.get<ContactResponse[], ContactResponse[]>(contactsEndpoint, {
+        params: { activeOnly: false },
+        signal,
+      });
+      return contacts.map(normalizeContact);
+    },
+  });
+
+export const useCrmContact = (scope: CrmScope, id: string) =>
+  useQuery({
+    queryKey: [...key(scope), 'contacts', 'detail', id],
+    queryFn: async ({ signal }) =>
+      normalizeContact(
+        await axios.get<ContactResponse, ContactResponse>(contactUrl(id), { signal }),
+      ),
+    enabled: Boolean(id),
+  });
+
+export const useSaveCrmContact = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      body,
+    }: Readonly<{ id?: string; body: ContactInput }>): Promise<Contact> => {
+      if (scope.session !== useAuthStore.getState().sessionVersion)
+        throw new Error('Workspace changed.');
+      const contact = id
+        ? await axios.put<ContactResponse, ContactResponse>(contactUrl(id), body)
+        : await axios.post<ContactResponse, ContactResponse>(contactsEndpoint, body);
+      return normalizeContact(contact);
+    },
+    onSuccess: (contact) => {
+      client.setQueryData([...key(scope), 'contacts', 'detail', contact.id], contact);
+      return client.invalidateQueries({ queryKey: [...key(scope), 'contacts'] });
+    },
+  });
+};
+
+export const useContactOpportunities = (scope: CrmScope, contact: Contact) =>
+  useQuery({
+    queryKey: [...key(scope), 'opportunities', 'contact', contact.id, contact.customerId],
+    queryFn: async ({ signal }) => {
+      const opportunities = await axios.get<Opportunity[], Opportunity[]>(
+        endpoint + '/opportunities',
+        {
+          params: { customerId: contact.customerId ?? undefined },
+          signal,
+        },
+      );
+      return opportunities.filter((opportunity) => opportunity.primaryContactId === contact.id);
+    },
+  });
 
 export const recordName = (record: CrmRecord) =>
   'fullName' in record ? record.fullName : record.name;
@@ -73,6 +166,35 @@ export const useCrmRecord = (scope: CrmScope, kind: CrmKind, id: string) =>
         signal,
       }),
     enabled: Boolean(id),
+  });
+
+type HistoryStage = { id: string; name: string };
+type StageHistoryEntry = {
+  id: string;
+  fromStage: HistoryStage | null;
+  toStage: HistoryStage;
+  changedAt: string;
+  changedBy: { id: string; displayName: string | null };
+};
+type StageHistoryPage = {
+  content: StageHistoryEntry[];
+  page: number;
+  totalPages: number;
+};
+
+export const useOpportunityStageHistory = (scope: CrmScope, opportunityId: string) =>
+  useInfiniteQuery({
+    queryKey: [...key(scope), 'opportunities', 'stage-history', opportunityId],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      axios.get<StageHistoryPage, StageHistoryPage>(
+        `${endpoint}/opportunities/${encodeURIComponent(opportunityId)}/stage-history`,
+        { params: { page: pageParam, size: 20 }, signal },
+      ),
+    getNextPageParam: ({ page, totalPages }) => {
+      const next = page + 1;
+      return next < totalPages ? next : undefined;
+    },
   });
 
 type NamedRecord = { id: string; name: string; isActive: boolean };
