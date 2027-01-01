@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { EmptyMessage } from '@/components/ui/empty';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -52,8 +52,8 @@ const InventorySelect = ({
 }>) => {
   const id = useId();
   return (
-    <div className="grid gap-1.5 text-sm">
-      <label htmlFor={id}>{label}</label>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select
         name={name}
         value={allowAll && !value ? 'all' : value}
@@ -72,7 +72,7 @@ const InventorySelect = ({
           ))}
         </SelectContent>
       </Select>
-    </div>
+    </Field>
   );
 };
 
@@ -228,6 +228,7 @@ const HoldDialog = ({
   onSaved: (hold: Hold) => void;
 }>) => {
   const save = useSaveHold();
+  const fieldId = useId();
   const [productId, setProductId] = useState('');
   const [serials, setSerials] = useState('');
   const [validation, setValidation] = useState('');
@@ -300,7 +301,7 @@ const HoldDialog = ({
         </DialogDescription>
         <form className="grid gap-4" onSubmit={submit}>
           {hold === 'new' && (
-            <fieldset className="grid gap-4 sm:grid-cols-2" disabled={save.isPending}>
+            <FieldSet className="grid gap-4 sm:grid-cols-2" disabled={save.isPending}>
               <InventorySelect
                 label="Product"
                 value={productId}
@@ -320,41 +321,54 @@ const HoldDialog = ({
                 placeholder="Select a warehouse"
                 required
               />
-              <label className="grid gap-1.5 text-sm">
-                Lot number
-                <Input name="lotNumber" maxLength={128} required={product?.isLotTracked} />
-              </label>
+              <Field>
+                <FieldLabel htmlFor={`${fieldId}-lot`}>Lot number</FieldLabel>
+                <Input
+                  id={`${fieldId}-lot`}
+                  name="lotNumber"
+                  maxLength={128}
+                  required={product?.isLotTracked}
+                />
+              </Field>
               {product?.isSerialized ? (
-                <label className="grid gap-1.5 text-sm sm:col-span-2">
-                  Serial numbers
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor={`${fieldId}-serials`}>Serial numbers</FieldLabel>
                   <Textarea
+                    id={`${fieldId}-serials`}
                     value={serials}
                     onChange={(event) => setSerials(event.target.value)}
                     placeholder="Separate serial numbers with commas or new lines"
                     required
                   />
-                </label>
+                </Field>
               ) : (
-                <label className="grid gap-1.5 text-sm">
-                  Quantity
-                  <Input name="quantity" type="number" min="0" step="any" required />
-                </label>
+                <Field>
+                  <FieldLabel htmlFor={`${fieldId}-quantity`}>Quantity</FieldLabel>
+                  <Input
+                    id={`${fieldId}-quantity`}
+                    name="quantity"
+                    type="number"
+                    min="0"
+                    step="any"
+                    required
+                  />
+                </Field>
               )}
-              <label className="grid gap-1.5 text-sm sm:col-span-2">
-                Reference
-                <Input name="reference" />
-              </label>
-              <label className="grid gap-1.5 text-sm sm:col-span-2">
-                Notes
-                <Textarea name="notes" />
-              </label>
-            </fieldset>
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor={`${fieldId}-reference`}>Reference</FieldLabel>
+                <Input id={`${fieldId}-reference`} name="reference" />
+              </Field>
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor={`${fieldId}-notes`}>Notes</FieldLabel>
+                <Textarea id={`${fieldId}-notes`} name="notes" />
+              </Field>
+            </FieldSet>
           )}
-          {validation && <p role="alert">{validation}</p>}
+          {validation && <FieldError>{validation}</FieldError>}
           {save.isError && (
-            <p role="alert">
+            <FieldError>
               {inventoryError(save.error, 'The inventory hold could not be saved.')}
-            </p>
+            </FieldError>
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={save.isPending} onClick={onClose}>
