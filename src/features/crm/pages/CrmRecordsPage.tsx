@@ -29,6 +29,7 @@ import {
   useCrmList,
   useCrmRecord,
   useCrmStages,
+  useCrmPipelines,
   useSaveCrmRecord,
 } from '@/src/features/crm/api/crm';
 import {
@@ -38,6 +39,7 @@ import {
 } from '@/src/features/crm/components/CrmRecordForm';
 import { DashboardShell } from '@/src/features/dashboard/components/DashboardShell';
 import { OpportunityStageHistory } from '@/src/features/crm/components/OpportunityStageHistory';
+import { OpportunityPipelineTransfer } from '@/src/features/crm/components/OpportunityPipelineTransfer';
 import { SalesActivities } from '@/src/features/crm/components/SalesActivities';
 import {
   useAssignableOrganizationRoles,
@@ -98,6 +100,7 @@ const RecordDetails = ({
         ]
       : [
           ['Customer', findName(customers, record.customerId) ?? 'Unavailable'],
+          ['Pipeline', record.pipelineName],
           ['Pipeline stage', findName(stages, record.stageId) ?? 'Unavailable'],
           ['Estimated value', formatCurrencyAmount(record.amount, record.currency)],
           ['Expected close date', record.expectedCloseDate],
@@ -147,7 +150,22 @@ const CrmRecords = ({
   const [dialog, setDialog] = useState<DialogState | null>(
     initialRecordId ? { mode: 'detail', id: initialRecordId } : null,
   );
-  const list = useCrmList(scope, kind, status, owner);
+  const pipelines = useCrmPipelines(scope, kind === 'opportunities');
+  const [selectedPipelineId, setSelectedPipelineId] = useState<string>();
+  const pipelineOptions = pipelines.data ?? [];
+  const pipelineId = (
+    pipelineOptions.find(({ id }) => id === selectedPipelineId) ??
+    pipelineOptions.find(({ isDefault }) => isDefault) ??
+    pipelineOptions[0]
+  )?.id;
+  const list = useCrmList(
+    scope,
+    kind,
+    status,
+    owner,
+    pipelineId,
+    kind === 'leads' || Boolean(pipelineId),
+  );
   const detail = useCrmRecord(scope, kind, dialog && 'id' in dialog ? dialog.id : '');
   const members = useOrganizationMembers(canReadMembers, scope.session, scope.organizationId);
   const roles = useAssignableOrganizationRoles(
@@ -156,7 +174,7 @@ const CrmRecords = ({
     scope.organizationId,
   );
   const customers = useCrmCustomers(scope, kind === 'opportunities' && canReadCustomers);
-  const stages = useCrmStages(scope, kind === 'opportunities');
+  const stages = useCrmStages(scope, kind === 'opportunities' && Boolean(pipelineId), pipelineId);
   const save = useSaveCrmRecord(scope);
   const owners = (members.data ?? []).map((member) => ({
     id: member.id,
@@ -185,6 +203,8 @@ const CrmRecords = ({
     return fields.some((field) => field?.toLocaleLowerCase().includes(term));
   });
   const selected = dialog?.mode !== 'create' ? detail.data : undefined;
+  const selectedPipeline = selected && 'pipelineId' in selected ? selected.pipelineId : undefined;
+  const detailStages = useCrmStages(scope, Boolean(selectedPipeline), selectedPipeline);
   const selectedCustomerId = selected && 'customerId' in selected ? selected.customerId : undefined;
   const selectedCustomer = useCrmCustomer(
     scope,
@@ -248,6 +268,19 @@ const CrmRecords = ({
             onChange={setStatus}
             options={statuses.map((value) => ({ id: value, name: statusLabel(value) }))}
           />
+          {kind === 'opportunities' && (
+            <CrmSelect
+              id="crm-pipeline-filter"
+              label="Sales pipeline"
+              value={pipelineId ?? ''}
+              onChange={setSelectedPipelineId}
+              options={pipelineOptions.map(({ id, name, isActive }) => ({
+                id,
+                name: isActive ? name : name + ' (inactive)',
+              }))}
+              disabled={!pipelineOptions.length}
+            />
+          )}
           {!!owners.length && (
             <CrmSelect
               id="crm-owner-filter"
@@ -259,7 +292,15 @@ const CrmRecords = ({
             />
           )}
         </CardHeader>
-        {list.isPending ? (
+        {kind === 'opportunities' && pipelines.isError ? (
+          <CardContent>
+            <LoadState
+              pending={false}
+              message="Could not load pipelines."
+              retry={() => void pipelines.refetch()}
+            />
+          </CardContent>
+        ) : list.isPending ? (
           <CardContent>
             <LoadState pending message={'Loading ' + title.toLowerCase() + '…'} />
           </CardContent>
@@ -350,6 +391,8 @@ const CrmRecords = ({
                 onCancel={() => setDialog(selected ? { mode: 'detail', id: selected.id } : null)}
                 onSaved={(record) => {
                   toast.success(converting ? 'Lead converted' : 'CRM record saved');
+                  if (!converting && 'pipelineId' in record)
+                    setSelectedPipelineId(record.pipelineId);
                   setDialog(converting ? null : { mode: 'detail', id: record.id });
                 }}
               />
@@ -368,7 +411,7 @@ const CrmRecords = ({
                     record={selected}
                     owners={owners}
                     customers={detailCustomers}
-                    stages={stages.data ?? []}
+                    stages={detailStages.data ?? []}
                   />
                   {!('fullName' in selected) && (
                     <>
@@ -380,6 +423,15 @@ const CrmRecords = ({
                         canWrite={canWrite}
                         canReadMembers={canReadMembers}
                       />
+                      {canWrite && selected.status === 'OPEN' && (
+                        <OpportunityPipelineTransfer
+                          key={selected.id}
+                          scope={scope}
+                          opportunity={selected}
+                          pipelines={pipelineOptions}
+                          onTransferred={(record) => setSelectedPipelineId(record.pipelineId)}
+                        />
+                      )}
                     </>
                   )}
                   {canWrite && canEdit && (

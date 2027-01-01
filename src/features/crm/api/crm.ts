@@ -27,6 +27,8 @@ export type Opportunity = {
   customerId: string;
   primaryContactId?: string | null;
   stageId: string;
+  pipelineId: string;
+  pipelineName: string;
   sourceLeadId?: string | null;
   amount: number;
   currency: string;
@@ -148,13 +150,16 @@ export const useCrmList = <Kind extends CrmKind>(
   kind: Kind,
   status: string,
   ownerUserId: string,
+  pipelineId?: string,
+  enabled = true,
 ) =>
   useQuery({
-    queryKey: [...key(scope), kind, 'list', status, ownerUserId],
+    queryKey: [...key(scope), kind, 'list', status, ownerUserId, pipelineId],
+    enabled,
     queryFn: ({ signal }) =>
       axios.get<CrmRecordByKind[Kind][], CrmRecordByKind[Kind][]>(endpoint + '/' + kind, {
         signal,
-        params: { status: status || undefined, ownerUserId: ownerUserId || undefined },
+        params: { status: status || undefined, ownerUserId: ownerUserId || undefined, pipelineId },
       }),
   });
 
@@ -317,13 +322,73 @@ export const useSaveCrmCustomer = (scope: CrmScope) => {
   });
 };
 
-export const useCrmStages = (scope: CrmScope, enabled: boolean) =>
+export type Pipeline = Readonly<{
+  id: string;
+  name: string;
+  isDefault: boolean;
+  isActive: boolean;
+}>;
+
+export const useCrmPipelines = (scope: CrmScope, enabled = true) =>
   useQuery({
-    queryKey: [...key(scope), 'stages'],
+    queryKey: [...key(scope), 'pipelines'],
+    queryFn: ({ signal }) =>
+      axios.get<Pipeline[], Pipeline[]>(endpoint + '/pipelines', {
+        signal,
+        params: { activeOnly: false },
+      }),
+    enabled,
+  });
+
+export const useSavePipeline = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...body
+    }: {
+      id?: string;
+      name: string;
+      isActive?: boolean;
+    }): Promise<Pipeline> => {
+      if (scope.session !== useAuthStore.getState().sessionVersion)
+        throw new Error('Workspace changed.');
+      const path = endpoint + '/pipelines';
+      return id ? axios.put(path + '/' + encodeURIComponent(id), body) : axios.post(path, body);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: key(scope) }),
+  });
+};
+
+export const useTransferOpportunity = (scope: CrmScope) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...body
+    }: {
+      id: string;
+      pipelineId: string;
+      stageId: string;
+    }): Promise<Opportunity> => {
+      if (scope.session !== useAuthStore.getState().sessionVersion)
+        throw new Error('Workspace changed.');
+      return axios.post(
+        endpoint + '/opportunities/' + encodeURIComponent(id) + '/move-pipeline',
+        body,
+      );
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: [...key(scope), 'opportunities'] }),
+  });
+};
+
+export const useCrmStages = (scope: CrmScope, enabled: boolean, pipelineId?: string) =>
+  useQuery({
+    queryKey: [...key(scope), 'stages', pipelineId],
     queryFn: ({ signal }) =>
       axios.get<PipelineStage[], PipelineStage[]>(endpoint + '/pipeline-stages', {
         signal,
-        params: { activeOnly: false },
+        params: { activeOnly: false, pipelineId },
       }),
     enabled,
   });
@@ -367,7 +432,7 @@ export const useSaveLeadSource = (scope: CrmScope) => {
   });
 };
 
-export const useSavePipelineStage = (scope: CrmScope) => {
+export const useSavePipelineStage = (scope: CrmScope, pipelineId?: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({
@@ -375,7 +440,12 @@ export const useSavePipelineStage = (scope: CrmScope) => {
       body,
     }: Readonly<{ id?: string; body: PipelineStageInput }>): Promise<PipelineStage> => {
       const path = endpoint + '/pipeline-stages';
-      return id ? axios.put(path + '/' + encodeURIComponent(id), body) : axios.post(path, body);
+      if (scope.session !== useAuthStore.getState().sessionVersion)
+        throw new Error('Workspace changed.');
+      const config = { params: { pipelineId } };
+      return id
+        ? axios.put(path + '/' + encodeURIComponent(id), body, config)
+        : axios.post(path, body, config);
     },
     onSuccess: () => client.invalidateQueries({ queryKey: [...key(scope), 'stages'] }),
   });

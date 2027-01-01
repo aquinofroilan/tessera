@@ -22,6 +22,7 @@ import {
   type Lead,
   useCrmCustomers,
   useCrmStages,
+  useCrmPipelines,
   useLeadSources,
   useSaveCrmRecord,
 } from '@/src/features/crm/api/crm';
@@ -105,7 +106,17 @@ export const CrmRecordForm = ({
   const selectingCustomer = isOpportunity && !opportunity;
   const customers = useCrmCustomers(scope, selectingCustomer && canReadCustomers);
   const [addingCustomer, setAddingCustomer] = useState(false);
-  const stages = useCrmStages(scope, isOpportunity);
+  const pipelines = useCrmPipelines(scope, isOpportunity);
+  const [selectedPipelineId, setSelectedPipelineId] = useState<string>();
+  const activePipelines = (pipelines.data ?? []).filter(({ isActive }) => isActive);
+  const pipelineId =
+    opportunity?.pipelineId ??
+    (
+      activePipelines.find(({ id }) => id === selectedPipelineId) ??
+      activePipelines.find(({ isDefault }) => isDefault) ??
+      activePipelines[0]
+    )?.id;
+  const stages = useCrmStages(scope, isOpportunity && Boolean(pipelineId), pipelineId);
   const { organization, settings, canRead, canReadCurrencies } = useOrganizationSettings(
     isOpportunity && !opportunity,
   );
@@ -142,7 +153,11 @@ export const CrmRecordForm = ({
   const customerOptions = (customers.data ?? []).filter((customer) => customer.isActive);
   const stageOptions = (stages.data ?? []).filter(
     (stage) =>
-      stage.id === opportunity?.stageId || (stage.isActive && !stage.isWon && !stage.isLost),
+      stage.id === opportunity?.stageId ||
+      (activePipelines.some(({ id }) => id === pipelineId) &&
+        stage.isActive &&
+        !stage.isWon &&
+        !stage.isLost),
   );
   const [customerId, setCustomerId] = useState('');
   const [stageId, setStageId] = useState(opportunity?.stageId ?? '');
@@ -191,6 +206,7 @@ export const CrmRecordForm = ({
           ...common,
           ...(convert ? { opportunityName: name } : { name }),
           customerId: selectingCustomer ? customerId : undefined,
+          pipelineId: selectingCustomer ? pipelineId : undefined,
           stageId,
           amount,
           currency: currency || undefined,
@@ -255,6 +271,19 @@ export const CrmRecordForm = ({
                 )}
               </div>
             )}
+            {selectingCustomer && (
+              <CrmSelect
+                id="crm-pipeline"
+                label="Sales pipeline"
+                value={pipelineId ?? ''}
+                options={activePipelines}
+                onChange={(id) => {
+                  setSelectedPipelineId(id);
+                  setStageId('');
+                }}
+                disabled={pending || !activePipelines.length}
+              />
+            )}
             <CrmSelect
               id="crm-stage"
               label="Pipeline stage"
@@ -274,7 +303,7 @@ export const CrmRecordForm = ({
             {stages.isSuccess && !stageOptions.length && (
               <p className="text-sm sm:col-span-2">An active pipeline stage is required.</p>
             )}
-            {(customers.isError || stages.isError) && (
+            {(customers.isError || stages.isError || pipelines.isError) && (
               <div className="flex items-center gap-2 text-sm sm:col-span-2" role="alert">
                 Could not load customer or pipeline options.
                 <Button
@@ -283,6 +312,7 @@ export const CrmRecordForm = ({
                   onClick={() => {
                     if (customers.isError) void customers.refetch();
                     if (stages.isError) void stages.refetch();
+                    if (pipelines.isError) void pipelines.refetch();
                   }}
                 >
                   Retry
