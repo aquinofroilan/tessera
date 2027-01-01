@@ -195,6 +195,15 @@ const accountSettingsRoute = createRoute({
   ),
 });
 
+const notificationPreferencesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/settings/notifications',
+  component: lazyRouteComponent(
+    () => import('@/src/features/notifications/pages/NotificationPreferencesPage'),
+    'NotificationPreferencesPage',
+  ),
+});
+
 const organizationSettingsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/organization/settings',
@@ -745,6 +754,7 @@ const routeTree = rootRoute.addChildren([
     crmCustomersRoute,
     crmContactsRoute,
     accountSettingsRoute,
+    notificationPreferencesRoute,
     organizationSettingsRoute,
     organizationMembersRoute,
     activeSessionsRoute,
