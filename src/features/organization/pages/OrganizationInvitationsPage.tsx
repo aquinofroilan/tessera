@@ -12,6 +12,14 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import {
+  Table,
+  TableHeader,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
+} from '@/components/ui/table';
+import {
   OrganizationAccessPage,
   type OrganizationPageAccess,
 } from '../components/OrganizationAccessPage';
@@ -19,12 +27,16 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  useAcceptedInvitations,
   useCreateOrganizationInvitation,
   useInvitations,
   useRevokeOrganizationInvitation,
   type Invitation,
 } from '@/src/features/auth/api/invitation';
-import { useAssignableOrganizationRoles } from '@/src/features/organization/api/members';
+import {
+  useAssignableOrganizationRoles,
+  useOrganizationMembers,
+} from '@/src/features/organization/api/members';
 import { getApiErrorMessage, toastApiError } from '@/src/lib/api-error';
 
 function invitationDate(value: string | null) {
@@ -300,3 +312,94 @@ export function OrganizationInvitationsPage() {
     </OrganizationAccessPage>
   );
 }
+
+const AcceptedInvitations = ({ session, organizationId, permissions }: OrganizationPageAccess) => {
+  const invitations = useAcceptedInvitations(session, organizationId);
+  const members = useOrganizationMembers(
+    permissions.includes('user:read'),
+    session,
+    organizationId,
+  );
+  const memberNames = new Map(
+    members.data?.map((member) => [
+      member.id,
+      `${member.firstName} ${member.lastName}`.trim() || member.email,
+    ]),
+  );
+
+  if (invitations.isPending) {
+    return (
+      <Card>
+        <output className="flex items-center gap-2 p-5 text-sm">
+          <Spinner className="size-4" /> Loading accepted invitations…
+        </output>
+      </Card>
+    );
+  }
+  if (invitations.isError) {
+    return (
+      <Card>
+        <EmptyMessage
+          role="alert"
+          heading="Accepted invitations could not be loaded"
+          action={{
+            label: 'Retry',
+            onClick: () => void invitations.refetch(),
+            pending: invitations.isFetching,
+          }}
+        >
+          {getApiErrorMessage(invitations.error, 'Check your connection and try again.', {
+            403: 'You need invitation:read permission to view accepted invitations.',
+          })}
+        </EmptyMessage>
+      </Card>
+    );
+  }
+  if (!invitations.data.length) {
+    return (
+      <Card>
+        <EmptyMessage heading="No accepted invitations">
+          Accepted invitations will appear here.
+        </EmptyMessage>
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Email</TableHead>
+            <TableHead>Invited role</TableHead>
+            <TableHead>Invited by</TableHead>
+            <TableHead>Invited</TableHead>
+            <TableHead>Accepted</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {invitations.data.map((invitation) => (
+            <TableRow key={invitation.id}>
+              <TableCell className="font-medium">{invitation.email}</TableCell>
+              <TableCell>{invitation.role}</TableCell>
+              <TableCell>{memberNames.get(invitation.invitedBy) ?? invitation.invitedBy}</TableCell>
+              <TableCell>{invitationDate(invitation.createdAt)}</TableCell>
+              <TableCell>{invitationDate(invitation.acceptedAt)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  );
+};
+
+export const OrganizationAcceptedInvitationsPage = () => (
+  <OrganizationAccessPage
+    title="Accepted invitations"
+    description="Review who accepted an invitation to this organization and when."
+    readPermission="invitation:read"
+  >
+    {(access) => (
+      <AcceptedInvitations key={`${access.session}-${access.organizationId}`} {...access} />
+    )}
+  </OrganizationAccessPage>
+);

@@ -58,6 +58,7 @@ type NavigationModule = Readonly<{
   to?: NavigationLink['to'];
   section?: string;
   links?: readonly NavigationLink[];
+  permission?: string;
 }>;
 
 const isRouteWithin = (pathname: string, route: string) =>
@@ -65,7 +66,22 @@ const isRouteWithin = (pathname: string, route: string) =>
 
 const moduleNavigation: readonly NavigationModule[] = [
   { label: 'Overview', icon: <DashboardSquare01Icon size={18} />, to: '/dashboard' },
-  { label: 'Assets / Fixed Assets', icon: <Building01Icon size={18} /> },
+  {
+    label: 'Assets / Fixed Assets',
+    icon: <Building01Icon size={18} />,
+    section: '/assets',
+    permission: 'assets:read',
+    links: [
+      {
+        label: 'Asset register',
+        icon: <Building01Icon size={17} />,
+        to: '/assets',
+        matches: (path) =>
+          !isRouteWithin(path, '/assets/categories') && isRouteWithin(path, '/assets'),
+      },
+      { label: 'Categories', icon: <Tag size={17} />, to: '/assets/categories' },
+    ],
+  },
   { label: 'Authentication & Users', icon: <SecurityCheckIcon size={18} /> },
   {
     label: 'CRM',
@@ -168,6 +184,20 @@ const moduleNavigation: readonly NavigationModule[] = [
         matches: (path) => path === '/hr',
       },
       { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+      {
+        label: 'Departments',
+        icon: <Building01Icon size={17} />,
+        to: '/hr/departments',
+        matches: (path) =>
+          isRouteWithin(path, '/hr/departments') && path !== '/hr/departments/org-chart',
+        permission: 'hr:read',
+      },
+      {
+        label: 'Org chart',
+        icon: <UserGroupIcon size={17} />,
+        to: '/hr/departments/org-chart',
+        permission: 'hr:read',
+      },
       { label: 'My profile', icon: <UserShield01Icon size={17} />, to: '/hr/me' },
       {
         label: 'Attendance',
@@ -249,6 +279,13 @@ const moduleNavigation: readonly NavigationModule[] = [
         label: 'Pending invitations',
         icon: <UserGroupIcon size={17} />,
         to: '/organization/invitations',
+        matches: (path) => path === '/organization/invitations',
+        permission: 'invitation:read',
+      },
+      {
+        label: 'Accepted invitations',
+        icon: <UserGroupIcon size={17} />,
+        to: '/organization/invitations/accepted',
         permission: 'invitation:read',
       },
     ],
@@ -355,7 +392,10 @@ export const DashboardSidebar = ({ onClose }: Readonly<{ onClose?: () => void }>
       permissions.permissions.includes(permission),
     );
   const visibleModules = moduleNavigation.filter(
-    (item) => item.label !== 'Organization Management' || canBrowseOrganization,
+    (item) =>
+      (item.label !== 'Organization Management' || canBrowseOrganization) &&
+      (!item.permission ||
+        (permissions?.organizationId && permissions.permissions.includes(item.permission))),
   );
 
   const [selectedView, setSelectedView] = useState<{ pathname: string; section: string | null }>();

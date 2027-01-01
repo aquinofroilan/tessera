@@ -240,6 +240,15 @@ const organizationInvitationsRoute = createRoute({
   ),
 });
 
+const organizationAcceptedInvitationsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/organization/invitations/accepted',
+  component: lazyRouteComponent(
+    () => import('@/src/features/organization/pages/OrganizationInvitationsPage'),
+    'OrganizationAcceptedInvitationsPage',
+  ),
+});
+
 const financeHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/finance',
@@ -256,6 +265,24 @@ const hrHomeRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/hr',
   component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrHomePage'), 'HrHomePage'),
+});
+
+const departmentsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/departments',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/DepartmentPages'),
+    'DepartmentsPage',
+  ),
+});
+
+const departmentChartRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/departments/org-chart',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/DepartmentPages'),
+    'DepartmentChartPage',
+  ),
 });
 
 const attendanceRoute = createRoute({
@@ -478,6 +505,42 @@ function VendorEditRouteComponent() {
   const { vendorId } = vendorEditRoute.useParams();
   return <VendorEditPage vendorId={vendorId} />;
 }
+
+const assetsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetsPage',
+  ),
+});
+
+const assetDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/$assetId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetDetailPage',
+  ),
+});
+
+const assetCategoriesRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/categories',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetCategoriesPage',
+  ),
+});
+
+const assetCategoryDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/assets/categories/$categoryId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/assets/pages/AssetPages'),
+    'AssetCategoryDetailPage',
+  ),
+});
 
 const purchaseRequestsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -784,6 +847,8 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notificationsRoute,
     hrHomeRoute,
+    departmentsRoute,
+    departmentChartRoute,
     hrMeRoute,
     attendanceRoute,
     attendanceDetailRoute,
@@ -803,6 +868,7 @@ const routeTree = rootRoute.addChildren([
     organizationMembersRoute,
     activeSessionsRoute,
     organizationInvitationsRoute,
+    organizationAcceptedInvitationsRoute,
     financeHomeRoute,
     accountsSettingsRoute,
     accountDetailRoute,
@@ -814,6 +880,10 @@ const routeTree = rootRoute.addChildren([
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
+    assetsRoute,
+    assetDetailRoute,
+    assetCategoriesRoute,
+    assetCategoryDetailRoute,
     purchaseRequestsRoute,
     purchaseRequestCreateRoute,
     purchaseRequestDetailRoute,
