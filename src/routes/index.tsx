@@ -267,6 +267,24 @@ const hrHomeRoute = createRoute({
   component: lazyRouteComponent(() => import('@/src/features/hr/pages/HrHomePage'), 'HrHomePage'),
 });
 
+const departmentsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/departments',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/DepartmentPages'),
+    'DepartmentsPage',
+  ),
+});
+
+const departmentChartRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/hr/departments/org-chart',
+  component: lazyRouteComponent(
+    () => import('@/src/features/hr/pages/DepartmentPages'),
+    'DepartmentChartPage',
+  ),
+});
+
 const attendanceRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/hr/attendance',
@@ -829,6 +847,8 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notificationsRoute,
     hrHomeRoute,
+    departmentsRoute,
+    departmentChartRoute,
     hrMeRoute,
     attendanceRoute,
     attendanceDetailRoute,

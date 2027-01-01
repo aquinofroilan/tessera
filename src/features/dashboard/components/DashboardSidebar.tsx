@@ -184,6 +184,20 @@ const moduleNavigation: readonly NavigationModule[] = [
         matches: (path) => path === '/hr',
       },
       { label: 'Employees', icon: <UserGroupIcon size={17} />, to: '/hr/employees' },
+      {
+        label: 'Departments',
+        icon: <Building01Icon size={17} />,
+        to: '/hr/departments',
+        matches: (path) =>
+          isRouteWithin(path, '/hr/departments') && path !== '/hr/departments/org-chart',
+        permission: 'hr:read',
+      },
+      {
+        label: 'Org chart',
+        icon: <UserGroupIcon size={17} />,
+        to: '/hr/departments/org-chart',
+        permission: 'hr:read',
+      },
       { label: 'My profile', icon: <UserShield01Icon size={17} />, to: '/hr/me' },
       {
         label: 'Attendance',
