@@ -368,13 +368,21 @@ const crmLeadSourcesRoute = createRoute({
   ),
 });
 
+const PipelineStagesPage = lazyRouteComponent(
+  () => import('@/src/features/crm/pages/PipelineStagesPage'),
+  'PipelineStagesPage',
+);
+
 const crmPipelineStagesRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/crm/pipeline-stages',
-  component: lazyRouteComponent(
-    () => import('@/src/features/crm/pages/PipelineStagesPage'),
-    'PipelineStagesPage',
-  ),
+  validateSearch: (search: Record<string, unknown>): { pipelineId?: string } => ({
+    pipelineId: typeof search.pipelineId === 'string' ? search.pipelineId : undefined,
+  }),
+  component: () => {
+    const { pipelineId } = crmPipelineStagesRoute.useSearch();
+    return <PipelineStagesPage key={pipelineId} initialPipelineId={pipelineId} />;
+  },
 });
 
 const bankReconciliationRoute = createRoute({
@@ -470,6 +478,33 @@ function VendorEditRouteComponent() {
   const { vendorId } = vendorEditRoute.useParams();
   return <VendorEditPage vendorId={vendorId} />;
 }
+
+const purchaseRequestsRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestsPage'),
+    'PurchaseRequestsPage',
+  ),
+});
+
+const purchaseRequestCreateRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests/new',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestCreatePage'),
+    'PurchaseRequestCreatePage',
+  ),
+});
+
+const purchaseRequestDetailRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/procurement/purchase-requests/$requestId',
+  component: lazyRouteComponent(
+    () => import('@/src/features/procurement/pages/PurchaseRequestDetailPage'),
+    'PurchaseRequestDetailPage',
+  ),
+});
 
 const purchaseOrdersRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
@@ -654,6 +689,15 @@ const inventoryVariantsRoute = createRoute({
   component: InventoryVariantsPage,
 });
 
+const inventoryTraceabilityRoute = createRoute({
+  getParentRoute: () => protectedLayoutRoute,
+  path: '/inventory/serials-and-holds',
+  component: lazyRouteComponent(
+    () => import('@/src/features/inventory/pages/InventoryTraceabilityPage'),
+    'InventoryTraceabilityPage',
+  ),
+});
+
 const stockMovementsRoute = createRoute({
   getParentRoute: () => protectedLayoutRoute,
   path: '/inventory/stock-movements',
@@ -770,6 +814,9 @@ const routeTree = rootRoute.addChildren([
     vendorDetailRoute,
     vendorEditRoute,
     purchaseOrdersRoute,
+    purchaseRequestsRoute,
+    purchaseRequestCreateRoute,
+    purchaseRequestDetailRoute,
     purchaseOrderConvertRoute,
     purchaseOrderDetailRoute,
     purchaseOrderEditRoute,
@@ -777,6 +824,7 @@ const routeTree = rootRoute.addChildren([
     productsRoute,
     inventoryVariantsRoute,
     stockMovementsRoute,
+    inventoryTraceabilityRoute,
     warehousesRoute,
     warehouseDetailRoute,
     reorderRulesRoute,

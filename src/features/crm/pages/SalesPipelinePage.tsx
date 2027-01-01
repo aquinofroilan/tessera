@@ -10,6 +10,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { Link } from '@tanstack/react-router';
+import { PipelinePicker } from '@/src/features/crm/components/PipelinePicker';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import {
   type CrmScope,
   type Opportunity,
+  type Pipeline,
   type PipelineStage,
   useCrmCustomers,
   useCrmList,
@@ -194,9 +196,14 @@ const PipelineColumn = ({
 const SalesPipeline = ({
   scope,
   permissions,
-}: Readonly<{ scope: CrmScope; permissions: readonly string[] }>) => {
-  const stages = useCrmStages(scope, true);
-  const deals = useCrmList(scope, 'opportunities', '', '');
+  pipeline,
+}: Readonly<{
+  scope: CrmScope;
+  permissions: readonly string[];
+  pipeline: Pipeline;
+}>) => {
+  const stages = useCrmStages(scope, true, pipeline.id);
+  const deals = useCrmList(scope, 'opportunities', '', '', pipeline.id);
   const customers = useCrmCustomers(scope, permissions.includes('ar:read'));
   const members = useOrganizationMembers(
     permissions.includes('user:read'),
@@ -207,7 +214,7 @@ const SalesPipeline = ({
   const [draggingId, setDraggingId] = useState<string>();
   const move = useMoveOpportunity(scope);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
-  const canWrite = permissions.includes('crm:write');
+  const canWrite = pipeline.isActive && permissions.includes('crm:write');
 
   if (stages.isError || deals.isError) {
     return (
@@ -235,7 +242,9 @@ const SalesPipeline = ({
       <Card>
         <EmptyMessage heading="No pipeline stages yet">
           {canWrite ? (
-            <Link to="/crm/pipeline-stages">Configure pipeline stages</Link>
+            <Link to="/crm/pipeline-stages" search={{ pipelineId: pipeline.id }}>
+              Configure pipeline stages
+            </Link>
           ) : (
             'Pipeline stages will appear here when configured.'
           )}
@@ -394,11 +403,16 @@ export const SalesPipelinePage = () => {
     );
   } else if (organizationId && permissions.includes('crm:read')) {
     content = (
-      <SalesPipeline
-        key={session + ':' + organizationId}
-        scope={{ session, organizationId }}
-        permissions={permissions}
-      />
+      <PipelinePicker key={session + ':' + organizationId} scope={{ session, organizationId }}>
+        {(pipeline) => (
+          <SalesPipeline
+            key={pipeline.id}
+            scope={{ session, organizationId }}
+            permissions={permissions}
+            pipeline={pipeline}
+          />
+        )}
+      </PipelinePicker>
     );
   } else {
     content = (

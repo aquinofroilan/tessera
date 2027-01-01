@@ -13,7 +13,13 @@ import {
 } from '@/components/ui/table';
 import { usePermissions } from '@/src/features/auth/api/permissions';
 import { useAuthStore } from '@/src/features/auth/stores/authStore';
-import { type CrmScope, type PipelineStage, useCrmStages } from '@/src/features/crm/api/crm';
+import {
+  type CrmScope,
+  type Pipeline,
+  type PipelineStage,
+  useCrmStages,
+} from '@/src/features/crm/api/crm';
+import { PipelinePicker } from '@/src/features/crm/components/PipelinePicker';
 import {
   PipelineStageDialog,
   stageBehavior,
@@ -23,11 +29,15 @@ import { getApiErrorMessage } from '@/src/lib/api-error';
 
 const pageHeader = {
   title: 'Pipeline stages',
-  description: 'Configure the steps opportunities move through in this organization.',
+  description: 'Manage named sales pipelines and configure the steps opportunities move through.',
 };
 
-const PipelineStages = ({ scope, canWrite }: Readonly<{ scope: CrmScope; canWrite: boolean }>) => {
-  const stages = useCrmStages(scope, true);
+const PipelineStages = ({
+  scope,
+  canWrite,
+  pipeline,
+}: Readonly<{ scope: CrmScope; canWrite: boolean; pipeline: Pipeline }>) => {
+  const stages = useCrmStages(scope, true, pipeline.id);
   const [selection, setSelection] = useState<PipelineStage | 'new' | null>(null);
   const orderedStages = [...(stages.data ?? [])].sort(
     (first, second) => first.sortOrder - second.sortOrder || first.code.localeCompare(second.code),
@@ -108,29 +118,28 @@ const PipelineStages = ({ scope, canWrite }: Readonly<{ scope: CrmScope; canWrit
   }
 
   return (
-    <DashboardShell
-      pageHeader={{
-        ...pageHeader,
-        actions: canWrite && (
-          <Button type="button" onClick={() => setSelection('new')}>
-            Add pipeline stage
-          </Button>
-        ),
-      }}
-    >
+    <>
+      {canWrite && pipeline.isActive && (
+        <Button type="button" className="justify-self-start" onClick={() => setSelection('new')}>
+          Add pipeline stage
+        </Button>
+      )}
       <Card className="min-w-0 overflow-hidden">{content}</Card>
       {canWrite && selection && (
         <PipelineStageDialog
           scope={scope}
+          pipelineId={pipeline.id}
           stage={selection === 'new' ? undefined : selection}
           onClose={() => setSelection(null)}
         />
       )}
-    </DashboardShell>
+    </>
   );
 };
 
-export const PipelineStagesPage = () => {
+export const PipelineStagesPage = ({
+  initialPipelineId,
+}: Readonly<{ initialPipelineId?: string }>) => {
   const access = usePermissions();
   const session = useAuthStore((state) => state.sessionVersion);
   const organizationId = access.data?.organizationId;
@@ -138,11 +147,23 @@ export const PipelineStagesPage = () => {
 
   if (organizationId && permissions.includes('crm:read')) {
     return (
-      <PipelineStages
-        key={session + ':' + organizationId}
-        scope={{ session, organizationId }}
-        canWrite={permissions.includes('crm:write')}
-      />
+      <DashboardShell pageHeader={pageHeader}>
+        <PipelinePicker
+          key={session + ':' + organizationId}
+          scope={{ session, organizationId }}
+          initialPipelineId={initialPipelineId}
+          canManage={permissions.includes('crm:write')}
+        >
+          {(pipeline) => (
+            <PipelineStages
+              key={pipeline.id}
+              scope={{ session, organizationId }}
+              canWrite={permissions.includes('crm:write')}
+              pipeline={pipeline}
+            />
+          )}
+        </PipelinePicker>
+      </DashboardShell>
     );
   }
 

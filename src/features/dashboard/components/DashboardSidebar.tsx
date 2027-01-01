@@ -218,6 +218,11 @@ const moduleNavigation: readonly NavigationModule[] = [
         icon: <PackageIcon size={17} />,
         to: '/inventory/stock-movements',
       },
+      {
+        label: 'Serials and holds',
+        icon: <PackageIcon size={17} />,
+        to: '/inventory/serials-and-holds',
+      },
       { label: 'Reports', icon: <Analytics01Icon size={17} />, to: '/inventory/reports' },
     ],
   },
@@ -264,6 +269,11 @@ const moduleNavigation: readonly NavigationModule[] = [
         label: 'Purchase orders',
         icon: <ShoppingCart01Icon size={17} />,
         to: '/procurement/purchase-orders',
+      },
+      {
+        label: 'Purchase requests',
+        icon: <PackageIcon size={17} />,
+        to: '/procurement/purchase-requests',
       },
     ],
   },
